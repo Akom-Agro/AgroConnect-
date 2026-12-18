@@ -248,3 +248,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Sources de synthèse : fiches MINADER/PARPAC et IRAD (Cameroun), IITA, FAO, CIRAD. Seuls chiffres sourcés : écartement et fumure du maïs (fiche IRAD), lignes et buttages de la pomme de terre (fiche MINADER), récolte du manioc doux/amer, densités testées du plantain. Les autres espacements et durées sont des repères agronomiques courants, indicatifs. Aucune dose de produit phytosanitaire.
 - NON FAIT volontairement : crop_guides (rendement attendu par culture, qui alimente la prévision de volume) — un chiffre faux fausserait les prévisions et les ventes groupées ; à fixer avec le comité ou avec des rendements observés. Aucun rendement inventé.
 - À faire ensuite : fiches des ~150 autres cultures (par lots de 10-12, priorité arachide, niébé, igname, patate douce, banane douce, ananas, papayer, aubergine, carotte, laitue, gombo, café, cacao, palmier), puis lot 36 (tests de droits).
+
+
+## Lot duly-36 (18/12/2026) — Tests de droits, partie 1 (fiches et cultures)
+- Rapport : docs/RAPPORT_TESTS_DROITS_LOT36.md. Tous conformes sauf 1 faille corrigée : un ouvrier ou un acheteur pouvait créer une culture personnalisée (règle crops_insert_custom). Corrigé et retesté (docs/migration_v4_7_cultures_perso_producteur.sql, appliquée).
+- Constat : le comité contient 3 comptes (super admin + 2 producteurs, sans doute des comptes de test) qui peuvent valider les fiches. À faire (promoteur) : nommer le vrai comité, retirer les autres.
+- À faire : partie 2 (tests des autres tables sensibles par rôle), puis lot 37 (sécurité finale).
