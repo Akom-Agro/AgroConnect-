@@ -5,6 +5,17 @@ type Sector = 'agriculture' | 'elevage';
 type Disease = {
   id: string; plant_name: string; disease_name: string; symptoms: string | null; treatment: string | null;
   products: string | null; precautions: string | null; region: string | null; source: string | null; validated: boolean;
+  chemical_control: string | null;
+};
+type Link = {
+  id: string; disease_id: string; role: string; rank: number; mode_group: string | null; resistance_note: string | null;
+  status: string; active_ingredients: { name: string; legal_status: string } | null;
+};
+const ROLES: Record<string, string> = {
+  preventif_contact: 'Préventives, de contact (protègent, ne guérissent pas)',
+  systemique_curatif: 'Systémiques ou curatives (agissent dans la plante)',
+  biologique: 'Biologiques (faible risque)',
+  autre: 'Autres'
 };
 
 // Bibliothèque de fiches maladies (lecture seule pour les utilisateurs ; écriture réservée aux admins par RLS).
@@ -16,13 +27,36 @@ export function DiseaseLibrary({ db, sector }: { db: DB; sector: Sector }) {
   const [plant, setPlant] = useState('Toutes');
   const [q, setQ] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
+  const [links, setLinks] = useState<Link[]>([]);
+  const [canValidate, setCanValidate] = useState(false);
+  const [msg, setMsg] = useState('');
+
+  async function loadLinks() {
+    const { data } = await db.from('disease_active_ingredients')
+      .select('id,disease_id,role,rank,mode_group,resistance_note,status,active_ingredients(name,legal_status)')
+      .order('rank');
+    setLinks(((data || []) as Link[]).filter(l => l.active_ingredients && l.active_ingredients.legal_status !== 'interdit'));
+  }
+  async function setStatus(id: string, status: 'valide' | 'rejete' | 'a_valider') {
+    setMsg('');
+    const { error: e } = await db.from('disease_active_ingredients').update({ status }).eq('id', id);
+    if (e) setMsg('Action refusée : réservée aux membres du comité technique.');
+    else await loadLinks();
+  }
+  useEffect(() => {
+    (async () => {
+      await loadLinks();
+      try { const { data } = await db.rpc('is_committee'); setCanValidate(data === true); } catch { setCanValidate(false); }
+    })();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [db]);
 
   useEffect(() => {
     let alive = true;
     (async () => {
       setLoading(true);
       const { data, error: e } = await db.from('plant_diseases')
-        .select('id,plant_name,disease_name,symptoms,treatment,products,precautions,region,source,validated')
+        .select('id,plant_name,disease_name,symptoms,treatment,products,precautions,region,source,validated,chemical_control')
         .order('plant_name').order('disease_name');
       if (!alive) return;
       if (e) setError('Impossible de charger les fiches pour le moment.');
@@ -71,7 +105,8 @@ export function DiseaseLibrary({ db, sector }: { db: DB; sector: Sector }) {
           {open && <div className="dz-body">
             <Section title="Comment la reconnaître" text={d.symptoms} />
             <Section title="Comment la limiter" text={d.treatment} />
-            <Section title="Produits et doses" text={d.products} />
+            <Active d={d} links={links.filter(l => l.disease_id === d.id)} canValidate={canValidate} onStatus={setStatus} />
+            {msg && <div className="notice dz-error">{msg}</div>}
             <Section title="À savoir" text={d.precautions} />
             {d.source && <p className="dz-source">Source : {d.source}</p>}
           </div>}
@@ -84,4 +119,35 @@ export function DiseaseLibrary({ db, sector }: { db: DB; sector: Sector }) {
 function Section({ title, text }: { title: string; text: string | null }) {
   if (!text) return null;
   return <section className="dz-sec"><h3>{title}</h3><p>{text}</p></section>;
+}
+
+function Active({ d, links, canValidate, onStatus }: {
+  d: Disease; links: Link[]; canValidate: boolean; onStatus: (id: string, s: 'valide' | 'rejete' | 'a_valider') => void;
+}) {
+  const visible = links.filter(l => canValidate || l.status !== 'rejete');
+  if (d.chemical_control === 'aucune') {
+    return <section className="dz-sec"><h3>Matières actives</h3>
+      <p>Aucune matière active ne guérit cette maladie (virus, bactérie ou cause physiologique). Prévenir : matériel sain, variétés tolérantes, hygiène, gestion de l’eau et de la fertilisation. Demandez conseil à un technicien agréé.</p></section>;
+  }
+  if (visible.length === 0) return <section className="dz-sec"><h3>Matières actives</h3><p>Pas encore renseigné pour cette fiche.</p></section>;
+  const groups = Object.keys(ROLES).filter(r => visible.some(l => l.role === r));
+  return <section className="dz-sec">
+    <h3>Matières actives possibles (indicatif)</h3>
+    <p className="dz-muted">Classées de la plus à la moins pertinente. Ordre <b>indicatif, non validé</b> par le comité technique. Aucune marque ni dose : vérifiez l’homologation au Cameroun et lisez l’étiquette du produit. Alternez les groupes (code FRAC / IRAC) pour éviter la résistance.</p>
+    {groups.map(r => <div key={r}>
+      <h4>{ROLES[r]}</h4>
+      <ul>
+        {visible.filter(l => l.role === r).map(l => <li key={l.id}>
+          <b>{l.active_ingredients?.name}</b>
+          {l.mode_group ? <> — groupe {l.mode_group}</> : null}
+          {l.resistance_note ? <> — <i>{l.resistance_note}</i></> : null}
+          <span className={l.status === 'valide' ? 'dz-badge ok' : 'dz-badge wait'}>{l.status === 'valide' ? 'Validée' : l.status === 'rejete' ? 'Rejetée' : 'À valider'}</span>
+          {canValidate && <span>
+            {' '}<button onClick={() => onStatus(l.id, 'valide')}>Valider</button>
+            {' '}<button onClick={() => onStatus(l.id, 'rejete')}>Rejeter</button>
+          </span>}
+        </li>)}
+      </ul>
+    </div>)}
+  </section>;
 }

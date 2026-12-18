@@ -270,3 +270,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Tests A/B réels sur 3 producteurs : docs/RAPPORT_TESTS_V4_7_V4_8.md (tous conformes après correction).
 - Rapport d'écart FAIT / PARTIEL / BLOQUÉ : docs/RAPPORT_ECART_18-12-2026.md.
 - BLOQUÉ : document du CFE (Corson Finance NG) introuvable ; à fournir par le promoteur avant tout raccordement.
+
+
+## Lot duly-38 (18/12/2026) — Matières actives par maladie (sans marque, sans dose)
+- DEMANDE promoteur : la plateforme ne vend aucun produit ; sur chaque fiche maladie, indiquer les MATIÈRES ACTIVES les plus efficaces, pas les marques.
+- Base (appliquée, docs/migration_matieres_actives_maladies.sql, idempotente) : table disease_active_ingredients (rôle préventif/systémique/biologique, rang, groupe FRAC/IRAC, note de résistance, statut a_valider/valide/rejete), colonne plant_diseases.chemical_control (possible/aucune/non_renseigne), 12 matières actives ajoutées (statut légal NON vérifié), 35 liaisons sur 10 fiches. 7 fiches (virus, bactéries, nécrose apicale) = « aucune matière active ne guérit ».
+- Sécurité : lecture par tout connecté, mais les matières « interdit » et les liaisons rejetées sont masquées ; écriture admin/comité ; passage « valide » réservé au comité (déclencheur dai_guard). Testé (annulé) : acheteur/ouvrier = lecture seule, 0 interdit visible, écriture refusée ; anonyme refusé.
+- Écran : src/diseases.tsx, bloc « Matières actives possibles (indicatif) » ; boutons Valider/Rejeter pour le comité.
+- Limites honnêtes : TOUT est « à valider » ; l'ordre d'efficacité est indicatif (connaissance agronomique générale FRAC/IRAC), à confirmer par le comité ; homologation au Cameroun non vérifiée ; aucune dose ; écran non testé dans un navigateur. Le comité = 3 comptes dont 2 producteurs de test (lot 36).
