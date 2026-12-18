@@ -1,4 +1,4 @@
-# CLAUDE.md — État de DulyAgrivia (mis à jour le 31/10/2026)
+# CLAUDE.md — État de DulyAgrivia (mis à jour le 18/12/2026)
 
 ## Règles de travail permanentes (voulues par le promoteur)
 - Rôle : ingénieur agronome expert + ingénieur DevSecOps / lead développeur.
@@ -214,3 +214,13 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 ## Lot duly-33 / V4-6 (16/11/2026) — Pays figé
 - Le pays du profil (qui décide la zone tarifaire PRO) n'est plus modifiable par l'utilisateur (droit UPDATE retiré, migration docs/migration_v4_6_pays_non_modifiable.sql, appliquée). Testé en base : pays refusé, ville acceptée. L'interface ne modifiait déjà pas le pays.
 - Limite honnête : tous les comptes actuels sont « Cameroun » (valeur par défaut) ; l'inscription ne demande pas le pays. À faire avant l'ouverture à l'international : choix du pays à l'inscription.
+
+
+## Lot duly-34 (18/12/2026) — Fiches maladies de la tomate + correctif mot de passe oublié
+- DÉCISION promoteur (18/12) : paiement réel (clés Notch Pay) activé EN DERNIER, lancement commun avec Dorelle Stevia et les autres projets ; contrat d'interface avec le moteur financier CFE seulement après finalisation d'Agrivia.
+- CONSTAT : la table plant_diseases était vide et aucun écran ne la lisait. Ajouts : nouvel écran « Fiches maladies » (menu Plus / barre latérale, producteurs et admins ; recherche + filtre par culture ; texte brut, aucun HTML injecté) dans src/diseases.tsx.
+- Base (appliquée le 18/12, docs/migration_fiches_maladies_tomate.sql, idempotente) : 6 fiches de tomate — alternariose, septoriose, mildiou, nécrose apicale, flétrissement bactérien, flétrissement fusarien. TOUTES « NON VALIDÉES » (validated=false) : synthèses de fiches universitaires de vulgarisation, À VALIDER par le comité technique. Aucune dose ni marque de produit (la plateforme n'impose aucun produit).
+- CORRECTIF (bogue réel trouvé par contrôle de types) : l'écran « Nouveau mot de passe » du lien « mot de passe oublié » (UpdatePassword) utilisait une variable `mode` inexistante → plantage à l'affichage. Corrigé (autoComplete="new-password").
+- Contrôles : build Vite OK avec variables VITE_* (sans elles, le build écarte tout le code applicatif : normal) ; contrôle de types : aucune erreur dans diseases.tsx ; erreurs restantes = anciens avertissements de typage (prop key) sans effet à l'exécution.
+- Limites honnêtes : écran non testé dans un navigateur par le promoteur ; fiches animales non faites ; fiches autres cultures (café, cacao, maïs, haricot, manioc, plantain…) à ajouter ; pas encore de lien depuis le diagnostic IA vers les fiches.
+- À faire ensuite : tests utilisateur restants (Équipe, offres 3 photos, Comité), clé Anthropic (diagnostic IA) en fin de projet, purge de la démo, revue top 5 failles, refonte visuelle, paiement réel en dernier.

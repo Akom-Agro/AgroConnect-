@@ -69,3 +69,22 @@ form.tender>button{align-self:stretch;min-height:46px}
  .tender{padding:14px}
  .modalcard{max-height:92vh}
 }
+
+/* Fiches maladies (lot duly-34) */
+.dz-notice{margin:0 0 14px}
+.dz-filters{margin:0 0 10px}
+.dz-search{width:100%;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15px}
+.dz-list{display:grid;gap:12px;margin-top:6px}
+.dz-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.dz-head{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 16px;border:0;background:#fff;text-align:left;cursor:pointer;color:var(--ink)}
+.dz-head small{display:block;color:var(--muted);font-weight:700;font-size:12px;letter-spacing:.4px;text-transform:uppercase}
+.dz-head b{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.dz-badge{flex:0 0 auto;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.dz-badge.ok{background:var(--mint);color:var(--green)}
+.dz-badge.wait{background:#fbf1dc;color:#8a6414}
+.dz-body{padding:4px 16px 16px;border-top:1px solid var(--line)}
+.dz-sec h3{margin:14px 0 4px;font-size:14px;color:var(--green);letter-spacing:.2px}
+.dz-sec p{margin:0;white-space:pre-line;line-height:1.5;overflow-wrap:anywhere}
+.dz-source{margin:14px 0 0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.dz-muted{color:var(--muted)}
+.dz-error{color:var(--danger)}
