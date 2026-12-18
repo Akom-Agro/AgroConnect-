@@ -224,3 +224,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Contrôles : build Vite OK avec variables VITE_* (sans elles, le build écarte tout le code applicatif : normal) ; contrôle de types : aucune erreur dans diseases.tsx ; erreurs restantes = anciens avertissements de typage (prop key) sans effet à l'exécution.
 - Limites honnêtes : écran non testé dans un navigateur par le promoteur ; fiches animales non faites ; fiches autres cultures (café, cacao, maïs, haricot, manioc, plantain…) à ajouter ; pas encore de lien depuis le diagnostic IA vers les fiches.
 - À faire ensuite : tests utilisateur restants (Équipe, offres 3 photos, Comité), clé Anthropic (diagnostic IA) en fin de projet, purge de la démo, revue top 5 failles, refonte visuelle, paiement réel en dernier.
+
+
+## Lot duly-35 (18/12/2026) — Fiches maladies et ravageurs, autres cultures
+- Base (appliquée le 18/12, docs/migration_fiches_maladies_cultures.sql, idempotente) : 11 fiches ajoutées — tomate (mineuse Tuta absoluta, virus TYLCV), cacao (pourriture brune), café (rouille orangée, anthracnose des baies), maïs (chenille légionnaire d'automne, striure), manioc (mosaïque africaine, bactériose), plantain (cercosporiose noire, charançon noir). Total 17 fiches, TOUTES « NON VALIDÉES » (validated=false) : à valider par le comité technique.
+- Aucune dose ni marque de produit ; sources de synthèse : FAO, IRD/IFCC, CIRAD, CTA/IITA, publications scientifiques.
+- Aucun changement de code : l'écran « Fiches maladies » (lot 34) lit ces fiches. Noms de culture alignés sur la table crops (Tomate, Cacao, Café, Maïs, Manioc, Plantain) pour le filtre.
+- Limites honnêtes : fiches animales non faites ; haricot, piment, pomme de terre, banane douce, etc. à ajouter ; pas encore de lien depuis le diagnostic IA vers les fiches ; cacao : mirides et pourriture noire non couverts.
+- À faire ensuite : lot 36 (tests de droits par rôle et par écran).
