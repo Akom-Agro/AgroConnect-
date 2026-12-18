@@ -262,3 +262,19 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Top 5 : (1) comité = comptes de test, (2) démonstration à purger avant ouverture, (3) mots de passe compromis + mots de passe provisoires, (4) webhook Notch Pay jamais confirmé (live_enabled=false), (5) sauvegardes / SMTP / MFA admin / Worker dulyahrovia.
 - Aucun changement de code ni de base dans ce lot. Actions du promoteur : nommer le comité, purger la démo en dernier, plan Pro.
 - Suivant : lot 38 (refonte visuelle, identité Duly Agrivia, menu mobile).
+
+## Lot V4-7 + V4-8 (18/12/2026, branche duly-34-droits-donnees) — Faille invitations, droits sur les données, base restaurée
+- Hébergement base : le plan gratuit Supabase n'autorise que 2 projets ACTIFS. AgroConnect avait été mis en pause (site hors service). Le 18/12 : agent-ao-express mis en pause, AgroConnect restauré (actif, données et 8 fonctions serveur vérifiées). footprob reste actif en attendant son déménagement ; agent-ao-express se restaure quand la place est libre.
+- FAILLE CORRIGÉE (V4-7) : la politique worker_invites_code_check laissait un visiteur non connecté lire les codes d'invitation ouvrier. Supprimée ; l'inscription par code passe par handle_new_user (SECURITY DEFINER), testée.
+- V4-8 : export des données (RPC export_my_data) et demandes de suppression (table account_requests, RLS) ; écrans : Profil > « Mes données personnelles », Administration > « Demandes de données et de suppression ». Migration docs/migration_v4_8_droits_donnees.sql (appliquée). Interface à confirmer à l'écran.
+- Tests A/B réels sur 3 producteurs : docs/RAPPORT_TESTS_V4_7_V4_8.md (tous conformes après correction).
+- Rapport d'écart FAIT / PARTIEL / BLOQUÉ : docs/RAPPORT_ECART_18-12-2026.md.
+- BLOQUÉ : document du CFE (Corson Finance NG) introuvable ; à fournir par le promoteur avant tout raccordement.
+
+
+## Lot duly-38 (18/12/2026) — Matières actives par maladie (sans marque, sans dose)
+- DEMANDE promoteur : la plateforme ne vend aucun produit ; sur chaque fiche maladie, indiquer les MATIÈRES ACTIVES les plus efficaces, pas les marques.
+- Base (appliquée, docs/migration_matieres_actives_maladies.sql, idempotente) : table disease_active_ingredients (rôle préventif/systémique/biologique, rang, groupe FRAC/IRAC, note de résistance, statut a_valider/valide/rejete), colonne plant_diseases.chemical_control (possible/aucune/non_renseigne), 12 matières actives ajoutées (statut légal NON vérifié), 35 liaisons sur 10 fiches. 7 fiches (virus, bactéries, nécrose apicale) = « aucune matière active ne guérit ».
+- Sécurité : lecture par tout connecté, mais les matières « interdit » et les liaisons rejetées sont masquées ; écriture admin/comité ; passage « valide » réservé au comité (déclencheur dai_guard). Testé (annulé) : acheteur/ouvrier = lecture seule, 0 interdit visible, écriture refusée ; anonyme refusé.
+- Écran : src/diseases.tsx, bloc « Matières actives possibles (indicatif) » ; boutons Valider/Rejeter pour le comité.
+- Limites honnêtes : TOUT est « à valider » ; l'ordre d'efficacité est indicatif (connaissance agronomique générale FRAC/IRAC), à confirmer par le comité ; homologation au Cameroun non vérifiée ; aucune dose ; écran non testé dans un navigateur. Le comité = 3 comptes dont 2 producteurs de test (lot 36).

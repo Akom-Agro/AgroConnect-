@@ -649,7 +649,63 @@ function Feedback({profile}:{profile:Profile}){
  return <><div className="pageintro"><div><span className="eyebrow">AMÉLIORER L’APPLICATION</span><h1>Votre avis</h1><p>Dites-nous ce qui est bien, ce qui ne marche pas, ou ce que vous aimeriez avoir. L’équipe lit chaque message.</p></div></div>
  <form className="tender" onSubmit={send}><div className="tendermain"><label>Type<select value={kind} onChange={e=>setKind(e.target.value)}><option value="bien">👍 Ce qui est bien</option><option value="probleme">⚠ Un problème rencontré</option><option value="suggestion">💡 Une idée / suggestion</option></select></label><label>Votre message<textarea rows={4} required maxLength={2000} value={body} onChange={e=>setBody(e.target.value)}/></label>{msg&&<div className="notice">{msg}</div>}</div><button className="primary" disabled={busy}>{busy?'Envoi…':'Envoyer mon avis'}</button></form>
  <Section title={adm?'Avis reçus (tous les utilisateurs)':'Mes avis envoyés'}>{rows.length?<div className="adminlist">{rows.map(r=><div key={r.id}><b>{kl[r.kind]||r.kind}<br/><small className="muted">{adm?`${r.user_name||'Anonyme'} (${r.role||'—'}) • `:''}{new Date(r.created_at).toLocaleString('fr-FR')}</small><br/>{r.body}</b></div>)}</div>:<Empty text="Aucun avis pour le moment."/>}</Section></>}
-function Profile({profile,session,signOut}:{profile:Profile;session:Session;signOut:()=>void}){return <><div className="profilehead"><div className="profileavatar">{(profile.full_name||'U').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase()}</div><div><span className="eyebrow">{profile.role.toUpperCase()}</span><h1>{profile.full_name||'Utilisateur'}</h1><p>{profile.country||'—'} • {session.user.email}</p></div></div><ChangePassword/><div className="settings"><div><b>Rôle</b><span>{profile.role}</span></div><div><b>Pays</b><span>{profile.country||'Cameroun'}</span></div><div><b>Compte</b><span>Authentifié et protégé</span></div></div><button className="secondary dangerbtn" onClick={signOut}>Se déconnecter</button></>}
+function MyData(){
+ const [reqs,setReqs]=useState<any[]>([]);const [busy,setBusy]=useState(false);const [msg,setMsg]=useState('');const [open,setOpen]=useState(false);const [reason,setReason]=useState('');
+ async function load(){if(!supabase)return;const {data}=await supabase.from('account_requests').select('*').order('created_at',{ascending:false});setReqs((data||[]) as any[])}
+ useEffect(()=>{load()},[]);
+ async function exportData(){
+  if(!supabase)return;setBusy(true);setMsg('');
+  const {data,error}=await supabase.rpc('export_my_data');setBusy(false);
+  if(error||!data){setMsg('Export impossible : '+(error?.message||'réponse vide'));return}
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='mes-donnees-dulyagrivia-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  setMsg('✓ Fichier téléchargé : toutes les données de votre compte au format JSON.');
+ }
+ async function requestDelete(){
+  if(!supabase)return;
+  if(!window.confirm('Demander la suppression de votre compte ? Un administrateur traitera la demande. Certaines données (paiements, ventes) peuvent devoir être conservées pour des obligations légales.'))return;
+  setBusy(true);setMsg('');
+  const {data:u}=await supabase.auth.getUser();if(!u.user){setBusy(false);setMsg('Session expirée, reconnectez-vous.');return}
+  const {error}=await supabase.from('account_requests').insert({user_id:u.user.id,kind:'suppression',reason:reason.trim().slice(0,500)||null});
+  setBusy(false);
+  if(error){setMsg((error as any).code==='23505'?'Une demande de suppression est déjà en cours.':'Demande impossible : '+error.message);return}
+  setReason('');setOpen(false);setMsg('✓ Demande enregistrée. Un administrateur la traitera.');load();
+ }
+ const labels:any={en_attente:'En attente',en_cours:'En cours',traitee:'Traitée',refusee:'Refusée'};
+ return <div style={{margin:'12px 0'}}><h3>Mes données personnelles</h3><p className="muted">Vous pouvez télécharger une copie de vos données ou demander la suppression de votre compte.</p>
+  <button type="button" className="secondary" disabled={busy} onClick={exportData}>⬇ Télécharger mes données</button>{' '}
+  <button type="button" className="secondary dangerbtn" disabled={busy} onClick={()=>setOpen(o=>!o)}>Demander la suppression de mon compte</button>
+  {open&&<div className="tender" style={{marginTop:8}}><div className="tendermain"><label>Motif (facultatif)<textarea value={reason} maxLength={500} onChange={e=>setReason(e.target.value)} rows={2}/></label><button type="button" className="primary" disabled={busy} onClick={requestDelete}>{busy?'Patientez…':'Envoyer la demande'}</button></div></div>}
+  {msg&&<div className="notice" style={{marginTop:8}}>{msg}</div>}
+  {reqs.length>0&&<div style={{marginTop:8}}>{reqs.map(r=><div key={r.id} className="muted">• {r.kind==='suppression'?'Suppression de compte':'Export'} — {labels[r.status]||r.status} ({new Date(r.created_at).toLocaleDateString('fr-FR')}){r.admin_note?` — ${r.admin_note}`:''}</div>)}</div>}
+ </div>}
+
+function AdminAccountRequests(){
+ const [rows,setRows]=useState<any[]>([]);const [names,setNames]=useState<Record<string,string>>({});const [msg,setMsg]=useState('');const [busy,setBusy]=useState(false);
+ async function load(){
+  if(!supabase)return;const {data,error}=await supabase.from('account_requests').select('*').order('created_at',{ascending:false}).limit(100);
+  if(error){setMsg(error.message);return}
+  const list=(data||[]) as any[];setRows(list);
+  const ids=Array.from(new Set(list.map(r=>r.user_id)));
+  if(ids.length){const {data:ps}=await supabase.from('profiles').select('id,full_name,phone').in('id',ids);const m:Record<string,string>={};(ps||[]).forEach((x:any)=>{m[x.id]=x.full_name||x.phone||x.id.slice(0,8)});setNames(m)}
+ }
+ useEffect(()=>{load()},[]);
+ async function setStatus(r:any,status:'en_cours'|'traitee'|'refusee'){
+  if(!supabase)return;let note:string|null=null;
+  if(status!=='en_cours'){const n=window.prompt('Note (facultative, visible par l’utilisateur) :','');if(n===null)return;note=n.trim().slice(0,500)||null}
+  setBusy(true);setMsg('');const {data:u}=await supabase.auth.getUser();
+  const {error}=await supabase.from('account_requests').update({status,admin_note:note,handled_at:new Date().toISOString(),handled_by:u.user?.id||null}).eq('id',r.id);
+  setBusy(false);if(error){setMsg(error.message);return}setMsg('✓ Demande mise à jour.');load();
+ }
+ const open=rows.filter(r=>r.status==='en_attente'||r.status==='en_cours');
+ return <div className="tender" style={{margin:'12px 0'}}><div className="tendermain"><h3>Demandes de données et de suppression ({open.length} ouverte(s))</h3>
+  <p className="muted">Suppression : utilisez « Gérer les comptes ». Un compte ayant des paiements ou des ventes est désactivé plutôt que supprimé (historique conservé).</p>
+  {msg&&<div className="notice">{msg}</div>}
+  {rows.length===0&&<p className="muted">Aucune demande.</p>}
+  {rows.map(r=><div key={r.id} style={{padding:'6px 0',borderTop:'1px solid #0001'}}><b>{names[r.user_id]||r.user_id.slice(0,8)}</b> — {r.kind==='suppression'?'suppression de compte':'export'} — <i>{r.status}</i> ({new Date(r.created_at).toLocaleDateString('fr-FR')}){r.reason?<div className="muted">Motif : {r.reason}</div>:null}
+   {(r.status==='en_attente'||r.status==='en_cours')&&<div style={{marginTop:4}}>{r.status==='en_attente'&&<button className="secondary" disabled={busy} onClick={()=>setStatus(r,'en_cours')}>Prendre en charge</button>}{' '}<button className="secondary" disabled={busy} onClick={()=>setStatus(r,'traitee')}>Marquer traitée</button>{' '}<button className="secondary dangerbtn" disabled={busy} onClick={()=>setStatus(r,'refusee')}>Refuser</button></div>}</div>)}
+ </div></div>}
+function Profile({profile,session,signOut}:{profile:Profile;session:Session;signOut:()=>void}){return <><div className="profilehead"><div className="profileavatar">{(profile.full_name||'U').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase()}</div><div><span className="eyebrow">{profile.role.toUpperCase()}</span><h1>{profile.full_name||'Utilisateur'}</h1><p>{profile.country||'—'} • {session.user.email}</p></div></div><ChangePassword/><MyData/><div className="settings"><div><b>Rôle</b><span>{profile.role}</span></div><div><b>Pays</b><span>{profile.country||'Cameroun'}</span></div><div><b>Compte</b><span>Authentifié et protégé</span></div></div><button className="secondary dangerbtn" onClick={signOut}>Se déconnecter</button></>}
 function ProScreen({profile,reloadProfile}:{profile:Profile;reloadProfile:()=>void}){
  const [pricing,setPricing]=useState<PricingConfig|null>(null);const [loading,setLoading]=useState(true);
  const [zone,setZone]=useState<'local'|'intl'>(()=>{const c=(profile.country||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();return !c||['cameroun','cameroon','gabon','congo','tchad','chad','centrafrique','republique centrafricaine','rca','guinee equatoriale','equatorial guinea'].includes(c)?'local':'intl'});const [period,setPeriod]=useState<'mensuel'|'annuel'>('mensuel');
@@ -885,7 +941,7 @@ function Admin(){const [stats,setStats]=useState({profiles:0,farms:0,tenders:0,f
  useEffect(()=>{(async()=>{if(!supabase)return;const {data}=await supabase.from('payment_gateway_config').select('sim_enabled').eq('id',1).maybeSingle();setSimOn(!!data?.sim_enabled)})()},[]);
  async function toggleSim(){if(!supabase)return;const next=!simOn;if(next&&!window.confirm('Activer le paiement SIMULÉ ? Tout utilisateur connecté pourra alors obtenir le PRO gratuitement. À réserver aux tests.'))return;const {error}=await supabase.from('payment_gateway_config').update({sim_enabled:next}).eq('id',1);if(!error)setSimOn(next);else alert(error.message)}
  const shown=users.filter((u:any)=>(u.full_name||'').toLowerCase().includes(q.toLowerCase())||(u.phone||'').includes(q));
- return <><div className="pageintro"><div><span className="eyebrow">SUPER ADMINISTRATEUR</span><h1>Vue plateforme</h1><p>Statistiques issues de la base réelle. Le rôle admin ne peut être attribué que manuellement dans Supabase, jamais par inscription publique.</p></div></div><div className="grid4"><Stat title="Utilisateurs" value={String(stats.profiles)} note="Profils enregistrés"/><Stat title="Fermes" value={String(stats.farms)} note="Exploitations"/><Stat title="Champs" value={String(stats.fields)} note="Parcelles"/><Stat title="Troupeaux" value={String(stats.herds)} note="Élevage"/></div><AdminDemo/><AdminCreateProducer/><AdminAccounts/><AdminMonetization/>{supabase&&<CropSheetsAdmin db={supabase}/>}<AdminMarketModeration/><AdminInputProducts/>
+ return <><div className="pageintro"><div><span className="eyebrow">SUPER ADMINISTRATEUR</span><h1>Vue plateforme</h1><p>Statistiques issues de la base réelle. Le rôle admin ne peut être attribué que manuellement dans Supabase, jamais par inscription publique.</p></div></div><div className="grid4"><Stat title="Utilisateurs" value={String(stats.profiles)} note="Profils enregistrés"/><Stat title="Fermes" value={String(stats.farms)} note="Exploitations"/><Stat title="Champs" value={String(stats.fields)} note="Parcelles"/><Stat title="Troupeaux" value={String(stats.herds)} note="Élevage"/></div><AdminDemo/><AdminCreateProducer/><AdminAccountRequests/><AdminAccounts/><AdminMonetization/>{supabase&&<CropSheetsAdmin db={supabase}/>}<AdminMarketModeration/><AdminInputProducts/>
  <Section title="Paiement simulé (tests uniquement)"><p className="muted">État actuel : <b>{simOn===null?'…':simOn?'ACTIVÉ — risque : PRO gratuit pour tous':'désactivé (recommandé)'}</b>. Laissez-le désactivé dès que de vrais utilisateurs sont inscrits.</p><button className={simOn?'primary':'secondary'} onClick={toggleSim}>{simOn?'Désactiver le paiement simulé':'Activer pour un test'}</button></Section>
  <AdminReports/>
  <Section title="Utilisateurs (lecture seule — 200 derniers)"><div className="search">⌕<input value={q} onChange={e=>setQ(e.target.value)} placeholder="Rechercher un nom ou téléphone…"/></div><div className="adminlist" style={{marginTop:12}}>{shown.map((u:any)=><div key={u.id}><b>{u.full_name||'—'} <span className="muted">({u.phone||'sans téléphone'})</span></b><span className={'badge '+(u.plan==='pro'?'green':'')}>{u.role.toUpperCase()} • {u.plan==='pro'?'PRO':'GRATUIT'}</span></div>)}</div><p className="muted">Changement de rôle/forçage de statut : à faire manuellement dans Supabase pour l’instant (pas encore d’action depuis cette interface).</p></Section>
