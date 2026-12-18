@@ -64,12 +64,49 @@ export function artKey(name?: string|null, livestock = false): string {
   return livestock ? 'bovin' : 'pousse';
 }
 
-// Un visuel : photo (si fournie) sinon illustration.
-export function ArtPic({name, livestock=false, photo}:{name?:string|null; livestock?:boolean; photo?:string|null}){
+// ---- Photos choisies par l'administrateur (table app_images, dépôt public « app-images ») ----
+// Un emplacement = « crop:<nom de culture normalisé> » (précis) ou « group:<famille d'illustration> ».
+export const slotNorm = (s: string) => norm(s).replace(/[^a-z0-9 _-]/g,'').trim().slice(0,60);
+type Imgs = { urls: Record<string,string>; reload: () => void };
+const ImgCtx = React.createContext<Imgs>({ urls:{}, reload:()=>{} });
+export const useAppImages = () => React.useContext(ImgCtx);
+export function AppImagesProvider({db, children}:{db:any; children:React.ReactNode}){
+  const [urls,setUrls] = React.useState<Record<string,string>>({});
+  const load = React.useCallback(async()=>{
+    if(!db) return;
+    try{
+      const {data,error} = await db.from('app_images').select('slot_key,storage_path').limit(500);
+      if(error||!data) return; // échec silencieux : on garde les illustrations
+      const m: Record<string,string> = {};
+      for(const r of data as any[]){ if(r?.slot_key&&r?.storage_path) m[r.slot_key] = db.storage.from('app-images').getPublicUrl(r.storage_path).data.publicUrl; }
+      setUrls(m);
+    }catch{ /* illustrations par défaut */ }
+  },[db]);
+  React.useEffect(()=>{ load(); },[load]);
+  const v = React.useMemo(()=>({urls,reload:load}),[urls,load]);
+  return <ImgCtx.Provider value={v}>{children}</ImgCtx.Provider>;
+}
+
+// Un visuel : photo choisie (précise, puis famille) sinon illustration.
+// `slot` force la consultation d'un seul emplacement (aperçu dans l'écran d'administration).
+export function ArtPic({name, livestock=false, photo, slot}:{name?:string|null; livestock?:boolean; photo?:string|null; slot?:string}){
+  const {urls} = useAppImages();
   const key = artKey(name, livestock); const a = (livestock?ANIMALS:CROPS)[key] || CROPS.pousse;
-  if (photo) return <img className="artphoto" src={photo} alt={name||''} loading="lazy"/>;
+  const found = photo || (slot ? urls[slot] : ((name ? urls['crop:'+slotNorm(name)] : undefined) || urls['group:'+key]));
+  if (found) return <img className="artphoto" src={found} alt={name||''} loading="lazy"/>;
   return <svg className="artsvg" viewBox="0 0 120 120" role="img" aria-label={name||'Culture'} preserveAspectRatio="xMidYMid slice" style={{background:a.bg}}><rect width="120" height="120" fill={a.bg}/>{GROUND}{SHADOW}{a.body}</svg>;
 }
+
+// Familles modifiables dans l'écran d'administration.
+export const ART_GROUPS: {key:string; label:string; sample:string; livestock:boolean}[] = [
+  ...([['tomate','Tomate','Tomate'],['mais','Maïs','Maïs'],['plantain','Plantain / banane','Plantain'],['cacao','Cacao','Cacao'],['cafe','Café','Café'],
+  ['legumes','Légumes feuilles (gombo, laitue, chou…)','Gombo'],['piment','Piment / poivron','Piment'],['pasteque','Pastèque / melon','Pastèque'],['avocat','Avocat','Avocat'],
+  ['manioc','Manioc','Manioc'],['tubercule','Igname / patate / taro','Igname'],['pdt','Pomme de terre','Pomme de terre'],['legumineuse','Haricot / arachide / niébé','Haricot'],
+  ['ananas','Ananas','Ananas'],['mangue','Mangue / papaye / fruits','Mangue'],['oignon','Oignon / ail','Oignon'],['carotte','Carotte / racines','Carotte'],
+  ['palmier','Palmier / cocotier','Palmier'],['agrume','Agrumes','Orange'],['aubergine','Aubergine','Aubergine'],['concombre','Concombre / courge','Concombre'],
+  ['pousse','Autres cultures (image par défaut)','Autre']] as [string,string,string][]).map(([key,label,sample])=>({key,label,sample,livestock:false})),
+  ...([['bovin','Bovins','Bovins'],['volaille','Volaille','Volaille'],['caprin','Caprins','Caprins'],['porcin','Porcins','Porcins'],['poisson','Aquaculture / poisson','Aquaculture'],['ovin','Ovins','Ovins'],['lapin','Lapins','Lapin']] as [string,string,string][]).map(([key,label,sample])=>({key,label,sample,livestock:true})),
+];
 
 // Remplace les anciennes tables d'emojis : chaque lecture cropEmoji[nom] / livestockEmoji[nom]
 // renvoie maintenant une illustration (ou la photo choisie, une fois branchée).
