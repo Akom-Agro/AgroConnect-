@@ -1,4 +1,4 @@
-# CLAUDE.md — État de DulyAgrivia (mis à jour le 31/10/2026)
+# CLAUDE.md — État de DulyAgrivia (mis à jour le 18/12/2026)
 
 ## Règles de travail permanentes (voulues par le promoteur)
 - Rôle : ingénieur agronome expert + ingénieur DevSecOps / lead développeur.
@@ -216,7 +216,54 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Limite honnête : tous les comptes actuels sont « Cameroun » (valeur par défaut) ; l'inscription ne demande pas le pays. À faire avant l'ouverture à l'international : choix du pays à l'inscription.
 
 
-## Lot duly-34 / V4-7 + V4-8 (18/12/2026) — Faille invitations, droits sur les données, base restaurée
+## Lot duly-34 (18/12/2026) — Fiches maladies de la tomate + correctif mot de passe oublié
+- DÉCISION promoteur (18/12) : paiement réel (clés Notch Pay) activé EN DERNIER, lancement commun avec Dorelle Stevia et les autres projets ; contrat d'interface avec le moteur financier CFE seulement après finalisation d'Agrivia.
+- CONSTAT : la table plant_diseases était vide et aucun écran ne la lisait. Ajouts : nouvel écran « Fiches maladies » (menu Plus / barre latérale, producteurs et admins ; recherche + filtre par culture ; texte brut, aucun HTML injecté) dans src/diseases.tsx.
+- Base (appliquée le 18/12, docs/migration_fiches_maladies_tomate.sql, idempotente) : 6 fiches de tomate — alternariose, septoriose, mildiou, nécrose apicale, flétrissement bactérien, flétrissement fusarien. TOUTES « NON VALIDÉES » (validated=false) : synthèses de fiches universitaires de vulgarisation, À VALIDER par le comité technique. Aucune dose ni marque de produit (la plateforme n'impose aucun produit).
+- CORRECTIF (bogue réel trouvé par contrôle de types) : l'écran « Nouveau mot de passe » du lien « mot de passe oublié » (UpdatePassword) utilisait une variable `mode` inexistante → plantage à l'affichage. Corrigé (autoComplete="new-password").
+- Contrôles : build Vite OK avec variables VITE_* (sans elles, le build écarte tout le code applicatif : normal) ; contrôle de types : aucune erreur dans diseases.tsx ; erreurs restantes = anciens avertissements de typage (prop key) sans effet à l'exécution.
+- Limites honnêtes : écran non testé dans un navigateur par le promoteur ; fiches animales non faites ; fiches autres cultures (café, cacao, maïs, haricot, manioc, plantain…) à ajouter ; pas encore de lien depuis le diagnostic IA vers les fiches.
+- À faire ensuite : tests utilisateur restants (Équipe, offres 3 photos, Comité), clé Anthropic (diagnostic IA) en fin de projet, purge de la démo, revue top 5 failles, refonte visuelle, paiement réel en dernier.
+
+
+## Lot duly-35 (18/12/2026) — Fiches maladies et ravageurs, autres cultures
+- Base (appliquée le 18/12, docs/migration_fiches_maladies_cultures.sql, idempotente) : 11 fiches ajoutées — tomate (mineuse Tuta absoluta, virus TYLCV), cacao (pourriture brune), café (rouille orangée, anthracnose des baies), maïs (chenille légionnaire d'automne, striure), manioc (mosaïque africaine, bactériose), plantain (cercosporiose noire, charançon noir). Total 17 fiches, TOUTES « NON VALIDÉES » (validated=false) : à valider par le comité technique.
+- Aucune dose ni marque de produit ; sources de synthèse : FAO, IRD/IFCC, CIRAD, CTA/IITA, publications scientifiques.
+- Aucun changement de code : l'écran « Fiches maladies » (lot 34) lit ces fiches. Noms de culture alignés sur la table crops (Tomate, Cacao, Café, Maïs, Manioc, Plantain) pour le filtre.
+- Limites honnêtes : fiches animales non faites ; haricot, piment, pomme de terre, banane douce, etc. à ajouter ; pas encore de lien depuis le diagnostic IA vers les fiches ; cacao : mirides et pourriture noire non couverts.
+- À faire ensuite : lot 36 (tests de droits par rôle et par écran).
+
+
+## Lot duly-35b (18/12/2026) — Catalogue de cultures étendu + fiches culture + cultures personnalisées
+- Base (appliquée le 18/12, docs/migration_catalogue_cultures_fiches.sql, idempotente) : catalogue passé de 79 à 162 cultures. Nouvelles catégories : Céréales (blé, orge, fonio, maïs doux, mil, sorgho, riz, maïs), Aromates/épices/plantes utiles (basilic, menthe, citronnelle, aloe vera, artemisia, neem, muscadier, giroflier…), Fourrages (brachiaria, herbe à éléphant, panicum, mucuna, leucaena). Ajouts : petit pois, pois mangetout, pois d'angole, haricot kilomètre, chou-fleur, brocoli, chou de Chine, melon, échalote, oignon vert, épinard, blette, chicorée, roquette, aubergine africaine, corète (folon), baselle, célosie, chayotte, margose, luffa, calebasse, courge musquée, bissap, tomate cerise, fraisier, vigne, pommier, pêcher, prunier, grenadier, tamarinier, jacquier, ramboutan, mangoustan, macadamia, dattier, tournesol, colza, ricin, bambou, raphia, eucalyptus, andok, pébé, aiélé, etc.
+- Durées de cycle (cycle_days = jours de la plantation à la première récolte/production) corrigées pour 59 cultures qui étaient restées à la valeur par défaut de 90 jours (ex. manioc 365, palmier à huile 1095, ananas 540). TOUTES restent « indicatives » (cycle_verified=false), à confirmer par le comité. Cultures déjà « vérifiées » non touchées.
+- Cultures personnalisées : quand un producteur saisit une culture absente de la liste, une demande est créée automatiquement (table crop_info_requests, déclencheur serveur). L'admin rédige la fiche dans Administration → « Fiches culture et demandes des producteurs » (table crop_sheets : en bref, climat/sol, plantation, fertilisation, entretien, maladies, récolte). La fiche s'affiche sur la page du champ (badge Validée / Non validée). Seul un membre du comité peut valider ; une fiche validée modifiée par un non-membre repasse en « non validée ». Testé en base (annulé) : demande créée, clôturée à la publication, validation refusée à un non-comité.
+- Code : src/cropsheet.tsx (CropSheetCard, CropSheetsAdmin), main.tsx (import, groupes de catégories, carte sur la page champ, bloc admin).
+- Limites honnêtes : aucune fiche culture rédigée pour l'instant (la table est vide : le champ affiche « pas encore disponible ») ; crop_guides est vide (rendement attendu par culture = prévision de volume non calculée) ; génération automatique par IA des fiches des cultures personnalisées : à brancher avec la clé Anthropic (fin de projet) ; avocat noté « cycle vérifié 180 jours » : valeur douteuse, à contrôler par le comité ; écran non testé dans un navigateur.
+- À faire ensuite : rédiger les fiches des cultures principales (lot 35c), rendements indicatifs par culture (crop_guides), puis lot 36 (tests de droits).
+
+
+## Lot duly-35c (18/12/2026) — Fiches culture des cultures principales
+- Base (appliquée le 18/12, docs/migration_fiches_culture_principales.sql, idempotente, n'écrase jamais une fiche existante) : 12 fiches culture dans crop_sheets — tomate, piment, poivron, pastèque, oignon, chou, concombre, haricot vert, maïs, manioc, plantain, pomme de terre. TOUTES « NON VALIDÉES » (comité à valider). Affichées sur la page du champ (CropSheetCard).
+- Sources de synthèse : fiches MINADER/PARPAC et IRAD (Cameroun), IITA, FAO, CIRAD. Seuls chiffres sourcés : écartement et fumure du maïs (fiche IRAD), lignes et buttages de la pomme de terre (fiche MINADER), récolte du manioc doux/amer, densités testées du plantain. Les autres espacements et durées sont des repères agronomiques courants, indicatifs. Aucune dose de produit phytosanitaire.
+- NON FAIT volontairement : crop_guides (rendement attendu par culture, qui alimente la prévision de volume) — un chiffre faux fausserait les prévisions et les ventes groupées ; à fixer avec le comité ou avec des rendements observés. Aucun rendement inventé.
+- À faire ensuite : fiches des ~150 autres cultures (par lots de 10-12, priorité arachide, niébé, igname, patate douce, banane douce, ananas, papayer, aubergine, carotte, laitue, gombo, café, cacao, palmier), puis lot 36 (tests de droits).
+
+
+## Lot duly-36 (18/12/2026) — Tests de droits, partie 1 (fiches et cultures)
+- Rapport : docs/RAPPORT_TESTS_DROITS_LOT36.md. Tous conformes sauf 1 faille corrigée : un ouvrier ou un acheteur pouvait créer une culture personnalisée (règle crops_insert_custom). Corrigé et retesté (docs/migration_v4_7_cultures_perso_producteur.sql, appliquée).
+- Constat : le comité contient 3 comptes (super admin + 2 producteurs, sans doute des comptes de test) qui peuvent valider les fiches. À faire (promoteur) : nommer le vrai comité, retirer les autres.
+- À faire : partie 2 (tests des autres tables sensibles par rôle), puis lot 37 (sécurité finale).
+- Lot 36 partie 2 (18/12/2026) : grille de lecture (anonyme, acheteur, ouvrier, producteur) sur 43 tables, revue de 87 règles d'écriture, tentatives d'écriture chez autrui : aucune faille supplémentaire (rapport dans docs/RAPPORT_TESTS_DROITS_LOT36.md). Mineur, à décider : vitrine publique expose seller_id / farm_id / buyer_id (UUID) ; commission_config et pricing_config lisibles par les visiteurs.
+- Prochain : lot 37 (sécurité finale : alertes du conseiller Supabase, revue des 5 failles, purge de la démo, comptes provisoires, Worker dulyahrovia).
+
+## Lot duly-37 (18/12/2026) — Revue de sécurité (rapport docs/REVUE_5_FAILLES_LOT37.md)
+- Conseiller Supabase : 3 alertes connues et acceptées (fonctions d'aide RLS, totaux coopérative publics, mots de passe compromis = plan Pro). Fonctions sensibles testées par rôle : toutes refusent.
+- Top 5 : (1) comité = comptes de test, (2) démonstration à purger avant ouverture, (3) mots de passe compromis + mots de passe provisoires, (4) webhook Notch Pay jamais confirmé (live_enabled=false), (5) sauvegardes / SMTP / MFA admin / Worker dulyahrovia.
+- Aucun changement de code ni de base dans ce lot. Actions du promoteur : nommer le comité, purger la démo en dernier, plan Pro.
+- Suivant : lot 38 (refonte visuelle, identité Duly Agrivia, menu mobile).
+
+## Lot V4-7 + V4-8 (18/12/2026, branche duly-34-droits-donnees) — Faille invitations, droits sur les données, base restaurée
 - Hébergement base : le plan gratuit Supabase n'autorise que 2 projets ACTIFS. AgroConnect avait été mis en pause (site hors service). Le 18/12 : agent-ao-express mis en pause, AgroConnect restauré (actif, données et 8 fonctions serveur vérifiées). footprob reste actif en attendant son déménagement ; agent-ao-express se restaure quand la place est libre.
 - FAILLE CORRIGÉE (V4-7) : la politique worker_invites_code_check laissait un visiteur non connecté lire les codes d'invitation ouvrier. Supprimée ; l'inscription par code passe par handle_new_user (SECURITY DEFINER), testée.
 - V4-8 : export des données (RPC export_my_data) et demandes de suppression (table account_requests, RLS) ; écrans : Profil > « Mes données personnelles », Administration > « Demandes de données et de suppression ». Migration docs/migration_v4_8_droits_donnees.sql (appliquée). Interface à confirmer à l'écran.
