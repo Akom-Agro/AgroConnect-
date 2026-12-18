@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { compressImage } from './photos';
 import { shopPlans, perPass, type ShopProduct, fertilizerPlan, perPlantPlan, plantsFromSpacing, gramsPerPlant, liquidPlan, weekOf, type FertNeed, type Compound, type LiquidUnit } from './agrocalc';
+import { RuleGovernance } from './rulegov';
 
 // Outils « Ma ferme » : journal des travaux, calculateurs, conseils par étape, santé liée au champ,
 // panneau comité. Module AJOUTÉ à l'existant : aucune écriture ici ne contourne les règles serveur
@@ -11,7 +12,7 @@ type Rule = { id: string; rule_type: 'besoin_engrais' | 'dose_pied' | 'dose_foli
 type Advice = { id: string; crop_id: string; category: string; week_from: number; week_to: number; title: string; body: string; source: string; status: string; is_demo: boolean; crops?: { name: string } | null };
 type Ingredient = { id: string; name: string; family: string; legal_status: string; toxicity_class: string | null; pre_harvest_interval_days: number | null; source: string | null; notes: string | null; is_demo: boolean };
 
-const statusLabel: Record<string, string> = { brouillon: 'Brouillon', en_validation: 'En validation', validee: 'Validée', suspendue: 'Suspendue' };
+const statusLabel: Record<string, string> = { brouillon: 'Brouillon', en_validation: 'En validation', correction_demandee: 'Correction demandée', validee: 'Validée', suspendue: 'Suspendue', obsolete: 'Obsolète' };
 const legalLabel: Record<string, string> = { homologue: 'Homologué', restreint: 'Restreint', interdit: '⛔ Interdit', non_verifie: 'Non vérifié' };
 const catLabel: Record<string, string> = { choix_plants: 'Choix des plants', emplacement: 'Emplacement', preparation: 'Préparation du sol', plantation: 'Plantation', conduite: 'Conduite de la culture', desherbage: 'Désherbage', irrigation: 'Irrigation', fertilisation: 'Fertilisation', surveillance: 'Surveillance', recolte: 'Récolte' };
 const typeLabel: Record<string, string> = { engrais: 'Engrais', pesticide: 'Pesticide', insecticide: 'Insecticide', fongicide: 'Fongicide', herbicide: 'Herbicide', irrigation: 'Irrigation', désherbage: 'Désherbage', semis: 'Semis', plantation: 'Plantation', récolte: 'Récolte', autre: 'Autre' };
@@ -249,7 +250,7 @@ function Calculators({ db, field }: { db: DB; field: any }) {
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<'granule' | 'commerce' | 'liquide'>('granule');
   const [area, setArea] = useState(String(field.area_ha || ''));
-  useEffect(() => { (async () => { if (!field.crop_id) { setLoading(false); return; } const { data } = await db.from('agro_rules').select('*').eq('crop_id', field.crop_id).neq('status', 'suspendue'); setRules((data || []) as Rule[]); setLoading(false); })(); }, [field.id]);
+  useEffect(() => { (async () => { if (!field.crop_id) { setLoading(false); return; } const { data } = await db.from('agro_rules').select('*').eq('crop_id', field.crop_id).not('status', 'in', '(suspendue,obsolete)'); setRules((data || []) as Rule[]); setLoading(false); })(); }, [field.id]);
   if (loading) return <div className="loading">Chargement…</div>;
   return <>
     <div className="quick" style={{ marginBottom: 10 }}>
@@ -419,7 +420,7 @@ function RulesAdmin({ db, isCommittee }: { db: DB; isCommittee: boolean }) {
       <label>Source (obligatoire)<input required value={f.source} onChange={e => setF({ ...f, source: e.target.value })} placeholder="Ex : fiche technique, arrêté, institut…" /></label>
     </div><button className="primary">Créer en brouillon</button></form>
     {msg && <div className="notice">{msg}</div>}
-    <div className="adminlist" style={{ marginTop: 12 }}>{rows.map(r => <div key={r.id}><b>{r.crops?.name} — {ruleName[r.rule_type]} v{r.version}<br /><small className="muted">{r.source}</small></b><span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}><DemoBadge rule={r} /><StatusButtons table="agro_rules" row={r} db={db} isCommittee={isCommittee} reload={load} setMsg={setMsg} /></span></div>)}</div>
+    <div className="adminlist" style={{ marginTop: 12 }}>{rows.map(r => <div key={r.id}><b>{r.crops?.name} — {ruleName[r.rule_type]} v{r.version}<br /><small className="muted">{r.source}</small></b><span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}><DemoBadge rule={r} /><RuleGovernance db={db} rule={r as any} title={`${r.crops?.name || 'Culture'} — ${ruleName[r.rule_type]}`} isCommittee={isCommittee} reload={load} setMsg={setMsg} /></span></div>)}</div>
   </>;
 }
 
