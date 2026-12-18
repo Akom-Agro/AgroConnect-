@@ -680,6 +680,31 @@ function MyData(){
   {reqs.length>0&&<div style={{marginTop:8}}>{reqs.map(r=><div key={r.id} className="muted">• {r.kind==='suppression'?'Suppression de compte':'Export'} — {labels[r.status]||r.status} ({new Date(r.created_at).toLocaleDateString('fr-FR')}){r.admin_note?` — ${r.admin_note}`:''}</div>)}</div>}
  </div>}
 
+function AdminCfe(){
+ const [on,setOn]=useState(false);const [cnt,setCnt]=useState<Record<string,number>>({});const [msg,setMsg]=useState('');const [busy,setBusy]=useState(false);
+ async function load(){
+  if(!supabase)return;
+  const {data:c}=await supabase.from('cfe_config').select('envoi_actif').eq('id',1).maybeSingle();setOn(!!c?.envoi_actif);
+  const {data}=await supabase.from('cfe_outbox').select('status').limit(1000);const k:Record<string,number>={a_envoyer:0,envoye:0,echec:0};(data||[]).forEach((r:any)=>{k[r.status]=(k[r.status]||0)+1});setCnt(k);
+ }
+ useEffect(()=>{load()},[]);
+ async function toggle(){
+  if(!supabase)return;
+  if(!on&&!window.confirm('Activer l’envoi des faits financiers au CFE ? À faire seulement au moment du pilote.'))return;
+  setBusy(true);setMsg('');const {error}=await supabase.from('cfe_config').update({envoi_actif:!on,updated_at:new Date().toISOString()}).eq('id',1);
+  setBusy(false);if(error){setMsg('Action refusée : '+error.message);return}load();
+ }
+ async function send(){
+  if(!supabase)return;setBusy(true);setMsg('');
+  const {data,error}=await supabase.functions.invoke('cfe-sender',{body:{}});setBusy(false);
+  if(error){setMsg('Envoi impossible pour le moment.');return}
+  setMsg(data?.raison==='interrupteur_eteint'?'Envoi désactivé (interrupteur éteint) : rien n’a été envoyé.':'Envoyés : '+(data?.envoyes??0)+' · échecs : '+(data?.echecs??0));load();
+ }
+ return <div className="tender" style={{margin:'12px 0'}}><div className="tendermain"><h3>Envoi des faits financiers au CFE</h3>
+  <p className="muted">Journal en ajout seulement. Interrupteur actuel : <b>{on?'ALLUMÉ':'éteint'}</b>. À envoyer : {cnt.a_envoyer||0} · envoyés : {cnt.envoye||0} · en échec : {cnt.echec||0}. Le CFE doit aussi avoir activé la plateforme DULYAGRIVIA et reçu le secret de signature.</p>
+  {msg&&<div className="notice">{msg}</div>}
+  <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="secondary" disabled={busy} onClick={toggle}>{on?'Éteindre l’envoi':'Allumer l’envoi'}</button><button className="secondary" disabled={busy||!on} onClick={send}>Envoyer maintenant</button></div>
+ </div></div>}
 function AdminAccountRequests(){
  const [rows,setRows]=useState<any[]>([]);const [names,setNames]=useState<Record<string,string>>({});const [msg,setMsg]=useState('');const [busy,setBusy]=useState(false);
  async function load(){
@@ -941,7 +966,7 @@ function Admin(){const [stats,setStats]=useState({profiles:0,farms:0,tenders:0,f
  useEffect(()=>{(async()=>{if(!supabase)return;const {data}=await supabase.from('payment_gateway_config').select('sim_enabled').eq('id',1).maybeSingle();setSimOn(!!data?.sim_enabled)})()},[]);
  async function toggleSim(){if(!supabase)return;const next=!simOn;if(next&&!window.confirm('Activer le paiement SIMULÉ ? Tout utilisateur connecté pourra alors obtenir le PRO gratuitement. À réserver aux tests.'))return;const {error}=await supabase.from('payment_gateway_config').update({sim_enabled:next}).eq('id',1);if(!error)setSimOn(next);else alert(error.message)}
  const shown=users.filter((u:any)=>(u.full_name||'').toLowerCase().includes(q.toLowerCase())||(u.phone||'').includes(q));
- return <><div className="pageintro"><div><span className="eyebrow">SUPER ADMINISTRATEUR</span><h1>Vue plateforme</h1><p>Statistiques issues de la base réelle. Le rôle admin ne peut être attribué que manuellement dans Supabase, jamais par inscription publique.</p></div></div><div className="grid4"><Stat title="Utilisateurs" value={String(stats.profiles)} note="Profils enregistrés"/><Stat title="Fermes" value={String(stats.farms)} note="Exploitations"/><Stat title="Champs" value={String(stats.fields)} note="Parcelles"/><Stat title="Troupeaux" value={String(stats.herds)} note="Élevage"/></div><AdminDemo/><AdminCreateProducer/><AdminAccountRequests/><AdminAccounts/><AdminMonetization/>{supabase&&<CropSheetsAdmin db={supabase}/>}<AdminMarketModeration/><AdminInputProducts/>
+ return <><div className="pageintro"><div><span className="eyebrow">SUPER ADMINISTRATEUR</span><h1>Vue plateforme</h1><p>Statistiques issues de la base réelle. Le rôle admin ne peut être attribué que manuellement dans Supabase, jamais par inscription publique.</p></div></div><div className="grid4"><Stat title="Utilisateurs" value={String(stats.profiles)} note="Profils enregistrés"/><Stat title="Fermes" value={String(stats.farms)} note="Exploitations"/><Stat title="Champs" value={String(stats.fields)} note="Parcelles"/><Stat title="Troupeaux" value={String(stats.herds)} note="Élevage"/></div><AdminDemo/><AdminCreateProducer/><AdminCfe/><AdminAccountRequests/><AdminAccounts/><AdminMonetization/>{supabase&&<CropSheetsAdmin db={supabase}/>}<AdminMarketModeration/><AdminInputProducts/>
  <Section title="Paiement simulé (tests uniquement)"><p className="muted">État actuel : <b>{simOn===null?'…':simOn?'ACTIVÉ — risque : PRO gratuit pour tous':'désactivé (recommandé)'}</b>. Laissez-le désactivé dès que de vrais utilisateurs sont inscrits.</p><button className={simOn?'primary':'secondary'} onClick={toggleSim}>{simOn?'Désactiver le paiement simulé':'Activer pour un test'}</button></Section>
  <AdminReports/>
  <Section title="Utilisateurs (lecture seule — 200 derniers)"><div className="search">⌕<input value={q} onChange={e=>setQ(e.target.value)} placeholder="Rechercher un nom ou téléphone…"/></div><div className="adminlist" style={{marginTop:12}}>{shown.map((u:any)=><div key={u.id}><b>{u.full_name||'—'} <span className="muted">({u.phone||'sans téléphone'})</span></b><span className={'badge '+(u.plan==='pro'?'green':'')}>{u.role.toUpperCase()} • {u.plan==='pro'?'PRO':'GRATUIT'}</span></div>)}</div><p className="muted">Changement de rôle/forçage de statut : à faire manuellement dans Supabase pour l’instant (pas encore d’action depuis cette interface).</p></Section>
