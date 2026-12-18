@@ -262,3 +262,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Top 5 : (1) comité = comptes de test, (2) démonstration à purger avant ouverture, (3) mots de passe compromis + mots de passe provisoires, (4) webhook Notch Pay jamais confirmé (live_enabled=false), (5) sauvegardes / SMTP / MFA admin / Worker dulyahrovia.
 - Aucun changement de code ni de base dans ce lot. Actions du promoteur : nommer le comité, purger la démo en dernier, plan Pro.
 - Suivant : lot 38 (refonte visuelle, identité Duly Agrivia, menu mobile).
+
+## Lot duly-38 (18/12/2026) — Identité visuelle Duly Agrivia (en cours de validation)
+- Nouveau fichier src/identity.css, importé APRÈS styles.css (additif, aucun composant modifié) : palette « sillon et jeune pousse » (vert forêt, vert feuille, vert pousse, or de récolte, fond crème), logo jeune pousse (remplace la lettre D par CSS), menu latéral à motif de sillons, bandeau d'accueil, cartes chiffres à liseré, boutons, barre du bas mobile et feuille « Plus » redessinées, favicon SVG, theme-color et manifest mis à jour.
+- CONSTAT : les écrans de connexion, de démarrage, de configuration et la vitrine publique (classes authpage, authvisual, authcard, splash) n'avaient AUCUN style dans styles.css : ils sont maintenant stylés.
+- Contrôle : build Vite OK ; captures réelles de l'accueil producteur, de la vitrine publique et de la connexion en version ordinateur (1280 px) et mobile (390 px), avec un faux serveur de données (aucune donnée réelle).
+- NON vérifié : écrans internes (Ma ferme, champ, marché, appels d'offres, coopérative, administration, comité) avec de vraies données ; contraste complet ; test sur le vrai téléphone du promoteur. Pas d'imagerie agricole photographique (aucune image externe, pour éviter tout droit d'auteur).
+- Texte existant à valider par le promoteur : « DULYAGRIVIA • VIP » sur l'écran de connexion.
+- À faire : retours du promoteur après test sur téléphone, puis lot 39 (décision phase 3) et lot 40 (lancement commun).
