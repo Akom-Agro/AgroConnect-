@@ -318,3 +318,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Contrôle : build OK ; parcours testé dans un vrai navigateur avec une fausse base (refus d'un fichier non image ; photo « Tomate » → « Tomate cerise » en hérite, « Maïs » inchangé ; photo pour une culture précise ; Rétablir supprime la bonne ligne ; aucune erreur de page) ; rendu mobile 390 px vérifié.
 - NON vérifié : envoi réel vers le dépôt Supabase depuis un compte administrateur sur le site en ligne (à faire par le promoteur : Administration → Images de l'application → choisir une photo) ; photos prises par le téléphone (grandes) : compression prévue mais non testée sur le vrai appareil.
 - Limites honnêtes : une seule photo par emplacement (pas de galerie) ; photos affichées partout où la culture apparaît, pas par champ individuel ; photo d'un champ précis (par exploitation) : possible plus tard (lot ultérieur).
+
+
+## Lot duly-44 (18/12/2026) — Visuels sur l'accueil
+- CONSTAT (capture du promoteur, 22:11) : l'accueil producteur n'avait AUCUNE image ; les illustrations du lot 42 n'étaient que dans les cartes champ, marché, appels d'offres. PR #29 (lot 43) fusionnée : l'outil « Images de l'application » est en ligne, mais aucune photo n'est encore choisie.
+- Ajouts (additifs) : scène de champs (soleil, collines, sillons, jeunes pousses) dans le bandeau vert de TOUS les accueils (CSS, design-choisi.css) ; image de la culture dans la carte « Prochaine récolte » ; rangée « Mes champs » (jusqu'à 6, image de la culture, ouvre la page du champ) sur l'accueil producteur. Les photos choisies par l'administrateur remplacent les illustrations (ArtPic).
+- Contrôle : build OK ; rendu vérifié dans un vrai navigateur (1100 px et 390 px) avec des données fictives. NON vérifié : accueil réel avec les vraies données du promoteur ; accueil éleveur/acheteur/ouvrier (seul le bandeau change).
