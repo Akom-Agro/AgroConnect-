@@ -62,3 +62,8 @@ Date de l'audit : 18/12/2026. Méthode : lecture complète du cahier (16 section
 - Nommer le vrai comité (retirer les comptes de test) : tant que le comité est le Super Admin + 2 producteurs de test, l'exigence d'indépendance n'est pas respectée.
 - Dire s'il faut supprimer ou suspendre les 4 règles de démonstration de la tomate maintenant (recommandé : les suspendre avant l'ouverture publique ; elles sont aujourd'hui avertissées « DÉMO »).
 - Valider le plan du §5 ou l'ordre des lots.
+
+## 7. Mise à jour — lot 46 (18/12/2026) : gouvernance des règles
+Écarts du §3 traités : statuts (ajout de « correction demandée » et « obsolète » ; « validée » et « publiée » restent FUSIONNÉS : une règle validée est aussitôt active), avis motivés avec qualification et déclaration de conflit d'intérêts (rule_reviews, en ajout seulement), tests de référence avec tolérance (rule_test_cases), chaîne de versions (supersedes_id, l'ancienne version est suspendue automatiquement quand la nouvelle est validée), date de prochaine révision, stade, région, motif obligatoire (suspension, correction, obsolescence) conservé dans l'historique.
+Règles appliquées côté serveur : on ne valide pas sans l'avis « approuvé » d'un AUTRE membre du comité que l'auteur, ni avec un avis de refus/correction en attente, ni sans test réussi, ni sans date de révision ; un test ne peut plus être ajouté ni modifié sur une règle validée ; les avis ne sont ni modifiables ni supprimables.
+Toujours ouvert : notifications de revue et de retard, pièces jointes, tableau de bord par statut, vrai comité indépendant.
