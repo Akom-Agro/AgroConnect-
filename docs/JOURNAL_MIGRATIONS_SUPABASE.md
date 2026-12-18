@@ -56,3 +56,8 @@ Les migrations des 11 et 12 novembre (catalogue engrais, démonstration, fiche p
 - Points à traiter (lot V4-1/V4-2) : `admin-create-producer` génère le mot de passe avec Math.random (à remplacer par crypto.getRandomValues) et n'impose pas le changement à la première connexion ; `diagnose-image` n'a pas de quota ni de plafond de budget ; protection contre les mots de passe compromis désactivée (offre Pro).
 
 - 16/11/2026 — v4_5_notchpay_provider (provider notchpay autorisé) ; v4_6_pays_non_modifiable (UPDATE du pays retiré aux utilisateurs connectés). Testé en base : modification du pays refusée, ville acceptée.
+
+
+## 18/12/2026
+- v4_7_worker_invites_anon_fermee : `drop policy worker_invites_code_check on public.worker_invites` (faille : lecture publique des codes d'invitation). Retour arrière : recréer la politique `for select to anon using (used = false)` (déconseillé).
+- v4_8_droits_donnees : table account_requests (RLS), fonction export_my_data() (SECURITY DEFINER, search_path fixé, réservée aux connectés). Fichier : docs/migration_v4_8_droits_donnees.sql. Retour arrière : `drop function public.export_my_data(); drop table public.account_requests;`.

@@ -214,3 +214,12 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 ## Lot duly-33 / V4-6 (16/11/2026) — Pays figé
 - Le pays du profil (qui décide la zone tarifaire PRO) n'est plus modifiable par l'utilisateur (droit UPDATE retiré, migration docs/migration_v4_6_pays_non_modifiable.sql, appliquée). Testé en base : pays refusé, ville acceptée. L'interface ne modifiait déjà pas le pays.
 - Limite honnête : tous les comptes actuels sont « Cameroun » (valeur par défaut) ; l'inscription ne demande pas le pays. À faire avant l'ouverture à l'international : choix du pays à l'inscription.
+
+
+## Lot duly-34 / V4-7 + V4-8 (18/12/2026) — Faille invitations, droits sur les données, base restaurée
+- Hébergement base : le plan gratuit Supabase n'autorise que 2 projets ACTIFS. AgroConnect avait été mis en pause (site hors service). Le 18/12 : agent-ao-express mis en pause, AgroConnect restauré (actif, données et 8 fonctions serveur vérifiées). footprob reste actif en attendant son déménagement ; agent-ao-express se restaure quand la place est libre.
+- FAILLE CORRIGÉE (V4-7) : la politique worker_invites_code_check laissait un visiteur non connecté lire les codes d'invitation ouvrier. Supprimée ; l'inscription par code passe par handle_new_user (SECURITY DEFINER), testée.
+- V4-8 : export des données (RPC export_my_data) et demandes de suppression (table account_requests, RLS) ; écrans : Profil > « Mes données personnelles », Administration > « Demandes de données et de suppression ». Migration docs/migration_v4_8_droits_donnees.sql (appliquée). Interface à confirmer à l'écran.
+- Tests A/B réels sur 3 producteurs : docs/RAPPORT_TESTS_V4_7_V4_8.md (tous conformes après correction).
+- Rapport d'écart FAIT / PARTIEL / BLOQUÉ : docs/RAPPORT_ECART_18-12-2026.md.
+- BLOQUÉ : document du CFE (Corson Finance NG) introuvable ; à fournir par le promoteur avant tout raccordement.
