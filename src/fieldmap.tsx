@@ -122,7 +122,8 @@ export function FieldMap({ db, field, canEdit, onSaved, onDraft }: { db: any; fi
       </>}
     </div>
     <div ref={divRef} style={{ width: '100%', height: 380, borderRadius: 12, overflow: 'hidden' }} />
-    {boundary.length >= 3 && <small className="muted">Superficie tracée : {Number(field.boundary_area_ha || areaHa(boundary)).toFixed(2)} ha{field.latitude ? ` • GPS ${Number(field.latitude).toFixed(5)}, ${Number(field.longitude).toFixed(5)}` : ''}</small>}
+    {boundary.length >= 3 && <small className="muted">Superficie tracée (estimation) : {Math.round(Number(field.boundary_area_ha || areaHa(boundary)) * 10000).toLocaleString('fr-FR')} m² = {Number(field.boundary_area_ha || areaHa(boundary)).toFixed(2)} ha{field.latitude ? ` • GPS ${Number(field.latitude).toFixed(5)}, ${Number(field.longitude).toFixed(5)}` : ''}</small>}
+    {boundary.length >= 3 && <small className="muted" style={{ display: 'block' }}>La surface tracée sur la carte est une estimation : la précision du GPS et du tracé varie. Vérifiez-la sur le terrain si elle sert à un calcul.</small>}
     {msg && <div className="notice">{msg}</div>}
   </div>;
 }
