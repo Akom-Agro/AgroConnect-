@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient, type Session, type User } from '@supabase/supabase-js';
 import './styles.css';
+import './identity.css';
 import { FieldTools, CommitteePanel, fieldStage } from './farmtools';
 import { Cooperative, Community } from './community';
 import { DiseaseLibrary } from './diseases';
