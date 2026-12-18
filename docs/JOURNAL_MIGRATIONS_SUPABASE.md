@@ -64,3 +64,6 @@ Les migrations des 11 et 12 novembre (catalogue engrais, démonstration, fiche p
 
 ## 18/12/2026 — matieres_actives_maladies
 Table disease_active_ingredients + plant_diseases.chemical_control + 12 matières actives + 35 liaisons (docs/migration_matieres_actives_maladies.sql). Appliquée.
+
+## 18/12/2026 — v4_9_journal_faits_cfe
+Tables cfe_config (interrupteur, éteint) et cfe_outbox (journal immuable), déclencheur z_cfe_fait_paiement sur payment_intents. Appliquée. Voir docs/migration_v4_9_journal_faits_cfe.sql (version sans les lignes drop, appliquée telle quelle avec create or replace).
