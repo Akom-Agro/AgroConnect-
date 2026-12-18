@@ -17,10 +17,12 @@ const catLabel: Record<string, string> = { choix_plants: 'Choix des plants', emp
 const typeLabel: Record<string, string> = { engrais: 'Engrais', pesticide: 'Pesticide', insecticide: 'Insecticide', fongicide: 'Fongicide', herbicide: 'Herbicide', irrigation: 'Irrigation', désherbage: 'Désherbage', semis: 'Semis', plantation: 'Plantation', récolte: 'Récolte', autre: 'Autre' };
 const followLabel: Record<string, string> = { a_traiter: 'À traiter', traite: 'Traité', resolu: 'Résolu' };
 const fmt = (d: string | null) => (d ? new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(d + 'T00:00:00')) : '—');
+const SAFE_MSG = 'Nous ne disposons pas actuellement d’une recommandation validée pour ce cas précis. N’appliquez pas de dose ou de mélange sur la base de cette estimation. Consultez un ingénieur agronome, un technicien compétent ou un vétérinaire selon le cas, et respectez la notice du produit ainsi que la réglementation locale.';
+const NoRuleNotice = () => <div className="notice" role="note">⚠ {SAFE_MSG}</div>;
 const today = () => new Date().toISOString().slice(0, 10);
 
 const DemoBadge = ({ rule }: { rule: { status: string; is_demo: boolean } }) =>
-  rule.is_demo && rule.status !== 'validee'
+  rule.is_demo
     ? <span className="badge danger">DÉMO — non validé</span>
     : <span className={'badge ' + (rule.status === 'validee' ? 'green' : '')}>{statusLabel[rule.status] || rule.status}</span>;
 
@@ -284,17 +286,17 @@ function GranuleCalc({ field, rules, area }: { field: any; rules: Rule[]; area: 
     {pRule ? <>
       <p><DemoBadge rule={pRule} /> {pRule.payload.product_name || 'Engrais'} : <b>{pRule.payload.grams_per_plant} g par pied</b> <span className="muted">({pRule.source})</span></p>
       {pp && plants > 0 && <div className="farmsummary"><div><span>À jeter au pied</span><b>{pRule.payload.grams_per_plant} g / pied</b></div><div><span>Total à acheter</span><b>{pp.totalKg} kg</b></div><div><span>Sacs de 50 kg</span><b>{pp.sacks50}</b></div></div>}
-      {pRule.is_demo && pRule.status !== 'validee' && <div className="notice">⚠ Grammage DÉMO, non validé par le comité technique : exemple seulement.</div>}
-    </> : <p className="muted">Grammage par pied non encore validé pour cette culture : <b>dose à confirmer</b>. Le tableau ci-dessous donne seulement un calcul indicatif.</p>}
+      {pRule.is_demo && <div className="notice">⚠ Grammage DÉMO, non validé par le comité technique : exemple seulement.</div>}
+    </> : <><p className="muted">Grammage par pied non encore validé pour cette culture : <b>dose à confirmer</b>. Le tableau ci-dessous donne seulement un calcul indicatif.</p><NoRuleNotice /></>}
 
     <h3 style={{ marginTop: 14 }}>Besoin en éléments nutritifs (kg/ha)</h3>
     {fRule ? <p><DemoBadge rule={fRule} /> N {fRule.payload.n_kg_ha} • P₂O₅ {fRule.payload.p2o5_kg_ha} • K₂O {fRule.payload.k2o_kg_ha} <span className="muted">({fRule.source})</span></p>
-      : <><p className="muted">Aucune règle : saisie manuelle possible (résultat non validé).</p><div className="gpsrow"><label>N<input type="number" value={manual.n} onChange={e => setManual({ ...manual, n: e.target.value })} /></label><label>P₂O₅<input type="number" value={manual.p} onChange={e => setManual({ ...manual, p: e.target.value })} /></label><label>K₂O<input type="number" value={manual.k} onChange={e => setManual({ ...manual, k: e.target.value })} /></label></div></>}
+      : <><p className="muted">Aucune règle : saisie manuelle possible (résultat non validé).</p><NoRuleNotice /><div className="gpsrow"><label>N<input type="number" value={manual.n} onChange={e => setManual({ ...manual, n: e.target.value })} /></label><label>P₂O₅<input type="number" value={manual.p} onChange={e => setManual({ ...manual, p: e.target.value })} /></label><label>K₂O<input type="number" value={manual.k} onChange={e => setManual({ ...manual, k: e.target.value })} /></label></div></>}
     <label style={{ flexDirection: 'row', gap: 8 }}><input type="checkbox" checked={useCompound} onChange={e => setUseCompound(e.target.checked)} /> J’utilise un engrais composé NPK</label>
     {useCompound && <div className="gpsrow"><label>% N<input type="number" value={comp.n} onChange={e => setComp({ ...comp, n: e.target.value })} /></label><label>% P₂O₅<input type="number" value={comp.p2o5} onChange={e => setComp({ ...comp, p2o5: e.target.value })} /></label><label>% K₂O<input type="number" value={comp.k2o} onChange={e => setComp({ ...comp, k2o: e.target.value })} /></label></div>}
     {fert && <div className="adminlist">{fert.lines.map(l => <div key={l.label}><b>{l.label}</b><span className="badge green">{l.kg} kg • {l.sacks50} sac(s){plants ? ` • ${gramsPerPlant(l.kg, plants)} g/pied` : ''}</span></div>)}
       <p className="muted">Apport couvert : N {fert.supplied.n} • P₂O₅ {fert.supplied.p2o5} • K₂O {fert.supplied.k2o} kg (besoin : N {fert.need.n} • P₂O₅ {fert.need.p2o5} • K₂O {fert.need.k2o}). Les « g/pied » se répartissent souvent en plusieurs passages sur la saison.</p></div>}
-    {((fRule?.is_demo && fRule.status !== 'validee') || manualOn) && <div className="notice">⚠ Besoins non validés par le comité technique : exemple, pas une recommandation.</div>}
+    {((fRule?.is_demo) || manualOn) && <div className="notice">⚠ Besoins non validés par le comité technique : exemple, pas une recommandation.</div>}
   </div></div>;
 }
 
@@ -312,7 +314,7 @@ function LiquidCalc({ field, rules, area }: { field: any; rules: Rule[]; area: n
     <h3>Produit liquide / pulvérisateur</h3>
     <p className="muted">Se dilue dans l’eau du pulvérisateur : engrais foliaire, insecticide, fongicide, herbicide.</p>
     <label>Type de produit<select value={kind} onChange={e => setKind(e.target.value)}>{liquidKinds.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-    {rule ? <p><DemoBadge rule={rule} /> {rule.payload.product_name || rule.payload.ingredient_name || 'Produit'} <span className="muted">({rule.source})</span></p> : <p className="muted">Aucune dose validée pour ce type et cette culture : <b>dose à confirmer</b>. Saisissez la dose de l’étiquette du produit.</p>}
+    {rule ? <p><DemoBadge rule={rule} /> {rule.payload.product_name || rule.payload.ingredient_name || 'Produit'} <span className="muted">({rule.source})</span></p> : <><p className="muted">Aucune dose validée pour ce type et cette culture : <b>dose à confirmer</b>. Saisissez la dose de l’étiquette du produit.</p><NoRuleNotice /></>}
     <div className="gpsrow"><label>La dose indiquée est…<select value={d.basis} onChange={e => setD({ ...d, basis: e.target.value as any })}><option value="ha">par hectare</option><option value="pompe">par pulvérisateur</option></select></label><label>Dose<input type="number" min="0" step="any" value={d.dose} onChange={e => setD({ ...d, dose: e.target.value })} /></label><label>Unité<select value={d.unit} onChange={e => setD({ ...d, unit: e.target.value as LiquidUnit })}><option>mL</option><option>L</option><option>g</option><option>kg</option></select></label></div>
     <div className="gpsrow"><label>Eau par hectare (L)<input type="number" min="0" step="any" value={d.water} onChange={e => setD({ ...d, water: e.target.value })} /></label><label>Pulvérisateur (L)<select value={d.tank} onChange={e => setD({ ...d, tank: e.target.value })}>{['5', '10', '15', '16', '20'].map(x => <option key={x}>{x}</option>)}</select></label></div>
     {r.perTankBase > 0 && <div className="farmsummary">
@@ -321,7 +323,7 @@ function LiquidCalc({ field, rules, area }: { field: any; rules: Rule[]; area: n
       <div><span>Produit total</span><b>{show(r.totalBase)}</b></div>
       <div><span>Pulvérisateurs à remplir</span><b>{r.tanksToFill}</b></div>
       <div><span>Eau totale</span><b>{r.waterTotal} L</b></div></div>}
-    {rule?.is_demo && rule.status !== 'validee' && <div className="notice">⚠ Dose DÉMO, non validée par le comité technique : exemple seulement.</div>}
+    {rule?.is_demo && <div className="notice">⚠ Dose DÉMO, non validée par le comité technique : exemple seulement.</div>}
     <p className="muted">Respectez toujours l’étiquette du produit, le délai avant récolte et les équipements de protection.</p>
   </div></div>;
 }
@@ -450,7 +452,7 @@ function ShopCalc({ db, field, rules, area }: { db: DB; field: any; rules: Rule[
     {products.length ? <div className="adminlist">{products.map(p => <div key={p.id}><label style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><input type="checkbox" checked={!!picked[p.id]} onChange={e => setPicked({ ...picked, [p.id]: e.target.checked })} /> <b>{p.name}{p.brand ? ` (${p.brand})` : ''}</b></label><span className={'badge ' + (p.verified ? 'green' : '')}>{fmtAnalysis(p)} • sac {p.bag_kg} kg{p.verified ? '' : ' • à vérifier'}</span></div>)}</div> : <p className="muted">Aucun engrais dans le catalogue pour l’instant.</p>}
     <h3 style={{ marginTop: 14 }}>Besoin de la culture (kg/ha)</h3>
     {fRule ? <p><DemoBadge rule={fRule} /> N {fRule.payload.n_kg_ha} • P₂O₅ {fRule.payload.p2o5_kg_ha} • K₂O {fRule.payload.k2o_kg_ha} <span className="muted">({fRule.source})</span></p>
-      : <><p className="muted">Aucune règle validée : saisie manuelle possible (résultat non validé).</p><div className="gpsrow"><label>N<input type="number" min="0" value={manual.n} onChange={e => setManual({ ...manual, n: e.target.value })} /></label><label>P₂O₅<input type="number" min="0" value={manual.p} onChange={e => setManual({ ...manual, p: e.target.value })} /></label><label>K₂O<input type="number" min="0" value={manual.k} onChange={e => setManual({ ...manual, k: e.target.value })} /></label></div></>}
+      : <><p className="muted">Aucune règle validée : saisie manuelle possible (résultat non validé).</p><NoRuleNotice /><div className="gpsrow"><label>N<input type="number" min="0" value={manual.n} onChange={e => setManual({ ...manual, n: e.target.value })} /></label><label>P₂O₅<input type="number" min="0" value={manual.p} onChange={e => setManual({ ...manual, p: e.target.value })} /></label><label>K₂O<input type="number" min="0" value={manual.k} onChange={e => setManual({ ...manual, k: e.target.value })} /></label></div></>}
     <div className="gpsrow"><label>Nombre de passages<input type="number" min="1" max="12" value={passes} onChange={e => setPasses(e.target.value)} /></label><label>Entre lignes (m)<input type="number" min="0" step="any" value={sp.row} onChange={e => setSp({ ...sp, row: e.target.value })} /></label><label>Entre pieds (m)<input type="number" min="0" step="any" value={sp.plant} onChange={e => setSp({ ...sp, plant: e.target.value })} /></label></div>
     {!need && <p className="muted">Pas de besoin connu pour cette culture : saisissez-le ci-dessus ou attendez la règle du comité.</p>}
     {need && chosen.length === 0 && <p className="muted">Cochez au moins un engrais.</p>}
@@ -461,7 +463,7 @@ function ShopCalc({ db, field, rules, area }: { db: DB; field: any; rules: Rule[
       <p className="muted">Apport : N {pl.supplied.n} • P₂O₅ {pl.supplied.p2o5} • K₂O {pl.supplied.k2o} kg (besoin : N {pl.need.n} • P₂O₅ {pl.need.p2o5} • K₂O {pl.need.k2o}).{(pl.missing.n + pl.missing.p2o5 + pl.missing.k2o) > 0 ? ` Non couvert : N ${pl.missing.n} • P₂O₅ ${pl.missing.p2o5} • K₂O ${pl.missing.k2o}.` : ''}{(pl.excess.n + pl.excess.p2o5 + pl.excess.k2o) > 0 ? ` Surplus : N ${pl.excess.n} • P₂O₅ ${pl.excess.p2o5} • K₂O ${pl.excess.k2o}.` : ''}</p>
     </div>)}
     {plans.length > 0 && <div className="notice">Le phosphore est placé au fond (1er passage), le reste est réparti également sur les passages : répartition indicative, à adapter selon les conseils du comité. Les produits marqués ⚠ ont une analyse non vérifiée : lisez l’étiquette du sac.</div>}
-    {((fRule?.is_demo && fRule.status !== 'validee') || manualOn) && <div className="notice">⚠ Besoins non validés par le comité technique : exemple, pas une recommandation.</div>}
+    {((fRule?.is_demo) || manualOn) && <div className="notice">⚠ Besoins non validés par le comité technique : exemple, pas une recommandation.</div>}
   </div></div>;
 }
 

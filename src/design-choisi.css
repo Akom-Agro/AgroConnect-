@@ -123,3 +123,20 @@ a.secondary{text-decoration:none}
 .imgbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .imgbtn.off{opacity:.5}
 @media(max-width:520px){.imgrow{flex-wrap:wrap}.imgact{width:100%;justify-content:flex-end}}
+
+
+/* ===== Lot 44 : visuels de l'accueil ===== */
+.hero:after{display:block!important;content:''!important;position:absolute!important;right:0!important;bottom:0!important;left:auto!important;top:auto!important;width:min(48%,430px)!important;height:100%!important;font-size:0!important;transform:none!important;opacity:1!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20240%22%20preserveAspectRatio%3D%22xMaxYMax%20meet%22%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%2262%22%20r%3D%2230%22%20fill%3D%22%23fde68a%22%20opacity%3D%22.95%22%2F%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%2262%22%20r%3D%2246%22%20fill%3D%22%23fde68a%22%20opacity%3D%22.18%22%2F%3E%3Cpath%20d%3D%22M0%20150%20Q90%20112%20180%20140%20T400%20126%20V240%20H0Z%22%20fill%3D%22%23166534%22%20opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M0%20178%20Q110%20140%20220%20168%20T400%20156%20V240%20H0Z%22%20fill%3D%22%2315803d%22%20opacity%3D%22.8%22%2F%3E%3Cg%20stroke%3D%22%2386efac%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22%3E%3Cpath%20d%3D%22M-10%20236%20Q120%20176%20250%20200%22%2F%3E%3Cpath%20d%3D%22M40%20240%20Q170%20190%20300%20214%22%2F%3E%3Cpath%20d%3D%22M110%20240%20Q230%20204%20360%20226%22%2F%3E%3Cpath%20d%3D%22M200%20240%20Q290%20214%20410%20236%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2838%20128%29%22%3E%3Cpath%20d%3D%22M0%2052%20V14%22%20stroke%3D%22%23bbf7d0%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M0%2030%20Q-26%2028%20-30%206%20Q-4%204%200%2030Z%22%20fill%3D%22%234ade80%22%2F%3E%3Cpath%20d%3D%22M0%2020%20Q26%2018%2030%20-4%20Q4%20-6%200%2020Z%22%20fill%3D%22%2386efac%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2896%20152%29%20scale%28.8%29%22%3E%3Cpath%20d%3D%22M0%2052%20V14%22%20stroke%3D%22%23bbf7d0%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M0%2030%20Q-26%2028%20-30%206%20Q-4%204%200%2030Z%22%20fill%3D%22%234ade80%22%2F%3E%3Cpath%20d%3D%22M0%2020%20Q26%2018%2030%20-4%20Q4%20-6%200%2020Z%22%20fill%3D%22%2386efac%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") right bottom/contain no-repeat!important;pointer-events:none;z-index:0}
+.nh-art{width:96px;height:96px;flex:0 0 auto;border-radius:18px;overflow:hidden;border:3px solid rgba(255,255,255,.55);box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.nextharvest .nh-info{flex:1}
+.homefields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.homefield{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:0;overflow:hidden;text-align:left;color:var(--noir);box-shadow:0 6px 18px rgba(17,24,39,.06)}
+.hf-pic{aspect-ratio:1/1;background:#eef5ef;overflow:hidden}
+.hf-body{padding:11px 13px 13px}
+.hf-body b{display:block;font-size:14px}
+.hf-body small{display:block;margin-top:3px;color:#6b7280;font-size:12px}
+@media(max-width:760px){
+  .hero:after{width:62%!important;height:58%!important;opacity:.9!important}
+  .nextharvest .nh-art{order:-1;width:72px;height:72px}
+  .homefields{grid-template-columns:1fr 1fr;gap:10px}
+}
