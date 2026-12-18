@@ -4,6 +4,16 @@ Statut : PROPOSITION À VALIDER. Rien n'est branché, aucun événement n'est en
 Référence : Cahier des charges maître CFE V1.0 du 30/11/2026 (lu en entier le 18/12/2026) et décisions du promoteur (17-18/12).
 Rappel du cahier (art. 33-34) : lots CFE-00 à CFE-10 ; intégration DulyAgrivia = lot CFE-06 ; aucune fonction existante supprimée ; paiements réels activés seulement après pilote et validation écrite du propriétaire.
 
+
+## 0. Interface RÉELLE du CFE (lue en lecture seule dans le projet corson-finance-engine le 18/12/2026)
+- Entrée : Edge Function « events » (v3) : POST /functions/v1/events (et /reconcile). Authentification = signature HMAC-SHA256, pas de JWT.
+- En-têtes : x-cfe-platform (ex. DULYAGRIVIA), x-cfe-signature = « t=<unix>,v1=<hex> » calculée sur « <t>.<corps brut> » (fenêtre anti-rejeu 5 min), x-cfe-idempotency-key.
+- Corps JSON : event_id (uuid), platform, type, schema_version (entier), occurred_at, idempotency_key (= l'en-tête), data (objet). Taille max 64 Ko.
+- Secrets côté CFE : CFE_SECRET_<PLATEFORME> (+ _PREV pendant une rotation). Le secret de DULYAGRIVIA n'existe pas encore.
+- État actuel : UNE seule plateforme enregistrée (DORELLE_STEVIA) ; DULYAGRIVIA est inconnue (réponse 403). Tables : plateformes, evenements_recus, comptes, ecritures (partie double), regles_partage, paiements_cfe, remunerations, supplements_cfe, reglements_cfe, versements_cfe. Dernière migration : cfe_10.
+- Types d'événements traités aujourd'hui : paiement_en_ligne_confirme, mission_terminee, paiement_rembourse, supplement_paye / offert / rembourse, reglement_paye, versement_especes_declare / annule. TOUS sont propres à Dorelle (rendez-vous, laboratoire, préleveur) : aucun type Agrivia (abonnement PRO, vente, parrainage) n'existe encore côté CFE.
+- Conséquence : brancher Agrivia exige (a) d'enregistrer DULYAGRIVIA dans plateformes, (b) un secret CFE_SECRET_DULYAGRIVIA saisi par le propriétaire, (c) d'ajouter côté CFE les types Agrivia et leurs règles (abonnement PRO, commission de vente, parrainage) dans regles_partage et le traitement des écritures.
+
 ## 1. Ce qui est déjà conforme dans Agrivia (vérifié en base le 18/12)
 - Prix PRO de référence = ceux du cahier art. 21 : 2 000 / 18 000 FCFA (zone Cameroun-Afrique centrale), 4 / 35 EUR (international). Configurables (pricing_config).
 - PRO accordé uniquement par le serveur après paiement confirmé (déclencheur sur « successful », lots 21-31) ; webhook signé + revérification du montant (art. 14, 21, 28).
@@ -52,7 +62,7 @@ Décision du promoteur : finir Agrivia d'abord ; branchement Dorelle, puis Agriv
 1. Les ventes entre producteurs et acheteurs passent-elles par un paiement sur la plateforme (modèle A) ou en direct (modèle B) ? Cela décide si Agrivia encaisse pour compte de tiers (validation juridique requise).
 2. Taux de commission des ventes (7 % actuellement en base : à confirmer ou changer) ; récompense de parrainage.
 3. L'historique de test (49 paiements dont 1 « successful » en sandbox) : exclu de l'envoi ?
-4. Où sera hébergée la base du CFE (projet Supabase séparé : limite de 2 projets actifs du plan gratuit) ?
+4. Hébergement : la base du CFE existe (organisation « Dorelestvia », projet corson-finance-engine, actif). Cette organisation compte déjà 2 projets actifs (CFE + dorelle-stevia-prod) ; AgroConnect est dans l'autre organisation : attention à la limite du plan gratuit sur le compte.
 
 ## 7. Critères de test (quand construit)
 - Un paiement confirmé produit exactement 1 fait, même rejoué ; interrupteur éteint = 0 envoi ; secret absent = fait conservé, pas d'envoi.
