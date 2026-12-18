@@ -9,7 +9,8 @@ import './styles.css';
 import './identity.css';
 import './design-choisi.css';
 import { Ico, CategoryArt } from './icons';
-import { cropEmoji, livestockEmoji } from './art';
+import { cropEmoji, livestockEmoji, AppImagesProvider } from './art';
+import { AdminImages } from './adminimages';
 import { FieldTools, CommitteePanel, fieldStage } from './farmtools';
 import { Cooperative, Community } from './community';
 import { DiseaseLibrary } from './diseases';
@@ -973,7 +974,7 @@ function Admin(){const [stats,setStats]=useState({profiles:0,farms:0,tenders:0,f
  useEffect(()=>{(async()=>{if(!supabase)return;const {data}=await supabase.from('payment_gateway_config').select('sim_enabled').eq('id',1).maybeSingle();setSimOn(!!data?.sim_enabled)})()},[]);
  async function toggleSim(){if(!supabase)return;const next=!simOn;if(next&&!window.confirm('Activer le paiement SIMULÉ ? Tout utilisateur connecté pourra alors obtenir le PRO gratuitement. À réserver aux tests.'))return;const {error}=await supabase.from('payment_gateway_config').update({sim_enabled:next}).eq('id',1);if(!error)setSimOn(next);else alert(error.message)}
  const shown=users.filter((u:any)=>(u.full_name||'').toLowerCase().includes(q.toLowerCase())||(u.phone||'').includes(q));
- return <><div className="pageintro"><div><span className="eyebrow">SUPER ADMINISTRATEUR</span><h1>Vue plateforme</h1><p>Statistiques issues de la base réelle. Le rôle admin ne peut être attribué que manuellement dans Supabase, jamais par inscription publique.</p></div></div><div className="grid4"><Stat title="Utilisateurs" value={String(stats.profiles)} note="Profils enregistrés"/><Stat title="Fermes" value={String(stats.farms)} note="Exploitations"/><Stat title="Champs" value={String(stats.fields)} note="Parcelles"/><Stat title="Troupeaux" value={String(stats.herds)} note="Élevage"/></div><AdminDemo/><AdminCreateProducer/><AdminCfe/><AdminAccountRequests/><AdminAccounts/><AdminMonetization/>{supabase&&<CropSheetsAdmin db={supabase}/>}<AdminMarketModeration/><AdminInputProducts/>
+ return <><div className="pageintro"><div><span className="eyebrow">SUPER ADMINISTRATEUR</span><h1>Vue plateforme</h1><p>Statistiques issues de la base réelle. Le rôle admin ne peut être attribué que manuellement dans Supabase, jamais par inscription publique.</p></div></div><div className="grid4"><Stat title="Utilisateurs" value={String(stats.profiles)} note="Profils enregistrés"/><Stat title="Fermes" value={String(stats.farms)} note="Exploitations"/><Stat title="Champs" value={String(stats.fields)} note="Parcelles"/><Stat title="Troupeaux" value={String(stats.herds)} note="Élevage"/></div><AdminDemo/><AdminCreateProducer/><AdminCfe/>{supabase&&<AdminImages db={supabase}/>}<AdminAccountRequests/><AdminAccounts/><AdminMonetization/>{supabase&&<CropSheetsAdmin db={supabase}/>}<AdminMarketModeration/><AdminInputProducts/>
  <Section title="Paiement simulé (tests uniquement)"><p className="muted">État actuel : <b>{simOn===null?'…':simOn?'ACTIVÉ — risque : PRO gratuit pour tous':'désactivé (recommandé)'}</b>. Laissez-le désactivé dès que de vrais utilisateurs sont inscrits.</p><button className={simOn?'primary':'secondary'} onClick={toggleSim}>{simOn?'Désactiver le paiement simulé':'Activer pour un test'}</button></Section>
  <AdminReports/>
  <Section title="Utilisateurs (lecture seule — 200 derniers)"><div className="search">⌕<input value={q} onChange={e=>setQ(e.target.value)} placeholder="Rechercher un nom ou téléphone…"/></div><div className="adminlist" style={{marginTop:12}}>{shown.map((u:any)=><div key={u.id}><b>{u.full_name||'—'} <span className="muted">({u.phone||'sans téléphone'})</span></b><span className={'badge '+(u.plan==='pro'?'green':'')}>{u.role.toUpperCase()} • {u.plan==='pro'?'PRO':'GRATUIT'}</span></div>)}</div><p className="muted">Changement de rôle/forçage de statut : à faire manuellement dans Supabase pour l’instant (pas encore d’action depuis cette interface).</p></Section>
@@ -1001,4 +1002,4 @@ class ErrorBoundary extends React.Component<{children:React.ReactNode},{err:stri
  static getDerivedStateFromError(e:any){return {err:String(e?.message||e)}}
  render(){if(this.state.err)return <div style={{padding:20,fontFamily:'sans-serif'}}><h2>Une erreur est survenue</h2><p>Rechargez la page. Si le problème continue, envoyez une capture de ce message :</p><pre style={{whiteSpace:'pre-wrap',background:'#fee',padding:10,borderRadius:8}}>{this.state.err}</pre><button onClick={()=>{location.href='/'}}>Retour à l’accueil</button></div>;return this.props.children}
 }
-createRoot(document.getElementById('root')!).render(<ErrorBoundary><App/></ErrorBoundary>);
+createRoot(document.getElementById('root')!).render(<ErrorBoundary><AppImagesProvider db={supabase}><App/></AppImagesProvider></ErrorBoundary>);

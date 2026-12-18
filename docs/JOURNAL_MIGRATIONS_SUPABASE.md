@@ -67,3 +67,5 @@ Table disease_active_ingredients + plant_diseases.chemical_control + 12 matière
 
 ## 18/12/2026 — v4_9_journal_faits_cfe
 Tables cfe_config (interrupteur, éteint) et cfe_outbox (journal immuable), déclencheur z_cfe_fait_paiement sur payment_intents. Appliquée. Voir docs/migration_v4_9_journal_faits_cfe.sql (version sans les lignes drop, appliquée telle quelle avec create or replace).
+
+- 18/12/2026 — v4_10_images_application (AgroConnect) : table app_images (emplacement → photo), dépôt public app-images (3 Mo, JPEG/PNG/WebP), lecture publique, écriture administrateurs seulement (table + dépôt). Fichier : docs/migration_v4_10_images_application.sql. Testé en transaction annulée (admin écrit ; producteur, acheteur, anonyme refusés ; clés invalides refusées), puis appliqué.
