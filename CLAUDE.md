@@ -263,10 +263,34 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Aucun changement de code ni de base dans ce lot. Actions du promoteur : nommer le comité, purger la démo en dernier, plan Pro.
 - Suivant : lot 38 (refonte visuelle, identité Duly Agrivia, menu mobile).
 
-## Lot duly-38 (18/12/2026) — Identité visuelle Duly Agrivia (en cours de validation)
+## Lot duly-38b (18/12/2026) — Identité visuelle Duly Agrivia (PR #23, mise à jour avec main le soir du 18/12)
 - Nouveau fichier src/identity.css, importé APRÈS styles.css (additif, aucun composant modifié) : palette « sillon et jeune pousse » (vert forêt, vert feuille, vert pousse, or de récolte, fond crème), logo jeune pousse (remplace la lettre D par CSS), menu latéral à motif de sillons, bandeau d'accueil, cartes chiffres à liseré, boutons, barre du bas mobile et feuille « Plus » redessinées, favicon SVG, theme-color et manifest mis à jour.
 - CONSTAT : les écrans de connexion, de démarrage, de configuration et la vitrine publique (classes authpage, authvisual, authcard, splash) n'avaient AUCUN style dans styles.css : ils sont maintenant stylés.
 - Contrôle : build Vite OK ; captures réelles de l'accueil producteur, de la vitrine publique et de la connexion en version ordinateur (1280 px) et mobile (390 px), avec un faux serveur de données (aucune donnée réelle).
 - NON vérifié : écrans internes (Ma ferme, champ, marché, appels d'offres, coopérative, administration, comité) avec de vraies données ; contraste complet ; test sur le vrai téléphone du promoteur. Pas d'imagerie agricole photographique (aucune image externe, pour éviter tout droit d'auteur).
 - Texte existant à valider par le promoteur : « DULYAGRIVIA • VIP » sur l'écran de connexion.
 - À faire : retours du promoteur après test sur téléphone, puis lot 39 (décision phase 3) et lot 40 (lancement commun).
+
+## Lot V4-7 + V4-8 (18/12/2026, branche duly-34-droits-donnees) — Faille invitations, droits sur les données, base restaurée
+- Hébergement base : le plan gratuit Supabase n'autorise que 2 projets ACTIFS. AgroConnect avait été mis en pause (site hors service). Le 18/12 : agent-ao-express mis en pause, AgroConnect restauré (actif, données et 8 fonctions serveur vérifiées). footprob reste actif en attendant son déménagement ; agent-ao-express se restaure quand la place est libre.
+- FAILLE CORRIGÉE (V4-7) : la politique worker_invites_code_check laissait un visiteur non connecté lire les codes d'invitation ouvrier. Supprimée ; l'inscription par code passe par handle_new_user (SECURITY DEFINER), testée.
+- V4-8 : export des données (RPC export_my_data) et demandes de suppression (table account_requests, RLS) ; écrans : Profil > « Mes données personnelles », Administration > « Demandes de données et de suppression ». Migration docs/migration_v4_8_droits_donnees.sql (appliquée). Interface à confirmer à l'écran.
+- Tests A/B réels sur 3 producteurs : docs/RAPPORT_TESTS_V4_7_V4_8.md (tous conformes après correction).
+- Rapport d'écart FAIT / PARTIEL / BLOQUÉ : docs/RAPPORT_ECART_18-12-2026.md.
+- BLOQUÉ : document du CFE (Corson Finance NG) introuvable ; à fournir par le promoteur avant tout raccordement.
+
+
+## Lot duly-38 (18/12/2026) — Matières actives par maladie (sans marque, sans dose)
+- DEMANDE promoteur : la plateforme ne vend aucun produit ; sur chaque fiche maladie, indiquer les MATIÈRES ACTIVES les plus efficaces, pas les marques.
+- Base (appliquée, docs/migration_matieres_actives_maladies.sql, idempotente) : table disease_active_ingredients (rôle préventif/systémique/biologique, rang, groupe FRAC/IRAC, note de résistance, statut a_valider/valide/rejete), colonne plant_diseases.chemical_control (possible/aucune/non_renseigne), 12 matières actives ajoutées (statut légal NON vérifié), 35 liaisons sur 10 fiches. 7 fiches (virus, bactéries, nécrose apicale) = « aucune matière active ne guérit ».
+- Sécurité : lecture par tout connecté, mais les matières « interdit » et les liaisons rejetées sont masquées ; écriture admin/comité ; passage « valide » réservé au comité (déclencheur dai_guard). Testé (annulé) : acheteur/ouvrier = lecture seule, 0 interdit visible, écriture refusée ; anonyme refusé.
+- Écran : src/diseases.tsx, bloc « Matières actives possibles (indicatif) » ; boutons Valider/Rejeter pour le comité.
+- Limites honnêtes : TOUT est « à valider » ; l'ordre d'efficacité est indicatif (connaissance agronomique générale FRAC/IRAC), à confirmer par le comité ; homologation au Cameroun non vérifiée ; aucune dose ; écran non testé dans un navigateur. Le comité = 3 comptes dont 2 producteurs de test (lot 36).
+
+
+## Lot V4-9 (18/12/2026) — CFE côté Agrivia : journal des faits + envoi (ÉTEINT, appliqué)
+- Lu : cahier des charges maître CFE V1.0 ; base du CFE (projet corson-finance-engine, organisation Dorelestvia). Contrat : docs/CFE_PROPOSITION_CONTRAT_INTERFACE_AGRIVIA.md.
+- CFE : migration cfe_11 APPLIQUÉE le 18/12 (plateforme DULYAGRIVIA créée INACTIVE ; événements pro_payment_confirmed / pro_payment_refunded ; compte PRODUIT_ABONNEMENT_PRO). Testée en transaction annulée avant application.
+- Agrivia : APPLIQUÉ le 18/12 à 20:50 (migration v4_9_journal_faits_cfe ; Edge Function cfe-sender v1 déployée, verify_jwt) après essai en transaction annulée (tous contrôles conformes : producteur 0 ligne, insertion/suppression/modification refusées, anonyme refusé, super admin voit le journal) : docs/migration_v4_9_journal_faits_cfe.sql (journal cfe_outbox en ajout seulement, interrupteur cfe_config.envoi_actif=false, déclencheur sur payment_intents), Edge Function supabase/functions/cfe-sender (super admin, signature HMAC « t=,v1= » compatible CFE vérifiée par calcul), carte « Envoi des faits financiers au CFE » dans l'administration.
+- Limites honnêtes : fonction déployée mais NON testée en envoi réel (secrets absents, interrupteur éteint : elle répondrait « interrupteur_eteint » ou « not_configured ») ; secrets CFE_EVENTS_URL et CFE_SECRET_DULYAGRIVIA à créer par le promoteur (côté CFE : CFE_SECRET_DULYAGRIVIA identique) ; plateforme à activer côté CFE ; envoi manuel (bouton), pas d'envoi planifié ; paiements en euros rejetés par le CFE ; ventes et parrainage non couverts (décisions du promoteur en attente : modèle A/B, commission).
+- Lot 38b, mise à jour du 18/12 (soir) : la branche identité a été fusionnée avec main (lots 34 à 37, matières actives, V4-9) ; seul CLAUDE.md était en conflit (les deux sections conservées). Build Vite revérifié après fusion : OK. Aucun autre changement de code.
