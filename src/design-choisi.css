@@ -1,0 +1,99 @@
+/* =====================================================================
+   DulyAgrivia — DESIGN CHOISI (lot duly-41, 18/12/2026)
+   Source : docs/identity-styleguide.png (palette, Poppins, grande carte verte,
+   cartes à photo, icônes en traits fins). Additif : chargé APRÈS identity.css.
+   Palette : #16A34A  #15803D  #F59E0B  #2563EB  #F3F4F6  #111827
+   ===================================================================== */
+:root{
+  --g1:#16a34a;--g2:#15803d;--orange:#f59e0b;--blue:#2563eb;--gris:#f3f4f6;--noir:#111827;
+  --green:var(--g2);--green2:var(--g1);--leaf:var(--g1);--forest:#14532d;--forest2:var(--g2);--sprout:#bbf7d0;
+  --gold:var(--orange);--mint:#e8f7ee;--ink:var(--noir);--muted:#6b7280;--bg:var(--gris);--card:#fff;--line:#e5e7eb;
+  --radius:16px;--shadow:0 1px 2px rgba(17,24,39,.05),0 8px 24px rgba(17,24,39,.06);
+  font-family:Poppins,Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+body,button,input,select,textarea{font-family:inherit}
+h1,h2,h3,.crumb,.brand b{font-weight:700}
+
+/* ---------- Logo ---------- */
+.logoMark,.brandmark{background:var(--sprout-icon) center/68% no-repeat,linear-gradient(145deg,var(--g1),var(--g2))!important}
+
+/* ---------- Boutons : principal plein, secondaire à contour (comme le styleguide) ---------- */
+.primary{background:var(--g1)!important;color:#fff;border-radius:12px;font-weight:600;box-shadow:0 6px 16px rgba(22,163,74,.28)!important}
+.primary:active{background:var(--g2)!important}
+.secondary{background:#fff!important;color:var(--g2)!important;border:1.5px solid var(--g1)!important;border-radius:12px;font-weight:600}
+.hero .primary{background:#fff!important;color:var(--g2)!important}
+a.secondary{text-decoration:none}
+
+/* ---------- Menu latéral + en-tête ---------- */
+.sidebar{background:linear-gradient(185deg,#14532d,#0f3d21)!important}
+.navitem{display:flex;align-items:center;gap:12px}
+.navitem .ico{flex:0 0 auto;opacity:.95}
+.navitem.active{background:rgba(187,247,208,.16)!important;box-shadow:inset 3px 0 0 var(--orange)!important}
+.sectorswitch button.selected,.mobilesectorswitch button.selected{background:var(--g1)!important;border-color:var(--g1)!important;color:#fff!important}
+.topbar{background:rgba(255,255,255,.92)}
+.avatar{background:var(--g1)!important;color:#fff!important}
+.badge.green{background:#dcfce7;color:var(--g2)}
+.badge.danger{background:#fef3c7;color:#92400e}
+.progress span{background:linear-gradient(90deg,var(--g1),#4ade80)!important}
+.stat:before,.metricbig:before,.farmsummary>div:before{background:linear-gradient(90deg,var(--g1),var(--orange))!important}
+
+/* ---------- Accueil : bandeau + GRANDE CARTE VERTE « Prochaine récolte » ---------- */
+.hero{background:linear-gradient(120deg,#14532d,var(--g2) 60%,var(--g1))!important;border-radius:20px;min-height:0;padding:26px}
+.hero:after{display:none}
+.hero h1 em,.pageintro h1 em{color:#fde68a!important}
+.nextharvest{background:linear-gradient(135deg,var(--g2),var(--g1));color:#fff;border-radius:20px;padding:20px;display:flex;gap:18px;align-items:center;box-shadow:0 14px 30px rgba(21,128,61,.28);position:relative;overflow:hidden}
+.nextharvest:after{content:'';position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.09)}
+.nextharvest>*{position:relative;z-index:1}
+.nh-days{text-align:center;min-width:92px}
+.nh-days b{display:block;font-size:56px;line-height:1;font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.nh-days span{font-size:13px;opacity:.9}
+.nh-info small{display:block;font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;opacity:.85}
+.nh-info h3{margin:4px 0 2px;font-size:22px}
+.nh-info p{margin:0;font-size:13px;opacity:.92}
+.nh-kg{display:inline-block;margin-top:10px;background:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.stat strong,.metricbig b,.farmsummary b{font-size:30px;font-weight:700;color:var(--noir)}
+
+/* ---------- Cartes à visuel : champs, marché, intrants ---------- */
+.marketvisual{height:150px;background:var(--gris)}
+.catart{width:100%;height:100%;display:block}
+.marketvisual .catart{position:absolute;inset:0}
+.marketvisual .badge{z-index:2;background:#fff;color:var(--g2);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.marketbody h2{font-size:19px;margin:6px 0 10px}
+.marketcard,.fieldcard,.quickbtn,.tender{border-radius:16px}
+.cropicon,.cropbig{background:var(--mint)}
+
+/* ---------- Page publique (vitrine) : marges, titre, puces de navigation ---------- */
+.publicpage .authvisual{padding:34px 20px 30px;text-align:left}
+.publicpage .authvisual h1{font-size:34px;line-height:1.1;margin:0 0 10px;max-width:640px}
+.publicpage .authvisual h1 em{font-style:normal}
+.publicpage .authvisual p{margin:0;max-width:560px;font-size:14px;opacity:.92}
+.publicpage .content{padding-top:18px}
+.publicpage .quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;overflow-x:auto}
+.publicpage .quick a.secondary{border-radius:999px;padding:9px 14px;font-size:13px;min-height:0;border:1.5px solid var(--line)!important;background:#fff!important;color:var(--noir)!important}
+.publicpage .quick a.secondary{display:inline-flex;align-items:center;gap:7px}
+.publicpage .quick a.secondary:active{border-color:var(--g1)!important;color:var(--g2)!important}
+.publictop{padding:10px 12px;gap:8px}
+.publictop>div:last-child{display:flex;gap:6px;flex:0 0 auto}
+.publictop .primary,.publictop .secondary{padding:9px 12px;font-size:13px;min-height:40px;margin:0;white-space:nowrap}
+@media(max-width:420px){.authbrand b{font-size:15px}.publictop .logoMark{width:30px;height:30px}.publictop .primary,.publictop .secondary{padding:8px 10px;font-size:12.5px}}
+.authbrand{display:flex;align-items:center;gap:8px;min-width:0}
+.authbrand b{font-size:17px}
+
+/* ---------- Barre du bas : icônes en traits fins, repère orange ---------- */
+@media(max-width:760px){
+  .bottomnav button{color:#6b7280}
+  .bottomnav button .ico{display:block;margin:0 auto}
+  .bottomnav button.active{color:var(--g2)!important;background:transparent!important}
+  .bottomnav button.active:after{background:var(--orange)!important}
+  .moresheet button .ico{color:var(--g2)}
+  .nextharvest{flex-direction:column;align-items:flex-start;gap:8px}
+  .nh-days b{font-size:48px}
+}
+
+/* ---------- États d'interface : chargement, vide ---------- */
+.loading{display:flex;align-items:center;gap:12px;padding:22px;color:var(--muted);justify-content:center}
+.loading:before{content:'';width:22px;height:22px;border-radius:50%;border:3px solid #d1fae5;border-top-color:var(--g1);animation:dgspin .8s linear infinite}
+@keyframes dgspin{to{transform:rotate(360deg)}}
+.empty{background:#fff;border:1.5px dashed #d1d5db;border-radius:16px;padding:26px 18px;text-align:center;color:var(--muted)}
+.empty p{margin:0 0 12px}
+.toast{background:var(--noir)}
