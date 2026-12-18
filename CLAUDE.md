@@ -256,3 +256,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - À faire : partie 2 (tests des autres tables sensibles par rôle), puis lot 37 (sécurité finale).
 - Lot 36 partie 2 (18/12/2026) : grille de lecture (anonyme, acheteur, ouvrier, producteur) sur 43 tables, revue de 87 règles d'écriture, tentatives d'écriture chez autrui : aucune faille supplémentaire (rapport dans docs/RAPPORT_TESTS_DROITS_LOT36.md). Mineur, à décider : vitrine publique expose seller_id / farm_id / buyer_id (UUID) ; commission_config et pricing_config lisibles par les visiteurs.
 - Prochain : lot 37 (sécurité finale : alertes du conseiller Supabase, revue des 5 failles, purge de la démo, comptes provisoires, Worker dulyahrovia).
+
+## Lot duly-37 (18/12/2026) — Revue de sécurité (rapport docs/REVUE_5_FAILLES_LOT37.md)
+- Conseiller Supabase : 3 alertes connues et acceptées (fonctions d'aide RLS, totaux coopérative publics, mots de passe compromis = plan Pro). Fonctions sensibles testées par rôle : toutes refusent.
+- Top 5 : (1) comité = comptes de test, (2) démonstration à purger avant ouverture, (3) mots de passe compromis + mots de passe provisoires, (4) webhook Notch Pay jamais confirmé (live_enabled=false), (5) sauvegardes / SMTP / MFA admin / Worker dulyahrovia.
+- Aucun changement de code ni de base dans ce lot. Actions du promoteur : nommer le comité, purger la démo en dernier, plan Pro.
+- Suivant : lot 38 (refonte visuelle, identité Duly Agrivia, menu mobile).
