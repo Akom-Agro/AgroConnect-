@@ -302,3 +302,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Contrôle : build Vite OK ; capture réelle de la vitrine publique en 390 px (logo visible, barre du haut sans débordement, Poppins actif) ; correction de 2 défauts vus sur capture (logo vide, bouton coupé).
 - NON vérifié : accueil producteur, Ma ferme, champ, marché, appels d'offres, admin avec données réelles ; test sur le téléphone du promoteur.
 - Pas de photos : aucune banque libre de droits ici. Illustrations vectorielles à la place ; les vraies photos du promoteur (champs, cultures) remplaceront les illustrations. Cartes champ/culture avec visuel : à faire (lot 42), ainsi que illustrations des cultures du marché.
+
+
+## Lot duly-42 (18/12/2026) — Illustrations de cultures et d'animaux (en attendant les vraies photos)
+- DEMANDE promoteur (18/12, 21:34) : visuels attirants qui reflètent le projet, à remplacer progressivement par ses propres photos de champs, en choisissant quelle image va où.
+- Fait : src/art.tsx = 22 illustrations de cultures (tomate, maïs, plantain, cacao, café, légumes feuilles, piment, pastèque, avocat, manioc, tubercules, pomme de terre, légumineuses, ananas, fruits, oignon, carotte, palmier, agrumes, aubergine, concombre, pousse par défaut) + 7 animaux (bovins, volaille, caprins, porcins, poisson, ovins, lapin), 100 % SVG intégré (aucun droit d'auteur). Reconnaissance par mots-clés du nom de culture (162 cultures du catalogue couvertes ou ramenées à « pousse »). Les anciennes tables cropEmoji / livestockEmoji de main.tsx renvoient maintenant ces illustrations : champs, offres du marché, appels d'offres, troupeaux, vitrine publique. Composant ArtPic prêt à afficher une PHOTO si elle est fournie (paramètre photo).
+- Correctifs vus sur les captures du promoteur : formulaire « Exploitations » écrasé (compte super admin) ; carte « Prochaine récolte » affichait « 0 jours » pour une récolte déjà passée (affiche « ✓ à récolter »).
+- Contrôle : build OK ; planche contact rendue dans un vrai navigateur (29 illustrations) vérifiée à l'œil.
+- NON FAIT (lot 43) : choix des photos par le promoteur (écran admin « Images de l'application » : téléverser une photo par culture/animal/emplacement, stockage + table + droits admin). Tant que ce n'est pas fait, aucune photo réelle ne peut remplacer une illustration sans modifier le code.
