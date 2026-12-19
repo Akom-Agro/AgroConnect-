@@ -673,6 +673,7 @@ function TeamTab({ db, field }: { db: DB; field: any }) {
   const [invites, setInvites] = useState<any[]>([]);
   const [workers, setWorkers] = useState<any[]>([]);
   const [tasks, setTasks] = useState<any[]>([]);
+  const [access, setAccess] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -685,11 +686,13 @@ function TeamTab({ db, field }: { db: DB; field: any }) {
   const [fl, setFl] = useState({ from: '', to: '', worker: '', status: '' });
   const [cred, setCred] = useState<{ login: string; password: string; name: string; phone?: string; reset?: boolean } | null>(null);
   async function load() {
-    const [i, w, k] = await Promise.all([
+    const [i, w, k, wf] = await Promise.all([
       db.from('worker_invites').select('*').eq('farm_id', field.farm_id).order('created_at', { ascending: false }),
       db.from('workers').select('*').eq('farm_id', field.farm_id),
       db.from('tasks').select('*').eq('field_id', field.id).order('created_at', { ascending: false }).limit(30),
+      db.from('worker_fields').select('user_id').eq('field_id', field.id),
     ]);
+    setAccess(((wf.data || []) as any[]).map(x => x.user_id));
     setInvites(i.data || []); setWorkers(w.data || []); setTasks(k.data || []);
     const a = await db.from('work_types').select('*').eq('active', true).order('name');
     setWts(a.data || []); setLoading(false);
@@ -739,6 +742,15 @@ function TeamTab({ db, field }: { db: DB; field: any }) {
     if (error || !data?.ok) { let m = data?.error || 'Réinitialisation impossible.'; try { const j = await (error as any)?.context?.json?.(); if (j?.error) m = j.error; } catch { /* ignore */ } setMsg(m); return; }
     setCred({ login: data.login, password: data.password, name: nameOf(w.user_id), phone: w.phone || '', reset: true });
   }
+  async function toggleAccess(userId: string, on: boolean) {
+    setBusy(true); setMsg('');
+    const r = on
+      ? await db.from('worker_fields').insert({ farm_id: field.farm_id, field_id: field.id, user_id: userId })
+      : await db.from('worker_fields').delete().eq('field_id', field.id).eq('user_id', userId);
+    setBusy(false);
+    if (r.error) { setMsg(r.error.message); return; }
+    setAccess(on ? [...access, userId] : access.filter(x => x !== userId));
+  }
   async function validate(id: string) {
     const { data: u } = await db.auth.getUser();
     const { error } = await db.from('tasks').update({ validated_at: new Date().toISOString(), validated_by: u?.user?.id || null }).eq('id', id);
@@ -748,7 +760,8 @@ function TeamTab({ db, field }: { db: DB; field: any }) {
   if (loading) return <div className="loading">Chargement…</div>;
   return <>
     <h3>Ouvriers de cette exploitation ({workers.length})</h3>
-    {workers.length ? <div className="adminlist">{workers.map(w => <div key={w.id}><b>{nameOf(w.user_id)}{w.phone ? <><br /><small className="muted">{w.phone}</small></> : null}</b><span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><span className="badge green">Rattaché</span><button type="button" className="secondary" disabled={busy} onClick={() => resetPw(w)}>🔑 Nouveau mot de passe</button></span></div>)}</div> : <div className="empty"><p>Aucun ouvrier rattaché pour le moment. Créez un code d’invitation ci-dessous.</p></div>}
+    {workers.length ? <div className="adminlist">{workers.map(w => <div key={w.id}><b>{nameOf(w.user_id)}{w.phone ? <><br /><small className="muted">{w.phone}</small></> : null}</b><span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}><label style={{ display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={access.includes(w.user_id)} disabled={busy} onChange={e => toggleAccess(w.user_id, e.target.checked)} />Accès à ce champ</label><button type="button" className="secondary" disabled={busy} onClick={() => resetPw(w)}>🔑 Nouveau mot de passe</button></span></div>)}</div> : <div className="empty"><p>Aucun ouvrier rattaché pour le moment. Créez un code d’invitation ci-dessous.</p></div>}
+    {workers.length > 0 && <p className="muted">Un ouvrier ne voit que les champs cochés « Accès à ce champ » ou ceux où une tâche lui est assignée. Un nouvel ouvrier n’a accès à aucun champ tant que vous ne l’avez pas coché.</p>}
 
     <h3 style={{ marginTop: 16 }}>Créer le compte d’un ouvrier</h3>
     <p className="muted">Vous créez vous-même le compte : l’ouvrier se connecte ensuite avec l’identifiant et le mot de passe que vous lui remettez.</p>
