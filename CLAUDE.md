@@ -351,3 +351,18 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 ## Correctif duly-47b (19/12/2026) — Bouton Waze (« Aller au champ »)
 - CONSTAT (capture du promoteur, 03:45) : le bouton Waze ouvrait waze.com/ul et affichait « 403 Forbidden ». Corrigé : ouverture directe de l'appli Waze (waze://) ; si l'appli ne s'ouvre pas en 1,8 s, repli automatique sur l'itinéraire Google Maps.
 - Limite honnête : testé à la compilation seulement ; le comportement dépend de la présence de l'appli Waze sur le téléphone (à confirmer par le promoteur).
+
+
+## Lot duly-48 / V4-14 (19/12/2026) — Ma ferme : cycles, observations, stock, récoltes réelles, coûts (partie 1 : base ; partie 2 : écrans, voir plus bas)
+- Base (APPLIQUÉE, docs/migration_v4_14_ma_ferme_cycles_stock_recoltes_couts.sql) : crop_cycles, field_observations, harvest_records (quantité récoltée + pertes + motif, pertes ≤ récolte), stock_movements (entrée/sortie/ajustement, historique en ajout seulement, stock jamais négatif), farm_costs (par catégorie, champ et cycle ; montants ≥ 0).
+- Testé en transaction annulée (23 contrôles conformes) : cycle, récolte, pertes > récolte refusées, quantité négative refusée, champ d'une autre ferme refusé, stock 10 − 4 + 5 = 11, sortie > stock refusée, mouvements non modifiables ni supprimables, coûts illisibles pour l'ouvrier, observation ajoutée par l'ouvrier sur son champ seulement (pas au nom d'un autre), ouvrier d'une autre ferme et anonyme : 0 ligne.
+- AUCUN ÉCRAN pour l'instant : ces tables ne sont pas encore branchées à l'interface (à ne pas présenter comme fonctionnel). Partie 2 : écrans Ma ferme (cycle, récolte réelle et pertes, stock, coûts, observations).
+- Limite : le propriétaire peut encore modifier stock.quantity directement (règle historique) sans passer par un mouvement ; l'écran de la partie 2 passera toujours par les mouvements.
+
+
+## Lot duly-48 partie 2 (19/12/2026) — Écrans Ma ferme (cycle, récoltes, observations, coûts, stock)
+- Nouveau fichier src/fieldledger.tsx, branché dans la page Champ (farmtools.tsx, FieldTools) : onglet « 🌱 Cycle et récoltes » (tous les rôles ; propriétaire/admin gèrent cycle et récoltes, l'ouvrier ne peut qu'AJOUTER des observations) et onglet « 💰 Coûts et stock » (propriétaire/admin seulement : coûts par catégorie, coût par kg net récolté, produits en stock, mouvements entrée/sortie/ajustement avec stock jamais négatif).
+- Contrôles à l'écran : pertes ≤ récolte, montants ≥ 0, quantité > 0, textes bornés ; textes affichés en texte brut (test : « <b> » saisi reste du texte). Confirmations avant terminer/abandonner un cycle et avant suppression.
+- Testé dans un vrai navigateur avec une fausse base (390 px) : cycle, récolte 100 kg dont 20 de pertes (20 %, net 80 kg), refus pertes > récolte, observation vide refusée, coût négatif refusé, coût 48 000 → 600 FCFA/kg, stock 10 puis sortie 999 refusée puis sortie 4 → 6 kg, vue ouvrier sans formulaire de récolte, sans coûts, avec observation. BOGUE trouvé et corrigé pendant ce test : import de React manquant (l'onglet aurait planté).
+- Limites honnêtes : jamais testé avec la vraie base depuis le téléphone du promoteur ; un seul cycle « en cours » par champ (voulu) ; le stock est au niveau de l'exploitation (vu depuis chaque champ) ; pas de graphiques ni d'export ; pas de lien automatique entre travaux et mouvements de stock (saisie manuelle) ; les coûts n'incluent pas encore les salaires calculés.
+- Prochain : lot 49 (élevage : lots, mortalité, alimentation, vaccins, sans dosage).
