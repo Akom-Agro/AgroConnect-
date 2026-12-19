@@ -405,3 +405,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Écran « Mes ventes » : affiche le mode et l'état de la commission.
 - NON FAIT : mode plateforme réellement utilisable (paiement en ligne des ventes, reversement, litiges) = en dernier avec les clés Notch Pay live et la validation juridique ; faits de vente vers le CFE (désactivés) ; taux 7 % à confirmer.
 - Diagnostic IA : fonction diagnose-image prête, attend le secret ANTHROPIC_API_KEY (à créer par le promoteur dans Supabase > Edge Functions > Secrets).
+
+
+## Lot duly-53 (19/12/2026) — Lecture à voix haute (bouton audio)
+- ORIGINE : rapport d'audit du 14/11 (ouvriers peu alphabétisés : pictogrammes, voix, langues locales). Demande du promoteur le 19/12.
+- Ajout : src/speak.tsx (synthèse vocale du téléphone, aucune clé ni service externe, rien n'est envoyé). Bouton rond « 🔊 Écouter » sur chaque écran (lit le contenu affiché ; s'arrête au changement d'écran) + bouton « 🔊 Écouter » sur le résultat du diagnostic IA.
+- Testé dans un vrai navigateur avec une voix simulée : bon texte envoyé, arrêt/fin gérés, 0 erreur. NON testé : voix réelle du téléphone du promoteur (dépend des voix françaises installées sur Android).
+- Limites honnêtes : français seulement (pas de langues locales camerounaises) ; pas de saisie vocale des remarques (à faire) ; lit tout l'écran, pas une zone choisie.
