@@ -351,3 +351,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 ## Correctif duly-47b (19/12/2026) — Bouton Waze (« Aller au champ »)
 - CONSTAT (capture du promoteur, 03:45) : le bouton Waze ouvrait waze.com/ul et affichait « 403 Forbidden ». Corrigé : ouverture directe de l'appli Waze (waze://) ; si l'appli ne s'ouvre pas en 1,8 s, repli automatique sur l'itinéraire Google Maps.
 - Limite honnête : testé à la compilation seulement ; le comportement dépend de la présence de l'appli Waze sur le téléphone (à confirmer par le promoteur).
+
+
+## Lot duly-48 / V4-14 (19/12/2026) — Ma ferme : cycles, observations, stock, récoltes réelles, coûts (partie 1 : BASE SEULEMENT)
+- Base (APPLIQUÉE, docs/migration_v4_14_ma_ferme_cycles_stock_recoltes_couts.sql) : crop_cycles, field_observations, harvest_records (quantité récoltée + pertes + motif, pertes ≤ récolte), stock_movements (entrée/sortie/ajustement, historique en ajout seulement, stock jamais négatif), farm_costs (par catégorie, champ et cycle ; montants ≥ 0).
+- Testé en transaction annulée (23 contrôles conformes) : cycle, récolte, pertes > récolte refusées, quantité négative refusée, champ d'une autre ferme refusé, stock 10 − 4 + 5 = 11, sortie > stock refusée, mouvements non modifiables ni supprimables, coûts illisibles pour l'ouvrier, observation ajoutée par l'ouvrier sur son champ seulement (pas au nom d'un autre), ouvrier d'une autre ferme et anonyme : 0 ligne.
+- AUCUN ÉCRAN pour l'instant : ces tables ne sont pas encore branchées à l'interface (à ne pas présenter comme fonctionnel). Partie 2 : écrans Ma ferme (cycle, récolte réelle et pertes, stock, coûts, observations).
+- Limite : le propriétaire peut encore modifier stock.quantity directement (règle historique) sans passer par un mouvement ; l'écran de la partie 2 passera toujours par les mouvements.
