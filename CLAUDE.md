@@ -374,3 +374,13 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Écran : src/herdledger.tsx, branché sous « Historique sanitaire » de la page Troupeau (HerdDetail) : effectif, mortalité en %, aliment donné, rappels à venir / en retard, 3 formulaires. Testé dans un vrai navigateur avec une fausse base (390 px) : refus vente > effectif, texte HTML reste du texte, rappels, suppression, 0 erreur de page.
 - Limites honnêtes : jamais testé avec la vraie base depuis le téléphone ; l'ouvrier n'a aucun accès à l'élevage (herds propriétaire seulement) ; pas de lien alimentation ↔ stock ; pas de graphiques ni d'export ; pas de fiches maladies animales ; rappels affichés seulement à l'écran (pas de notification).
 - Prochain : lot 50 (audit unifié, consentement de partage de position, durée des liens signés des photos).
+
+
+## Lot duly-50 / V4-16 (19/12/2026) — Audit unifié, consentement de position, liens de photos
+- Base (APPLIQUÉE, docs/migration_v4_16_audit_unifie.sql) : déclencheurs d'audit sur paiements (statut, montant), profils (rôle, abonnement, fin PRO), suppressions d'exploitations / champs / troupeaux / récoltes / coûts, accès champ des ouvriers, demandes de données, mouvements d'élevage. Détails avant/après, auteur = auth.uid(). Un échec d'audit ne bloque jamais l'opération (simple avertissement serveur).
+- Testé en transaction annulée : mortalité journalisée, suppression de troupeau journalisée avec son nom, changement de plan journalisé (gratuit → pro), mise à jour sans changement = aucune ligne, super admin lit, producteur : 0 ligne, insertion refusée, modification et suppression = 0 ligne, anonyme refusé.
+- Écran : Administration → « Journal d'audit » (src/adminaudit.tsx, 200 derniers événements, filtre, texte brut ; un admin simple ne voit rien, seul le super admin lit). Testé dans un vrai navigateur avec une fausse base.
+- « Ma position » (carte générale et carte du champ) : demande de consentement avant le suivi GPS (« reste sur votre téléphone, non enregistrée »). Vérifié dans le code : aucune position n'est envoyée au serveur.
+- Liens signés des photos de diagnostic : 1 h → 15 min.
+- Limites honnêtes : l'audit ne couvre pas encore les lectures ni les modifications ordinaires (champs, tâches, marché) ; les anciennes actions (Edge Functions) gardent leur format ; pas d'export ni de purge du journal ; non testé sur le téléphone du promoteur.
+- Prochain : lot 51 (tests de bout en bout, préparation de la mise en ligne).

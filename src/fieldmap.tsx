@@ -82,6 +82,7 @@ export function FieldMap({ db, field, canEdit, onSaved, onDraft }: { db: any; fi
   function locate() {
     if (!navigator.geolocation) { setMsg('GPS indisponible sur cet appareil.'); return; }
     if (watchRef.current !== null) { navigator.geolocation.clearWatch(watchRef.current); watchRef.current = null; if (meRef.current) { meRef.current.remove(); meRef.current = null; } setMsg('Suivi de la position arrêté.'); return; }
+    if (!window.confirm('Afficher votre position sur la carte ? Elle reste sur votre téléphone : DulyAgrivia ne l’enregistre pas.')) return;
     setMsg('Recherche de la position… (autorisez la localisation si le téléphone la demande)');
     let first = true;
     watchRef.current = navigator.geolocation.watchPosition(p => {
