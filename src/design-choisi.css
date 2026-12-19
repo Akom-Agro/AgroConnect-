@@ -140,3 +140,7 @@ a.secondary{text-decoration:none}
   .nextharvest .nh-art{order:-1;width:72px;height:72px}
   .homefields{grid-template-columns:1fr 1fr;gap:10px}
 }
+
+/* Lot 48 : formulaires Cycle / récoltes / coûts / stock (libellés au-dessus des champs) */
+.tendermain.ledger label{display:block;margin-bottom:10px}
+.tendermain.ledger input,.tendermain.ledger select{display:block;width:100%;margin-top:4px}

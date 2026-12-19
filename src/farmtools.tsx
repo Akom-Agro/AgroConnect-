@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { compressImage } from './photos';
 import { shopPlans, perPass, type ShopProduct, fertilizerPlan, perPlantPlan, plantsFromSpacing, gramsPerPlant, liquidPlan, weekOf, type FertNeed, type Compound, type LiquidUnit } from './agrocalc';
 import { RuleGovernance } from './rulegov';
+import { CycleTab, LedgerTab } from './fieldledger';
 
 // Outils « Ma ferme » : journal des travaux, calculateurs, conseils par étape, santé liée au champ,
 // panneau comité. Module AJOUTÉ à l'existant : aucune écriture ici ne contourne les règles serveur
@@ -29,9 +30,9 @@ const DemoBadge = ({ rule }: { rule: { status: string; is_demo: boolean } }) =>
 
 // ---------- Outils d'un champ ----------
 export function FieldTools({ db, field, role, go }: { db: DB; field: any; role: string; go: (s: any) => void }) {
-  const [tab, setTab] = useState<'journal' | 'calc' | 'conseils' | 'sante' | 'equipe'>('journal');
+  const [tab, setTab] = useState<'journal' | 'calc' | 'conseils' | 'sante' | 'cycle' | 'couts' | 'equipe'>('journal');
   const canManageTeam = role === 'producteur' || role === 'admin' || role === 'super_admin';
-  const tabs: [typeof tab, string][] = [['journal', '📒 Travaux'], ['calc', '🧮 Calculateurs'], ['conseils', '🌿 Conseils'], ['sante', '🩺 Santé'], ...(canManageTeam ? [['equipe', '👥 Équipe'] as [typeof tab, string]] : [])];
+  const tabs: [typeof tab, string][] = [['journal', '📒 Travaux'], ['calc', '🧮 Calculateurs'], ['conseils', '🌿 Conseils'], ['sante', '🩺 Santé'], ['cycle', '🌱 Cycle et récoltes'], ...(canManageTeam ? [['couts', '💰 Coûts et stock'] as [typeof tab, string]] : []), ...(canManageTeam ? [['equipe', '👥 Équipe'] as [typeof tab, string]] : [])];
   return <section className="section">
     <div className="sectionhead"><h2>Outils du champ</h2></div>
     <div className="toolstabs">
@@ -41,6 +42,8 @@ export function FieldTools({ db, field, role, go }: { db: DB; field: any; role: 
     {tab === 'calc' && <Calculators db={db} field={field} />}
     {tab === 'conseils' && <CropAdvice db={db} field={field} />}
     {tab === 'sante' && <FieldHealth db={db} field={field} role={role} go={go} />}
+    {tab === 'cycle' && <CycleTab db={db} field={field} canManage={canManageTeam} />}
+    {tab === 'couts' && canManageTeam && <LedgerTab db={db} field={field} />}
     {tab === 'equipe' && canManageTeam && <TeamTab db={db} field={field} />}
   </section>;
 }
