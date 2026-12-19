@@ -83,3 +83,6 @@ Tables herd_events (mouvements d'effectif, historique en ajout seulement, effect
 
 ## v4_16_audit_unifie (19/12/2026, lot 50)
 Fonction audit_row_change() + déclencheurs sur payment_intents, profiles (rôle/plan/PRO), farms, fields, herds (suppressions), worker_fields, harvest_records, farm_costs (suppressions), account_requests, herd_events. Écrit dans audit_logs sans jamais bloquer l'opération. Fichier : docs/migration_v4_16_audit_unifie.sql.
+
+## v4_17_index_cles_etrangeres_lots_46_50 (19/12/2026, lot 51)
+18 index (create index if not exists) sur les clés étrangères de crop_cycles, farm_costs, field_observations, harvest_records, stock_movements, worker_fields, herd_events, herd_feedings, herd_care. Aucun changement de droits.

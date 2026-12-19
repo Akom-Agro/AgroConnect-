@@ -384,3 +384,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Liens signés des photos de diagnostic : 1 h → 15 min.
 - Limites honnêtes : l'audit ne couvre pas encore les lectures ni les modifications ordinaires (champs, tâches, marché) ; les anciennes actions (Edge Functions) gardent leur format ; pas d'export ni de purge du journal ; non testé sur le téléphone du promoteur.
 - Prochain : lot 51 (tests de bout en bout, préparation de la mise en ligne).
+
+
+## Lot duly-51 (19/12/2026) — Contrôles et guide de mise en ligne
+- Conseiller de sécurité Supabase relu : aucune nouvelle alerte due aux lots 46 à 50 (alertes connues et acceptées seulement). Conseiller de performance : 18 index ajoutés (migration v4_17, appliquée) ; réécriture des règles RLS reportée (voir docs/RAPPORT_LOT51_CONTROLES_19-12-2026.md).
+- Nouveau guide pas à pas : docs/GUIDE_MISE_EN_LIGNE.md (Cloudflare, Supabase, données, paiement réel en dernier, contrôles finaux, retour arrière).
+- Constat capture du promoteur (04:58) : l'accueil s'affichait en « version ordinateur » (menu latéral et contenu coupé à droite) sur le téléphone : réglage « Site pour ordinateur » du navigateur ; la balise viewport du site est correcte.
+- Prochain : tests de bout en bout par le promoteur des écrans livrés (lots 46 à 50), puis décisions en attente (règles de démo, comité, modèle A/B du CFE).
