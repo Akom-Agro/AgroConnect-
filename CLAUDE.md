@@ -397,3 +397,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Règles de démonstration de la tomate : SUSPENDUES en base (4 règles is_demo, motif enregistré). Elles ne s'appliquent plus ; les calculateurs affichent le message de sécurité tant qu'aucune règle validée n'existe.
 - Comité technique : pas de nomination immédiate. Les membres s'inscriront sur le site, puis seront votés selon leurs compétences techniques ; constitution progressive. Les comptes de test restent au comité en attendant. À construire plus tard (lot dédié, sur accord) : candidature au comité + vote.
 - Moteur financier (CFE) : choix du modèle A (paiement des ventes sur la plateforme) ou B (paiement direct, commission facturée) EN ATTENTE ; rappel du contenu fourni au promoteur le 19/12.
+
+
+## Lot duly-52 / V4-18 (19/12/2026) — Ventes : deux modes de paiement en parallèle (décision du promoteur 05:50)
+- Décision : modèle B (paiement direct au producteur, commission due) ET modèle A (paiement sur la plateforme) coexistent, par vente.
+- Base (APPLIQUÉE, docs/migration_v4_18_ventes_deux_modes_paiement.sql) : sales.payment_mode (direct|plateforme), delivery_status (a_livrer|livree|recue|litige), commission_status (due|payee|retenue). Un vendeur ne peut créer qu'une vente « direct / commission due » ; seul l'admin positionne le mode plateforme ou règle la commission. Testé en transaction annulée : vendeur refusé sur plateforme et commission payée, acheteur lit mais ne modifie pas, statut invalide refusé, admin OK.
+- Écran « Mes ventes » : affiche le mode et l'état de la commission.
+- NON FAIT : mode plateforme réellement utilisable (paiement en ligne des ventes, reversement, litiges) = en dernier avec les clés Notch Pay live et la validation juridique ; faits de vente vers le CFE (désactivés) ; taux 7 % à confirmer.
+- Diagnostic IA : fonction diagnose-image prête, attend le secret ANTHROPIC_API_KEY (à créer par le promoteur dans Supabase > Edge Functions > Secrets).
