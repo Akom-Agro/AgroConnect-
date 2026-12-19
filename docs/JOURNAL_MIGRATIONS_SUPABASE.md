@@ -80,3 +80,6 @@ Tables cfe_config (interrupteur, éteint) et cfe_outbox (journal immuable), déc
 
 ## v4_15_elevage_lots_mortalite_alimentation_vaccins (19/12/2026, lot 49)
 Tables herd_events (mouvements d'effectif, historique en ajout seulement, effectif mis à jour par déclencheur, jamais négatif), herd_feedings, herd_care (vaccin / vermifuge / soin, sans dosage). farm_id imposé par le serveur. Propriétaire et admin seulement. Fichier : docs/migration_v4_15_elevage_lots_mortalite_alimentation_vaccins.sql.
+
+## v4_16_audit_unifie (19/12/2026, lot 50)
+Fonction audit_row_change() + déclencheurs sur payment_intents, profiles (rôle/plan/PRO), farms, fields, herds (suppressions), worker_fields, harvest_records, farm_costs (suppressions), account_requests, herd_events. Écrit dans audit_logs sans jamais bloquer l'opération. Fichier : docs/migration_v4_16_audit_unifie.sql.
