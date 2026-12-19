@@ -144,3 +144,8 @@ a.secondary{text-decoration:none}
 /* Lot 48 : formulaires Cycle / récoltes / coûts / stock (libellés au-dessus des champs) */
 .tendermain.ledger label{display:block;margin-bottom:10px}
 .tendermain.ledger input,.tendermain.ledger select{display:block;width:100%;margin-top:4px}
+
+/* Lecture à voix haute (lot 53) */
+.pagereader{position:fixed;right:14px;bottom:84px;z-index:40;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 14px;background:#15803D;color:#fff;font-weight:600;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.pagereader span{font-size:13px}
+@media(min-width:900px){.pagereader{bottom:20px}}
