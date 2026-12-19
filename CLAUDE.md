@@ -346,3 +346,8 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Testé en transaction annulée (14 contrôles conformes) : ouvrier 1 voit 1 champ sur 2 puis 2 après une tâche assignée ; ouvrier d'une autre ferme : 0 ; auto-assignation refusée ; mauvais couple ferme/champ et non-ouvrier refusés par le serveur ; coûts illisibles pour l'ouvrier et l'anonyme.
 - Écran : Champ → Équipe → case « Accès à ce champ » par ouvrier (src/farmtools.tsx). Un nouvel ouvrier n'a accès à aucun champ tant que le propriétaire ne l'a pas coché ou qu'aucune tâche ne lui est assignée.
 - Limites honnêtes : aucun écran de saisie des coûts n'existe encore (table prête pour le lot 48) ; l'ouvrier voit encore les produits/matériel de l'exploitation (farm_inputs) ; écran non testé sur le téléphone du promoteur ; test fait sur les 2 comptes ouvriers existants seulement.
+
+
+## Correctif duly-47b (19/12/2026) — Bouton Waze (« Aller au champ »)
+- CONSTAT (capture du promoteur, 03:45) : le bouton Waze ouvrait waze.com/ul et affichait « 403 Forbidden ». Corrigé : ouverture directe de l'appli Waze (waze://) ; si l'appli ne s'ouvre pas en 1,8 s, repli automatique sur l'itinéraire Google Maps.
+- Limite honnête : testé à la compilation seulement ; le comportement dépend de la présence de l'appli Waze sur le téléphone (à confirmer par le promoteur).
