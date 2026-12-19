@@ -391,3 +391,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Nouveau guide pas à pas : docs/GUIDE_MISE_EN_LIGNE.md (Cloudflare, Supabase, données, paiement réel en dernier, contrôles finaux, retour arrière).
 - Constat capture du promoteur (04:58) : l'accueil s'affichait en « version ordinateur » (menu latéral et contenu coupé à droite) sur le téléphone : réglage « Site pour ordinateur » du navigateur ; la balise viewport du site est correcte.
 - Prochain : tests de bout en bout par le promoteur des écrans livrés (lots 46 à 50), puis décisions en attente (règles de démo, comité, modèle A/B du CFE).
+
+
+## Décisions du promoteur (19/12/2026, 05:43)
+- Règles de démonstration de la tomate : SUSPENDUES en base (4 règles is_demo, motif enregistré). Elles ne s'appliquent plus ; les calculateurs affichent le message de sécurité tant qu'aucune règle validée n'existe.
+- Comité technique : pas de nomination immédiate. Les membres s'inscriront sur le site, puis seront votés selon leurs compétences techniques ; constitution progressive. Les comptes de test restent au comité en attendant. À construire plus tard (lot dédié, sur accord) : candidature au comité + vote.
+- Moteur financier (CFE) : choix du modèle A (paiement des ventes sur la plateforme) ou B (paiement direct, commission facturée) EN ATTENTE ; rappel du contenu fourni au promoteur le 19/12.
