@@ -79,3 +79,35 @@ export function PageReader({ screen }: { screen: string }) {
       if (speak(txt, () => setOn(false))) setOn(true);
     }}>{on ? '⏹' : '🔊'}<span>{on ? 'Arrêter' : 'Écouter'}</span></button>;
 }
+
+// Dictée vocale : transforme la voix en texte dans un champ (reconnaissance vocale du navigateur Chrome/Android).
+// Attention : sur Chrome, l'audio est traité par le service de reconnaissance du navigateur (Google), pas par DulyAgrivia.
+const SR: any = typeof window !== 'undefined' ? ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition) : null;
+
+export function DictateButton({ onText, current = '', max = 300 }: { onText: (t: string) => void; current?: string; max?: number }) {
+  const [on, setOn] = useState(false);
+  const [err, setErr] = useState('');
+  const rec = useRef<any>(null);
+  useEffect(() => () => { try { rec.current?.abort(); } catch { /* rien */ } }, []);
+  if (!SR) return null;
+  function start() {
+    setErr('');
+    try {
+      const r = new SR();
+      r.lang = 'fr-FR'; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
+      r.onresult = (e: any) => {
+        const said = String(e.results?.[0]?.[0]?.transcript || '').trim();
+        if (said) onText(((current ? current + ' ' : '') + said).slice(0, max));
+      };
+      r.onerror = (e: any) => { setOn(false); setErr(e?.error === 'not-allowed' ? 'Micro refusé : autorisez le micro pour ce site.' : e?.error === 'no-speech' ? 'Rien entendu, réessayez.' : 'Dictée indisponible.'); };
+      r.onend = () => setOn(false);
+      rec.current = r; r.start(); setOn(true);
+    } catch { setOn(false); setErr('Dictée indisponible.'); }
+  }
+  return <span>
+    <button type="button" className="ghost" aria-label={on ? 'Arrêter la dictée' : 'Dicter à la voix'}
+      onClick={() => { if (on) { try { rec.current?.stop(); } catch { /* rien */ } setOn(false); } else start(); }}>
+      {on ? '⏹ J’écoute… (toucher pour arrêter)' : '🎤 Dicter'}</button>
+    {err && <small> {err}</small>}
+  </span>;
+}
