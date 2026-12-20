@@ -1,3 +1,4 @@
+import { DictateButton } from './speak';
 import React, { useEffect, useMemo, useState } from 'react';
 
 // Lot 48 (partie 2) : cycles, récoltes réelles et pertes, observations, coûts, stock.
@@ -142,6 +143,7 @@ export function CycleTab({ db, field, canManage }: { db: DB; field: any; canMana
     <form className="tender" onSubmit={addObs}><div className="tendermain ledger">
       <label>Date<input type="date" value={ob.date} onChange={e => setOb({ ...ob, date: e.target.value })} /></label>
       <label>Ce que vous avez constaté<input maxLength={1000} value={ob.note} onChange={e => setOb({ ...ob, note: e.target.value })} placeholder="Ex : feuilles jaunes en bas, sol très sec" /></label>
+      <DictateButton current={ob.note} max={1000} onText={t => setOb({ ...ob, note: t })} />
       
     </div><button className="primary wide" style={{ minHeight: 48 }} disabled={busy}>+ Ajouter l’observation</button></form>
     {obs.length ? <div className="adminlist">{obs.map(o => <div key={o.id}><b>{dateFr(o.obs_date)}<br /><small className="muted">{o.note}</small></b></div>)}</div> : <div className="empty"><p>Aucune observation pour le moment.</p></div>}

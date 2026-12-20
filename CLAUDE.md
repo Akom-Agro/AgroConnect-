@@ -419,3 +419,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Clé Anthropic (ANTHROPIC_API_KEY) créée par le promoteur ; essai du diagnostic IA avec une vraie photo : À CONFIRMER (aucun appel dans les journaux au 20/12 10:00). Le crédit du compte Anthropic doit être approvisionné.
 - Lots 51, 52 et 53 fusionnés dans main (PR 37 à 40).
 - Reste (promoteur) : secrets CFE, supprimer Worker dulyahrovia, mots de passe provisoires, MFA admin, CGU/confidentialité, photos (Images de l'application), purge de la démo en dernier, clés Notch Pay réelles en dernier.
+
+
+## Lot duly-55 (20/12/2026) — Dictée vocale des remarques
+- Ajout : DictateButton (src/speak.tsx), bouton « 🎤 Dicter » sous les champs de remarque : fin de tâche de l'ouvrier, remarque du diagnostic IA, observation du champ (fieldledger.tsx). Français (fr-FR), le texte dicté s'ajoute au texte existant, limites de longueur respectées ; le bouton n'apparaît que si le navigateur gère la reconnaissance vocale.
+- Testé dans un vrai navigateur avec une reconnaissance simulée : texte ajouté correctement. NON testé : vrai micro du téléphone du promoteur.
+- Limites honnêtes : sur Chrome Android, l'audio est traité par le service vocal de Google (pas par DulyAgrivia, rien n'est enregistré chez nous) ; nécessite Internet et l'autorisation du micro ; français seulement ; une phrase à la fois.
+- E-mails : modèles français (mot de passe oublié, inscription, invitation, changement d'adresse) fournis au promoteur, à coller dans Supabase > Authentication > Emails > Templates (non modifiables par Claude) ; fait par le promoteur le 20/12 (« tout est ok »).
