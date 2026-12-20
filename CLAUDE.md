@@ -412,3 +412,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Ajout : src/speak.tsx (synthèse vocale du téléphone, aucune clé ni service externe, rien n'est envoyé). Bouton rond « 🔊 Écouter » sur chaque écran (lit le contenu affiché ; s'arrête au changement d'écran) + bouton « 🔊 Écouter » sur le résultat du diagnostic IA.
 - Testé dans un vrai navigateur avec une voix simulée : bon texte envoyé, arrêt/fin gérés, 0 erreur. NON testé : voix réelle du téléphone du promoteur (dépend des voix françaises installées sur Android).
 - Limites honnêtes : français seulement (pas de langues locales camerounaises) ; pas de saisie vocale des remarques (à faire) ; lit tout l'écran, pas une zone choisie.
+
+
+## État au 20/12/2026 — Clés et e-mails
+- VALIDÉ (testé par le promoteur, 22:07) : e-mails d'authentification via Brevo (SMTP personnalisé Supabase) : « Mot de passe oublié » reçu. Cause du premier échec : identifiants SMTP refusés (erreur 535), corrigée par une nouvelle clé SMTP.
+- Clé Anthropic (ANTHROPIC_API_KEY) créée par le promoteur ; essai du diagnostic IA avec une vraie photo : À CONFIRMER (aucun appel dans les journaux au 20/12 10:00). Le crédit du compte Anthropic doit être approvisionné.
+- Lots 51, 52 et 53 fusionnés dans main (PR 37 à 40).
+- Reste (promoteur) : secrets CFE, supprimer Worker dulyahrovia, mots de passe provisoires, MFA admin, CGU/confidentialité, photos (Images de l'application), purge de la démo en dernier, clés Notch Pay réelles en dernier.
