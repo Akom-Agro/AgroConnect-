@@ -105,6 +105,55 @@ Deno.serve(async (req) => {
       if (!lk) return json({ error: 'Lien de paiement non reçu', detail: 'authorization_url absent' }, 502);
       return json({ ok: true, authorization_url: lk });
     }
+    // ---- Marché entre producteurs : paiement en ligne d'une commande (montant lu en base, jamais envoyé par le navigateur) ----
+    if (body.action === 'market_pay' || body.action === 'market_verify') {
+      const oid = String(body.order_id || '');
+      if (!/^[0-9a-f-]{36}$/.test(oid)) return json({ error: 'Commande invalide' }, 400);
+      const { data: o } = await admin.from('market_orders').select('id,buyer_id,status,payment_status,gross_amount,created_at').eq('id', oid).maybeSingle();
+      if (!o || o.buyer_id !== u.user.id) return json({ error: 'Commande introuvable' }, 404);
+      if (body.action === 'market_verify') {
+        if (o.payment_status === 'paye') return json({ ok: true, state: 'successful' });
+        if (!secret) return json({ error: 'Passerelle non configurée.' }, 503);
+        const { data: sp } = await admin.from('market_payments').select('*').eq('order_id', o.id).eq('status', 'pending').not('provider_reference', 'is', null).order('created_at', { ascending: false }).limit(1).maybeSingle();
+        if (!sp) return json({ ok: true, state: 'none' });
+        const r = await fetch(`${NOTCH}/payments/${encodeURIComponent(sp.provider_reference)}`, { headers: { Authorization: secret, Accept: 'application/json' } });
+        const v: any = await r.json().catch(() => ({}));
+        const t = v?.transaction || v; const st = String(t?.status || '').toLowerCase();
+        if (!r.ok) return json({ ok: true, state: 'pending' });
+        if (['complete', 'completed', 'success', 'successful'].includes(st)) {
+          const paid = Number(t?.amount ?? 0);
+          if (paid && Math.abs(paid - Number(sp.amount)) > 0.5) { await admin.from('audit_logs').insert({ user_id: u.user.id, action: 'notchpay_amount_mismatch', table_name: 'market_payments', record_id: sp.id, details: { expected: sp.amount, got: paid } }); return json({ ok: true, state: 'pending' }); }
+          const { data: res } = await admin.rpc('market_mark_paid_system', { p_order: o.id, p_ref: sp.provider_reference, p_amount: sp.amount });
+          if (res === 'ok' || res === 'deja_paye') { await admin.from('market_payments').update({ status: 'successful', updated_at: new Date().toISOString() }).eq('id', sp.id); return json({ ok: true, state: 'successful' }); }
+          return json({ ok: true, state: 'pending', detail: String(res) });
+        }
+        if (['failed', 'canceled', 'cancelled', 'expired'].includes(st)) { await admin.from('market_payments').update({ status: st === 'failed' ? 'failed' : 'cancelled', updated_at: new Date().toISOString() }).eq('id', sp.id); return json({ ok: true, state: st === 'failed' ? 'failed' : 'cancelled' }); }
+        return json({ ok: true, state: 'pending' });
+      }
+      if (!gw?.live_enabled && !isSuper) return json({ error: 'Le paiement en ligne n’est pas encore ouvert.' }, 403);
+      if (!secret) return json({ error: 'Passerelle non configurée : la clé PUBLIQUE Notch Pay (pk_…) est absente.' }, 503);
+      if (o.status !== 'cree' || o.payment_status !== 'a_payer') return json({ error: 'Cette commande ne peut plus être payée.' }, 400);
+      if (Date.now() - new Date(o.created_at).getTime() > 24 * 3600 * 1000) return json({ error: 'Cette commande a plus de 24 h : le stock n’est plus réservé. Passez une nouvelle commande.' }, 400);
+      const amt = Number(o.gross_amount);
+      if (!(amt > 0)) return json({ error: 'Montant invalide' }, 500);
+      // Un seul paiement en attente à la fois : les anciens sont clos.
+      await admin.from('market_payments').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('order_id', o.id).eq('status', 'pending');
+      const { data: au2 } = await admin.auth.admin.getUserById(u.user.id);
+      const em = au2?.user?.email || '';
+      const mail = em && !/@(ouvrier|producteur)\.(agrivia|dulyagrivia)\.app$/.test(em) ? em : `client.${u.user.id.slice(0, 8)}@corsonservices.com`;
+      const { data: pay, error: pe } = await admin.from('market_payments').insert({ order_id: o.id, user_id: u.user.id, amount: amt, currency: 'XAF' }).select('id').single();
+      if (pe || !pay) { console.error('market_payments_insert_failed', pe?.message); return json({ error: pe?.message || 'Enregistrement impossible' }, 400); }
+      const rs = await fetch(`${NOTCH}/payments`, { method: 'POST', headers: { Authorization: secret, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ amount: amt, currency: 'XAF', reference: `market-${pay.id}`, description: 'Commande marché Duly Agrivia', callback: `${SITE}/?paiement=marche&commande=${o.id}`,
+          customer: { name: prof?.full_name || 'Client', email: mail, phone: prof?.phone || undefined } }) });
+      const ro: any = await rs.json().catch(() => ({}));
+      if (!rs.ok) { await admin.from('market_payments').update({ status: 'failed' }).eq('id', pay.id); console.error('notchpay_shop_refused', rs.status, JSON.stringify(ro).slice(0, 500)); return json({ error: 'Notch Pay a refusé la création du paiement.', detail: `HTTP ${rs.status} — ${String(ro?.message || ro?.error || '').slice(0, 200)}` }, 502); }
+      const nref = ro?.transaction?.reference || ro?.reference || null;
+      await admin.from('market_payments').update({ provider_reference: nref }).eq('id', pay.id);
+      const lk = ro?.authorization_url || ro?.transaction?.authorization_url || null;
+      if (!lk) return json({ error: 'Lien de paiement non reçu', detail: 'authorization_url absent' }, 502);
+      return json({ ok: true, authorization_url: lk });
+    }
     // Tant que le paiement réel n'est pas ouvert au public, seul le super admin peut tester (clés sandbox).
     if (!gw?.live_enabled && !isSuper) return json({ error: 'Le paiement en ligne n’est pas encore ouvert.' }, 403);
     if (!secret) return json({ error: 'Passerelle non configurée : la clé PUBLIQUE Notch Pay (pk_…) est absente. Ajoutez le secret NOTCHPAY_PUBLIC_KEY.' }, 503);
