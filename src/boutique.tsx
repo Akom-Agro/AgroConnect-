@@ -128,7 +128,7 @@ function Catalogue({ db, userId, canBuy, onOrdered }: { db: DB; userId: string; 
       <label>Adresse de livraison<input required minLength={5} maxLength={300} value={addr} onChange={e => setAddr(e.target.value)} /></label>
       <label>Téléphone de livraison<input required minLength={6} maxLength={30} value={phone} onChange={e => setPhone(e.target.value)} /></label>
       <label>Note pour le vendeur (facultatif)<input maxLength={500} value={note} onChange={e => setNote(e.target.value)} /></label>
-      <div className="notice">Après la commande, le paiement est confirmé par l'administration sur présentation de la référence de votre paiement Mobile Money. Le vendeur expédie ensuite ; vous confirmez la réception dans « Mes commandes ».</div>
+      <div className="notice">Après la commande, vous payez en ligne (Mobile Money ou carte) depuis « Mes commandes » : le paiement est confirmé automatiquement. Le vendeur expédie ensuite ; vous confirmez la réception dans « Mes commandes ».</div>
       {msg && <div className="notice">{msg}</div>}
       <button className="primary wide" disabled={busy}>{busy ? 'Envoi…' : 'Confirmer la commande'}</button>
     </form></div>}
@@ -150,6 +150,22 @@ function OrderCard({ o, db, role, reload }: { o: any; db: DB; role: 'buyer' | 'p
     setBusy(false);
     if (error) setMsg(errText(error)); else { setLit(''); setRef(''); reload(); }
   }
+  async function payOnline() {
+    if (busy) return; setBusy(true); setMsg('');
+    const { data, error } = await db.functions.invoke('notchpay-create', { body: { action: 'shop_pay', order_id: o.id } });
+    if (error || !data?.ok) {
+      let m = data?.error || 'Paiement impossible pour le moment.';
+      try { const j = await (error as any)?.context?.json?.(); if (j?.error) m = j.error + (j.detail ? ' (' + j.detail + ')' : ''); } catch { /* ignore */ }
+      setBusy(false); setMsg(m); return;
+    }
+    window.location.href = data.authorization_url;
+  }
+  async function checkPay() {
+    if (busy) return; setBusy(true); setMsg('');
+    const { data } = await db.functions.invoke('notchpay-create', { body: { action: 'shop_verify', order_id: o.id } });
+    setBusy(false);
+    if (data?.state === 'successful') reload(); else setMsg(data?.state === 'pending' ? 'Paiement pas encore confirmé. Réessayez dans un instant.' : 'Aucun paiement en cours pour cette commande.');
+  }
   const sell = role === 'partner';
   return <div className="tender" style={{ display: 'block' }}>
     <div className="row"><span className="badge green">{ORDER_STATUS[o.status] || o.status}</span><small className="muted">{fdate(o.created_at)} · n° {o.id.slice(0, 8)}</small></div>
@@ -163,6 +179,8 @@ function OrderCard({ o, db, role, reload }: { o: any; db: DB; role: 'buyer' | 'p
     {o.dispute_note && <p className="muted">Litige : {o.dispute_note}</p>}
     {msg && <div className="notice">{msg}</div>}
     <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap', marginTop: 8 }}>
+      {role === 'buyer' && o.status === 'cree' && <button className="primary" disabled={busy} onClick={payOnline}>Payer en ligne</button>}
+      {role === 'buyer' && o.status === 'cree' && <button className="secondary" disabled={busy} onClick={checkPay}>Vérifier mon paiement</button>}
       {role !== 'partner' && o.status === 'cree' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Annuler cette commande ?') && act('annuler')}>Annuler</button>}
       {role === 'buyer' && ['expediee', 'livree'].includes(o.status) && <button className="primary" disabled={busy} onClick={() => window.confirm('Confirmer que vous avez bien reçu la commande ? Le partenaire sera alors payé.') && act('recevoir')}>J'ai reçu la commande</button>}
       {sell && o.status === 'paye' && <button className="primary" disabled={busy} onClick={() => act('expedier')}>Marquer expédiée</button>}
@@ -175,7 +193,7 @@ function OrderCard({ o, db, role, reload }: { o: any; db: DB; role: 'buyer' | 'p
     {role === 'admin' && <div style={{ marginTop: 8, display: 'grid', gap: 6 }}>
       {['cree', 'a_verser'].some(s => s === o.status || s === o.payout_status) && <input value={ref} onChange={e => setRef(e.target.value)} placeholder="Référence (paiement reçu ou reversement fait)" maxLength={120} style={{ padding: 9, border: '1px solid #dfe8e2', borderRadius: 10 }} />}
       <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
-        {o.status === 'cree' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le paiement de cette commande a bien été reçu ?') && act('marquer_paye', ref)}>Marquer payée</button>}
+        {o.status === 'cree' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le paiement de cette commande a bien été reçu ?') && act('marquer_paye', ref)}>Marquer payée (secours)</button>}
         {o.status === 'litige' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Libérer le paiement au partenaire ?') && act('liberer')}>Libérer au partenaire</button>}
         {o.payout_status === 'a_verser' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le partenaire a bien été payé ?') && act('marquer_verse', ref)}>Marquer reversé</button>}
         {o.payment_status === 'paye' && o.payout_status !== 'verse' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Rembourser l\'acheteur ? Le stock sera remis.') && act('rembourser')}>Rembourser l'acheteur</button>}
@@ -354,6 +372,18 @@ export function Boutique({ db, userId, role }: { db: DB; userId: string; role: s
   const canPartner = role !== 'ouvrier';
   const [tab, setTab] = useState<'catalogue' | 'commandes' | 'partenaire'>('catalogue');
   const [flash, setFlash] = useState('');
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('paiement') !== 'boutique') return;
+    const oid = q.get('commande') || '';
+    window.history.replaceState({}, '', window.location.pathname);
+    setTab('commandes');
+    if (/^[0-9a-f-]{36}$/.test(oid)) (async () => {
+      const { data } = await db.functions.invoke('notchpay-create', { body: { action: 'shop_verify', order_id: oid } });
+      setFlash(data?.state === 'successful' ? 'Paiement confirmé. Le partenaire va préparer votre commande.' : 'Paiement en cours de confirmation. Touchez « Vérifier mon paiement » dans un instant.');
+    })();
+  }, [db]);
   return <>
     <div className="pageintro"><div><span className="eyebrow">BOUTIQUE</span><h1>Boutique des partenaires</h1>
       <p>Semences, engrais, produits phytosanitaires et vétérinaires, aliments, matériel et engins proposés par des partenaires validés. Les produits réglementés affichent leur numéro d'homologation ou d'AMM.</p></div></div>
@@ -363,7 +393,7 @@ export function Boutique({ db, userId, role }: { db: DB; userId: string; role: s
       {canPartner && <button className={tab === 'partenaire' ? 'selected' : ''} onClick={() => setTab('partenaire')}>Espace partenaire</button>}
     </div>
     {flash && <div className="notice">{flash}</div>}
-    {tab === 'catalogue' && <Catalogue db={db} userId={userId} canBuy={canBuy} onOrdered={() => { setFlash('Commande enregistrée. Elle apparaît dans « Mes commandes ». Le paiement sera confirmé par l\'administration sur présentation de la référence de votre paiement.'); setTab('commandes'); }} />}
+    {tab === 'catalogue' && <Catalogue db={db} userId={userId} canBuy={canBuy} onOrdered={() => { setFlash('Commande enregistrée. Ouvrez « Mes commandes » et touchez « Payer en ligne » pour la régler.'); setTab('commandes'); }} />}
     {tab === 'commandes' && canBuy && <OrderList db={db} role="buyer" userId={userId} />}
     {tab === 'partenaire' && canPartner && <PartnerSpace db={db} userId={userId} />}
   </>;

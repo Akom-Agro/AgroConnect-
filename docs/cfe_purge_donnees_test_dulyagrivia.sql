@@ -10,6 +10,8 @@ begin;
   alter table evenements_recus disable trigger evt_immuable;
   delete from ecritures      where plateforme = 'DULYAGRIVIA';
   delete from abonnements_cfe where plateforme = 'DULYAGRIVIA';
+  delete from ventes_boutique_cfe     where plateforme = 'DULYAGRIVIA';
+  delete from commissions_vente_cfe   where plateforme = 'DULYAGRIVIA';
   delete from paiements_cfe   where plateforme = 'DULYAGRIVIA';
   delete from reglements_cfe  where plateforme = 'DULYAGRIVIA';
   delete from remunerations   where plateforme = 'DULYAGRIVIA';
