@@ -536,3 +536,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CONSTAT : 3 Edge Functions en ligne avaient encore l'ancien générateur de mot de passe provisoire (lettres + « - » + chiffres) : committee-members v9, reset-worker-password v9, create-worker v10. Redéployées avec le générateur du dépôt qui garantit minuscule + majuscule + chiffre + symbole : committee-members v10, reset-worker-password v10, create-worker v11.
 - CORRECTION HONNÊTE : j'avais écrit dans le complément du lot 71 que l'ancienne version « aurait fait échouer » la création d'un membre. C'est exagéré : l'ancien mot de passe contenait déjà « - » et des chiffres ; il n'échouait que dans de rares cas (toutes les lettres de même casse, environ 1 fois sur 500). Le correctif rend la règle certaine, sans plus.
 - admin-create-producer (v11), cfe-sender, notchpay-*, diagnose-image, admin-manage-account : non modifiés dans ce lot. Aucun test d'envoi réel (créer un compte en ferait un vrai).
+
+
+## Lot duly-73 (21/12/2026) — Écrans du comité à 390 px
+- Contrôle dans un vrai navigateur (390 px, fausse base) des écrans Profil → carte Comité, Comité → Candidatures et Comité → Revue, avec textes longs et du HTML saisi : aucun débordement latéral (seuls les onglets défilants dépassent, voulu) ; textes affichés en texte brut ; noms longs à la ligne ; 0 erreur de page.
+- Défaut corrigé : le champ « Motif » de la Revue était écrasé à côté de son intitulé ; il occupe maintenant toute la largeur (src/committeereview.tsx).
+- Limites : fausse base, pas la vraie ; non testé sur le téléphone du promoteur ; la validation « texte trop court » de la candidature n'a pas été rejouée (testée au lot 65).

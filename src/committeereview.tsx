@@ -149,8 +149,8 @@ export function ReviewQueue({ db, isCommittee }: { db: DB; isCommittee: boolean 
       {cats.length > 1 && <select value={cat} onChange={e => setCat(e.target.value)} aria-label="Catégorie"><option value="">Toutes les catégories</option>{cats.map(c => <option key={c} value={c}>{c}</option>)}</select>}
     </div>
     {isCommittee && kind !== 'crop_cycle' && <div className="tender" style={{ marginBottom: 10 }}><div className="tendermain">
-      <label>Motif (obligatoire pour une correction ou un refus)
-        <textarea rows={2} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} placeholder="Ex : espacement à vérifier avec l’IRAD" />
+      <label style={{ display: 'block', fontWeight: 600, fontSize: 14 }}>Motif (obligatoire pour une correction ou un refus)
+        <textarea style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 6, fontWeight: 400 }} rows={2} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} placeholder="Ex : espacement à vérifier avec l’IRAD" />
       </label>
       {selectable.length > 0 && <label className="row"><input type="checkbox" checked={allSel} onChange={() => setSel(allSel ? new Set() : new Set(selectable.slice(0, 200).map(i => i.id)))} /> Tout cocher (200 maximum)</label>}
     </div>
