@@ -9,7 +9,7 @@ Menu **Comité technique** → onglet **Revue**. Quatre rubriques : Fiches cultu
 | Rubrique | Total | Déjà validé |
 |---|---|---|
 | Fiches culture | 162 | 1 (Tomate, par le promoteur) |
-| Fiches maladies agriculture | 142 | 0 |
+| Fiches maladies agriculture | 177 | 0 |
 | Fiches maladies élevage | 23 | 0 |
 | Liens matière active ↔ maladie | 237 | 0 |
 | Durées de cycle des cultures | 154 à confirmer sur 162 | 8 |
@@ -30,7 +30,7 @@ Menu **Comité technique** → onglet **Revue**. Quatre rubriques : Fiches cultu
 - **Aucune dose, aucune marque** n'est donnée dans les fiches : ne pas en ajouter pendant la validation ; les doses relèvent des règles de calcul (Comité → Règles) qui ont leur propre procédure (avis d'un autre membre, test réussi, date de révision).
 - **Fiches élevage** : un vétérinaire doit les relire. Les maladies à déclaration obligatoire (fièvre aphteuse, PPR, peste porcine africaine, Newcastle, etc.) doivent renvoyer aux services vétérinaires.
 - **Espèces forestières peu documentées** (aiélé, pébé, bitter kola…) : leurs fiches disent « peu de références locales » ; les valider seulement si le comité accepte ce niveau d'information.
-- **44 cultures n'ont aucune fiche maladie** volontairement (pas de référence sérieuse). Le comité peut en demander l'ajout avec ses sources.
+- **16 cultures n'ont aucune fiche maladie** volontairement (pas de référence sérieuse : aiélé, andok, bambou, bitter kola, cannelier, égousi, « Légumes », mucuna, muscadier, ndolé, njansang, okok, pébé, raphia, safoutier, souchet). Le comité peut en demander l'ajout avec ses sources.
 - **Rendements** : aucun chiffre n'a été inventé. À fixer par le comité, avec des rendements observés, avant d'activer les prévisions de volume.
 
 ## Règles de fonctionnement (appliquées par le serveur)
