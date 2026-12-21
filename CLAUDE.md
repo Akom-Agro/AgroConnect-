@@ -529,3 +529,4 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Rapport : docs/REVUE_SECURITE_COMITE_LOT71.md. Fonctions et écrans conformes (pas d'injection HTML, anonyme refusé, rôles contrôlés).
 - FAILLE LATENTE CORRIGÉE (appliquée en base) : tout administrateur pouvait écrire dans committee_members (contournement du vote). Désormais super admin seulement + plafond 15 par déclencheur (docs/migration_v4_21_comite_membres_super_admin.sql).
 - Limites : vérifié par relecture (pas de compte admin simple pour simuler) ; comité = comptes de test.
+- Complément lot 71 : Edge Function committee-members déployée v10 : réservée au super admin (avant : admin simple aussi) + mot de passe provisoire avec symbole (la v9 en ligne l'avait encore sans symbole : la création d'un membre du comité aurait échoué). Non testée en envoi réel depuis l'écran.

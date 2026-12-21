@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
     if (!u?.user) return json({ error: 'Non connecté' }, 401);
     const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     const { data: prof } = await admin.from('profiles').select('role').eq('id', u.user.id).maybeSingle();
-    if (!prof || !['admin', 'super_admin'].includes(prof.role)) return json({ error: 'Réservé à l’administrateur' }, 403);
+    if (!prof || prof.role !== 'super_admin') return json({ error: 'Réservé au super administrateur' }, 403);
 
     const body = await req.json();
     const action = String(body.action || '');

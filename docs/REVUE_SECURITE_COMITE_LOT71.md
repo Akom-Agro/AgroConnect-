@@ -15,3 +15,7 @@ Périmètre : Comité technique → Revue, Candidatures ; fonctions committee_ap
 ## Limites honnêtes
 - Vérification faite par relecture des définitions et des règles en base ; pas de nouveau test de rôles en transaction pour ce correctif (aucun compte admin simple n'existe pour le simuler).
 - Le comité reste 3 comptes dont 2 de test ; le contrôle « autre membre » est contournable avec plusieurs comptes d'une même personne.
+
+## Complément (même jour) : fonction serveur committee-members
+- Même contournement par la fonction : un administrateur simple pouvait créer, réinitialiser ou retirer un membre du comité. Corrigé : réservé au super administrateur (déployée v10).
+- Cette version corrige aussi le générateur de mot de passe provisoire : la v9 en ligne n'avait pas de symbole, donc la création d'un membre aurait échoué (même cause que le lot 24).
