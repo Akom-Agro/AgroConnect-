@@ -443,3 +443,8 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CAUSE : public/_headers contenait `Permissions-Policy: microphone=()` (micro interdit à tous, y compris au site lui-même) : Chrome refusait le micro sans jamais afficher la fenêtre d'autorisation, malgré les bons réglages Android et Chrome du promoteur (captures 05:27 et 05:36).
 - Corrigé : `microphone=(self)` (le site seul peut demander le micro ; aucun site tiers). Caméra et position inchangées, paiement toujours interdit.
 - NON testé sur le téléphone : à confirmer après mise en ligne (la fenêtre « Autoriser le micro » doit apparaître).
+
+
+## Lot duly-59 (21/12/2026) — Garde-fou contre le décalage latéral
+- VALIDÉ (promoteur, 06:20) : la dictée vocale fonctionne sur son téléphone (texte « bonjour bonjour… » écrit dans la remarque). Cause réelle du blocage : Permissions-Policy microphone=() (lot 58).
+- CONSTAT (même capture) : page décalée, bord droit coupé. Cause exacte non reproduite. Garde-fou additif dans design-choisi.css : html/body sans défilement latéral, .content borné à la largeur de l'écran. À confirmer sur le téléphone ; si le décalage revient, relever l'écran concerné.
