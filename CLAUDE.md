@@ -625,3 +625,7 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Vitrine publique : phrase d'explication, puces Marché / Boutique / Appels d'offres / Ventes groupées / Financement, sections dans le même ordre ; achat réservé aux inscrits ; paiements numériques via Notch Pay, accords directs possibles entre producteurs.
 - Limites : paiement du marché entre producteurs et ventes groupées pas encore en ligne via Notch Pay (modes direct / plateforme existent en base, lot 52) ; écrans non testés sur téléphone.
 - Correctif 18:25 : onglets de la Place de marché sur plusieurs lignes (plus de coupure à droite), libellés courts dans la barre du bas (Ferme, Marché, Cheptel).
+
+## Correctif duly-85 (21/12/2026, 19:25) — Administration plantait (« profile is not defined »)
+- CAUSE : le bloc « Boutique » du lot 81 utilisait `profile` dans l'écran Administration, où cette variable n'existait pas : toute la page Administration s'effondrait (capture du promoteur, 19:19). Corrigé : Admin reçoit `profile`.
+- CONSTAT sur nos contrôles : la commande de contrôle de types utilisée jusqu'ici ne lisait aucun fichier de configuration et ne signalait donc rien ; l'erreur n'a pas été vue. Contrôle désormais lancé avec options explicites (tsc --noEmit --jsx react-jsx --skipLibCheck --target es2020 --moduleResolution bundler --module esnext --strict false src/main.tsx).
