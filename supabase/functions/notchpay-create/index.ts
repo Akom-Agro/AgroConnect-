@@ -89,11 +89,11 @@ Deno.serve(async (req) => {
       if (!(amt > 0)) return json({ error: 'Montant invalide' }, 500);
       // Un seul paiement en attente à la fois : les anciens sont clos.
       await admin.from('shop_payments').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('order_id', o.id).eq('status', 'pending');
-      const { data: au2 } = await admin.auth.getUserById(u.user.id);
+      const { data: au2 } = await admin.auth.admin.getUserById(u.user.id);
       const em = au2?.user?.email || '';
       const mail = em && !/@(ouvrier|producteur)\.(agrivia|dulyagrivia)\.app$/.test(em) ? em : `client.${u.user.id.slice(0, 8)}@corsonservices.com`;
       const { data: pay, error: pe } = await admin.from('shop_payments').insert({ order_id: o.id, user_id: u.user.id, amount: amt, currency: 'XAF' }).select('id').single();
-      if (pe || !pay) return json({ error: pe?.message || 'Enregistrement impossible' }, 400);
+      if (pe || !pay) { console.error('shop_payments_insert_failed', pe?.message); return json({ error: pe?.message || 'Enregistrement impossible' }, 400); }
       const rs = await fetch(`${NOTCH}/payments`, { method: 'POST', headers: { Authorization: secret, 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ amount: amt, currency: 'XAF', reference: `shop-${pay.id}`, description: 'Commande boutique Duly Agrivia', callback: `${SITE}/?paiement=boutique&commande=${o.id}`,
           customer: { name: prof?.full_name || 'Client', email: mail, phone: prof?.phone || undefined } }) });
@@ -154,7 +154,8 @@ Deno.serve(async (req) => {
     const link = out?.authorization_url || out?.transaction?.authorization_url || null;
     if (!link) return json({ error: 'Lien de paiement non reçu', detail: 'authorization_url absent' }, 502);
     return json({ ok: true, authorization_url: link, intent_id: intent.id });
-  } catch (_e) {
+  } catch (e) {
+    console.error('notchpay_create_exception', String((e as Error)?.message || e).slice(0, 300));
     return json({ error: 'Erreur serveur' }, 500);
   }
 });
