@@ -463,3 +463,8 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Limites honnêtes : TOUTES « non validées » ; écartements = repères indicatifs, aucune dose de produit, aucun rendement (crop_guides toujours vide : volontaire) ; fiches « Légumes » = fiche générique ; fiches des espèces forestières peu documentées (aiélé, pébé, bitter kola) disent « peu de références locales » ; écran non revérifié dans un navigateur.
 - À faire : fiches maladies des autres cultures (17 fiches pour 6 cultures seulement), rendements avec le comité, validation par le comité.
 - Fiches maladies (même lot, appliquées le 21/12, instantané : docs/migration_fiches_maladies_instantane.sql) : 27 fiches ajoutées, total 44 pour 25 cultures (pomme de terre, piment, haricot, oignon, chou, concombre, pastèque, arachide, niébé, igname, patate douce, ananas, papayer, aubergine, riz, cacao, oranger, manguier, avocat, gombo en plus des 6 précédentes). 0 validée, aucune dose ni marque. Limites : textes courts, matières actives non rattachées (à faire avec le comité) ; ~137 cultures sans fiche maladie.
+
+## Lot duly-61 (21/12/2026) — Fiches culture, lot 3 (pérennes et fruitiers)
+- Base (APPLIQUÉE le 21/12, docs/migration_fiches_culture_lot3.sql, idempotente) : 8 fiches ajoutées — café, cacao, palmier à huile, avocat, manguier, oranger, sésame, stévia. Total 32 fiches, TOUTES « NON VALIDÉES » (vérifié : 0 validée). Aucun changement de code.
+- Chiffres indicatifs, sans dose de produit ni rendement. Stévia : peu de références locales, la fiche le dit.
+- À faire ensuite : autres fruitiers et cultures de rente du catalogue (≈ 90 sans fiche), validation par le comité.
