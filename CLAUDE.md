@@ -515,3 +515,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 ## Lot duly-69 (21/12/2026) — Guide du comité (docs/GUIDE_COMITE_REVUE.md)
 - Guide d'examen pour le comité : où cliquer, quantités à examiner (relevées en base), ordre conseillé, points de vigilance (matières actives, fiches génériques, élevage avec vétérinaire, rendements non inventés), règles appliquées par le serveur, limites.
 - CONSTAT en base (21/12, 08:24 locale) : 1 fiche culture validée = TOMATE, par le super admin (compte membre du comité) depuis Comité → Revue ; décision journalisée dans content_reviews. C'est la première utilisation réelle de l'écran Revue (validation légitime). Autres fiches : 0 validée. Aucun changement de code ni de base dans ce lot.
+
+
+## Lot duly-70 (21/12/2026) — Fiches maladies, lot 6 (35 fiches, 28 cultures)
+- DEMANDE promoteur (21/12, 08:53) : ajouter les fiches maladies pour les cultures encore sans fiche.
+- Base (APPLIQUÉE le 21/12, docs/migration_fiches_maladies_lot6.sql, idempotente) : 35 fiches pour 28 cultures — moringa, neem, ricin, dattier (bayoud, cochenille), figuier, grenadier, letchi, ramboutan, mangoustan, macadamia, giroflier, kola (charançons), ciboulette, aneth, fenouil, brachiaria et panicum (cercopes), herbe à éléphant (charbon), dolique (Maruca), chayotte, chicorée, bissap (nématodes, pourriture du collet), physalis, prunier, carambolier (mouches des fruits), tamarinier (bruches), fonio, artemisia. Total fiches agriculture : 177, TOUTES « NON VALIDÉES » (0 validée). Aucune dose, aucun produit imposé, chemical_control « non renseigné ».
+- Recherche web faite avant rédaction : aucun résultat exploitable pour ces cultures ; les fiches reposent sur des connaissances agronomiques générales et le disent dans le champ source (« références locales limitées »).
+- 16 cultures restent SANS fiche, volontairement (pas de référence sérieuse) : aiélé, andok, bambou, bitter kola, cannelier, égousi, « Légumes », mucuna, muscadier, ndolé, njansang, okok, pébé, raphia, safoutier, souchet.
+- Limites honnêtes : textes courts ; fiches fonio et artemisia les moins documentées ; mangoustan = problème surtout physiologique ; aucun test sur téléphone ; à valider par le comité (agronome et phytopathologiste). Guide du comité mis à jour (177 fiches ; 16 cultures sans fiche).
