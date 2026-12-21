@@ -549,3 +549,7 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Ajout (additif, src/diseases.tsx + une ligne dans main.tsx) : sous un résultat du diagnostic IA, le composant RelatedSheets propose jusqu'à 3 fiches maladies correspondantes (rapprochement par mots du nom de la maladie, sans accents, mots vides ignorés ; secteur agriculture ou élevage). Texte brut, lecture seule, badge Validée / Non validée, mention « vérifiez que la fiche correspond ». Aucun résultat = rien n'est affiché.
 - Testé : fonction de classement sur 8 libellés (mildiou de la tomate → Tomate en premier, puis Pomme de terre ; « Carence en azote » et « Feuilles de tomate saines » → aucune fiche) ; build OK ; aucune erreur de type dans diseases.tsx.
 - Limites honnêtes : rapprochement par le NOM seulement (pas de compréhension de l'image) ; si l'IA écrit un nom très différent de celui de la fiche, rien ne s'affiche ; non testé avec un vrai résultat IA (crédit manquant) ni sur le téléphone.
+
+
+## Lot duly-75 (21/12/2026) — Contrôle d'affichage du lot 74 + contrôle de santé
+- Lot 74 testé dans un vrai navigateur (390 px, fausse base) : 2 fiches proposées pour « Mildiou probable de la tomate » (Tomate Validée, Pomme de terre Non validée), dépliage OK, texte « <b> » saisi reste du texte (0 balise réelle), « Carence en azote » et erreur de lecture = rien d'affiché, 0 erreur de page. Le seul 414 px relevé venait des marges de la page de test.
