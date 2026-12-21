@@ -149,3 +149,8 @@ a.secondary{text-decoration:none}
 .pagereader{position:fixed;right:10px;bottom:92px;z-index:40;display:flex;align-items:center;gap:4px;border:0;border-radius:999px;padding:7px 11px;opacity:.9;background:#15803D;color:#fff;font-weight:600;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 .pagereader span{font-size:13px}
 @media(min-width:900px){.pagereader{bottom:20px}}
+
+/* Lot 59 : la page ne défile jamais de côté sur téléphone (capture du 21/12 : bord droit coupé). */
+html,body{max-width:100%;overflow-x:clip}
+.content{min-width:0;max-width:100%}
+.content img,.content video,.content canvas{max-width:100%}
