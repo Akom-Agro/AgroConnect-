@@ -651,3 +651,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CAUSE (capture du promoteur, 20:21) : notchpay-create (action shop_pay) appelait `admin.auth.getUserById`, qui n'existe pas (c'est `admin.auth.admin.getUserById`) : la fonction plantait avant d'appeler Notch Pay. L'abonnement PRO utilisait déjà la bonne écriture (testé le 16/11).
 - Corrigé et DÉPLOYÉ : notchpay-create v18 ; l'erreur réelle est maintenant journalisée (notchpay_create_exception). Webhook relu : pas la même faute.
 - NON testé : paiement boutique réel en sandbox (à refaire par le promoteur : Payer en ligne).
+
+
+## VALIDÉ (21/12/2026, 20:37) — Premier achat boutique en ligne, de bout en bout (sandbox Notch Pay)
+- Testé par le promoteur + vérifié en base : commande 38849a6b (6 × Houe [TEST] = 6 000 FCFA) → page Notch Pay (mode test, frais 61 XAF affichés en plus) → « Vérifier mon paiement » → commande « payée » (paid_at 19:37:42 UTC), commission 420 (7 %), net partenaire 5 580, payout_status « non_du ».
+- Fait CFE shop_order_paid créé et ENVOYÉ AUTOMATIQUEMENT en 2,6 s (statut envoyé / traité, 1 essai) : la chaîne base → cfe-sender → CFE fonctionne pour un fait réel.
+- Webhook Notch toujours NON confirmé (c'est « Vérifier mon paiement » qui a confirmé) ; frais Notch (61 XAF) : qui les supporte, à décider ; reste : expédition / livraison / reversement au partenaire (non testés), purge des données de test (commande, partenaire TEST, 2 produits, faits CFE de test) avant l'ouverture publique.
