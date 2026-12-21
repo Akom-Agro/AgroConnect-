@@ -4,6 +4,7 @@ import { compressImage } from './photos';
 import { shopPlans, perPass, type ShopProduct, fertilizerPlan, perPlantPlan, plantsFromSpacing, gramsPerPlant, liquidPlan, weekOf, type FertNeed, type Compound, type LiquidUnit } from './agrocalc';
 import { RuleGovernance } from './rulegov';
 import { CycleTab, LedgerTab } from './fieldledger';
+import { ReviewQueue } from './committeereview';
 
 // Outils « Ma ferme » : journal des travaux, calculateurs, conseils par étape, santé liée au champ,
 // panneau comité. Module AJOUTÉ à l'existant : aucune écriture ici ne contourne les règles serveur
@@ -374,11 +375,12 @@ function FieldHealth({ db, field, go }: { db: DB; field: any; role: string; go: 
 
 // ---------- Panneau comité technique ----------
 export function CommitteePanel({ db, isAdmin, isCommittee }: { db: DB; isAdmin: boolean; isCommittee: boolean }) {
-  const [tab, setTab] = useState<'regles' | 'matieres' | 'engrais' | 'conseils' | 'membres'>('regles');
-  const tabs: [typeof tab, string][] = [['regles', 'Règles'], ['matieres', 'Matières actives'], ['engrais', 'Engrais'], ['conseils', 'Conseils'], ...(isAdmin ? [['membres', 'Membres'] as [typeof tab, string]] : [])];
+  const [tab, setTab] = useState<'revue' | 'regles' | 'matieres' | 'engrais' | 'conseils' | 'membres'>('revue');
+  const tabs: [typeof tab, string][] = [['revue', 'Revue'], ['regles', 'Règles'], ['matieres', 'Matières actives'], ['engrais', 'Engrais'], ['conseils', 'Conseils'], ...(isAdmin ? [['membres', 'Membres'] as [typeof tab, string]] : [])];
   return <>
-    <div className="pageintro"><div><span className="eyebrow">GOUVERNANCE</span><h1>Comité technique</h1><p>Seuls les membres du comité valident. Une règle validée est figée : toute correction crée une nouvelle version.{!isCommittee && ' (Vous êtes administrateur : vous préparez, le comité valide.)'}</p></div></div>
+    <div className="pageintro"><div><span className="eyebrow">GOUVERNANCE</span><h1>Comité technique</h1><p>Seuls les membres du comité valident (onglet « Revue » : fiches culture, maladies, matières actives, cycles). Une règle validée est figée : toute correction crée une nouvelle version.{!isCommittee && ' (Vous êtes administrateur : vous préparez, le comité valide.)'}</p></div></div>
     <div className="toolstabs">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'selected' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
+    {tab === 'revue' && <ReviewQueue db={db} isCommittee={isCommittee} />}
     {tab === 'regles' && <RulesAdmin db={db} isCommittee={isCommittee} />}
     {tab === 'matieres' && <IngredientsAdmin db={db} />}
     {tab === 'engrais' && <FertilizerAdmin db={db} isAdmin={isAdmin} />}
