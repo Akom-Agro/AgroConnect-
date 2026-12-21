@@ -1,4 +1,4 @@
-// Edge Function DulyAgrivia — diagnose-image (v3 : diagnostic lié à un champ)
+// Edge Function DulyAgrivia — diagnose-image (v4 : erreurs explicites + modèle de repli)
 // La clé ANTHROPIC_API_KEY ne vit JAMAIS dans le frontend : uniquement ici, en secret de cette fonction.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -50,27 +50,47 @@ Deno.serve(async (req: Request) => {
 
   let aiJson: any;
   let rawText = "";
+  // Lot 79 : on essaie le modèle principal puis un modèle de repli si le premier n'existe pas (404).
+  const MODELS = [MODEL, "claude-sonnet-5-5"];
+  let usedModel = MODEL;
   try {
-    const resp = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({
-        model: MODEL, max_tokens: 700, system: systemPrompt,
-        messages: [{ role: "user", content: [
-          { type: "image", source: { type: "base64", media_type: mediaType, data: imageBase64 } },
-          { type: "text", text: userText },
-        ] }],
-      }),
-    });
-    if (!resp.ok) {
-      const errBody = await resp.text();
-      return json({ error: "upstream_error", message: errBody.slice(0, 500) }, 502);
+    let resp: Response | null = null;
+    for (const m of MODELS) {
+      usedModel = m;
+      resp = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+        body: JSON.stringify({
+          model: m, max_tokens: 700, system: systemPrompt,
+          messages: [{ role: "user", content: [
+            { type: "image", source: { type: "base64", media_type: mediaType, data: imageBase64 } },
+            { type: "text", text: userText },
+          ] }],
+        }),
+      });
+      if (resp.status !== 404) break;
+    }
+    if (!resp || !resp.ok) {
+      const status = resp ? resp.status : 0;
+      const errBody = resp ? await resp.text() : "";
+      // Journal serveur seulement (jamais la clé) : permet de comprendre la cause réelle.
+      console.error("diagnose-image upstream", status, usedModel, errBody.slice(0, 400));
+      const low = errBody.toLowerCase();
+      let code = "upstream_error";
+      let message = "Le service d'analyse a refusé la demande. Réessayez plus tard.";
+      if (low.includes("credit balance") || low.includes("billing")) { code = "credit_insufficient"; message = "Le crédit du compte d'analyse IA est épuisé ou pas encore activé. L'administrateur doit approvisionner le compte Anthropic."; }
+      else if (status === 401 || status === 403) { code = "invalid_api_key"; message = "La clé du service d'analyse IA est refusée. L'administrateur doit vérifier la clé."; }
+      else if (status === 404) { code = "model_unavailable"; message = "Le modèle d'analyse IA n'est pas disponible. L'administrateur doit le mettre à jour."; }
+      else if (status === 429) { code = "rate_limited"; message = "Le service d'analyse est très sollicité. Réessayez dans une minute."; }
+      else if (status === 413 || low.includes("too large") || low.includes("image")) { code = "image_rejected"; message = "L'image a été refusée par le service d'analyse. Essayez une autre photo, plus nette."; }
+      return json({ error: code, upstream_status: status, message }, 502);
     }
     const data = await resp.json();
     rawText = (data.content || []).map((b: any) => b.text || "").join("\n");
     aiJson = JSON.parse(rawText.replace(/```json|```/g, "").trim());
   } catch (e) {
-    return json({ error: "analysis_failed", message: String(e), raw: rawText.slice(0, 500) }, 502);
+    console.error("diagnose-image analysis_failed", String(e).slice(0, 300));
+    return json({ error: "analysis_failed", message: "La réponse du service d'analyse n'a pas pu être lue. Réessayez avec une autre photo.", raw: rawText.slice(0, 200) }, 502);
   }
 
   const confidence = ["faible", "moyenne", "elevee"].includes(aiJson.confidence) ? aiJson.confidence : "faible";
@@ -87,7 +107,7 @@ Deno.serve(async (req: Request) => {
     treatment_dosage: treatment.dosage ?? null,
     treatment_precautions: treatment.precautions ?? null,
     raw_response: aiJson,
-    model: MODEL,
+    model: usedModel,
   }).select().single();
 
   if (insertErr) return json({ error: "save_failed", message: insertErr.message }, 500);
