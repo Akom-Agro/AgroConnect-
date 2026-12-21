@@ -523,3 +523,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Recherche web faite avant rédaction : aucun résultat exploitable pour ces cultures ; les fiches reposent sur des connaissances agronomiques générales et le disent dans le champ source (« références locales limitées »).
 - 16 cultures restent SANS fiche, volontairement (pas de référence sérieuse) : aiélé, andok, bambou, bitter kola, cannelier, égousi, « Légumes », mucuna, muscadier, ndolé, njansang, okok, pébé, raphia, safoutier, souchet.
 - Limites honnêtes : textes courts ; fiches fonio et artemisia les moins documentées ; mangoustan = problème surtout physiologique ; aucun test sur téléphone ; à valider par le comité (agronome et phytopathologiste). Guide du comité mis à jour (177 fiches ; 16 cultures sans fiche).
+
+
+## Lot duly-71 / V4-21 (21/12/2026) — Revue de sécurité des écrans du comité
+- Rapport : docs/REVUE_SECURITE_COMITE_LOT71.md. Fonctions et écrans conformes (pas d'injection HTML, anonyme refusé, rôles contrôlés).
+- FAILLE LATENTE CORRIGÉE (appliquée en base) : tout administrateur pouvait écrire dans committee_members (contournement du vote). Désormais super admin seulement + plafond 15 par déclencheur (docs/migration_v4_21_comite_membres_super_admin.sql).
+- Limites : vérifié par relecture (pas de compte admin simple pour simuler) ; comité = comptes de test.
