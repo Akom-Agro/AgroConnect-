@@ -59,8 +59,17 @@ function ProductCard({ p, db, onAdd }: { p: any; db: DB; onAdd?: (qty: number) =
 
 
 // ===================== Annuaire des fournisseurs (prix indicatifs, contact) =====================
-function DirectoryCard({ p, db, action, actionText }: { p: any; db: DB; action?: () => void; actionText?: string }) {
+// Numéro utilisable pour tel: et WhatsApp : chiffres seulement ; un numéro camerounais à 9 chiffres reçoit l'indicatif 237.
+function phoneDigits(raw: string): string {
+  let d = String(raw || '').replace(/[^\d]/g, '');
+  if (d.length === 9 && d.startsWith('6')) d = '237' + d;
+  return d;
+}
+
+function DirectoryCard({ p, db, action, actionText, phone }: { p: any; db: DB; action?: () => void; actionText?: string; phone?: string }) {
+  const [more, setMore] = useState(false);
   const ph = Array.isArray(p.photo_paths) && p.photo_paths.length ? p.photo_paths[0] : null;
+  const d = phone ? phoneDigits(phone) : '';
   return <div className="marketcard">
     <div className="marketvisual">
       {ph ? <img className="marketphoto" src={photoUrl(db, ph)} alt={p.name} loading="lazy" /> : <span>📦</span>}
@@ -69,11 +78,20 @@ function DirectoryCard({ p, db, action, actionText }: { p: any; db: DB; action?:
     <div className="marketbody">
       <span className="eyebrow">{p.supplier_name || 'Fournisseur'} · annuaire</span>
       <h2 style={{ fontSize: 19 }}>{p.name}</h2>
-      {p.description && <p style={{ fontSize: 12 }}>{p.description}</p>}
+      {more && p.description && <p style={{ fontSize: 12 }}>{p.description}</p>}
       <p><b>{p.price_fcfa != null ? `${Number(p.price_fcfa).toLocaleString('fr-FR')} FCFA${p.sale_unit ? ` / ${p.sale_unit}` : ''}` : (p.price_note || 'Prix sur demande')}</b></p>
       {p.price_fcfa != null && p.price_note && <p className="muted">{p.price_note}</p>}
       <p className="muted">📍 {p.region || 'Zone non définie'} · Prix indicatif : à confirmer avec le fournisseur (pas d'achat en ligne pour cette fiche).</p>
-      {action && <button className="secondary" onClick={action}>{actionText || 'Contacter'}</button>}
+      {more && <div className="notice" style={{ fontSize: 12 }}>
+        Cette fiche présente un fournisseur local. Pour l'acheter, contactez-le directement et confirmez le prix, la disponibilité et la livraison. Pour un achat payé en ligne, choisissez un produit « Achat en ligne » du catalogue.
+        {!action && !d && <><br /><b>Le contact de ce fournisseur n'est pas encore renseigné.</b> Écrivez-nous dans « Votre avis » pour le demander.</>}
+      </div>}
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', justifyContent: 'flex-start' }}>
+        <button className="secondary" onClick={() => setMore(m => !m)} aria-expanded={more}>{more ? 'Masquer' : 'Voir le détail'}</button>
+        {action && <button className="primary" onClick={action}>{actionText || 'Contacter'}</button>}
+        {!action && d.length >= 8 && <a className="primary" style={{ textDecoration: 'none', padding: '10px 14px', borderRadius: 10, display: 'inline-block' }} href={`tel:+${d}`}>📞 Appeler</a>}
+        {!action && d.length >= 8 && <a className="secondary" style={{ textDecoration: 'none', padding: '10px 14px', borderRadius: 10, display: 'inline-block' }} href={`https://wa.me/${d}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+      </div>
     </div>
   </div>;
 }
@@ -105,6 +123,7 @@ function Catalogue({ db, userId, canBuy, sector, onOrdered }: { db: DB; userId: 
   const [loading, setLoading] = useState(true);
   const [cat, setCat] = useState('');
   const [dir, setDir] = useState<any[]>([]);
+  const [contacts, setContacts] = useState<Record<string, string>>({});
   const [src, setSrc] = useState<'tout' | 'ligne' | 'annuaire'>('tout');
   const [q, setQ] = useState('');
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -117,6 +136,7 @@ function Catalogue({ db, userId, canBuy, sector, onOrdered }: { db: DB; userId: 
     setRows(data || []);
     const { data: d2 } = await db.from('input_products').select('*').eq('active', true).eq('sector', sector).order('created_at', { ascending: false }).limit(200);
     setDir(d2 || []); setLoading(false);
+    try { const { data: c } = await db.from('input_product_contacts').select('product_id,phone').limit(500); const m: Record<string, string> = {}; for (const r of (c || []) as any[]) m[r.product_id] = r.phone; setContacts(m); } catch { /* contacts indisponibles */ }
   })(); }, [db, sector]);
 
   const shown = useMemo(() => rows.filter(p => (!cat || p.category === cat)
@@ -180,7 +200,7 @@ function Catalogue({ db, userId, canBuy, sector, onOrdered }: { db: DB; userId: 
       return a.length || b.length
         ? <div className="marketgrid">
             {a.map(p => <ProductCard key={'s' + p.id} p={p} db={db} onAdd={canBuy ? qty => add(p, qty) : undefined} />)}
-            {b.map(p => <DirectoryCard key={'d' + p.id} p={p} db={db} />)}
+            {b.map(p => <DirectoryCard key={'d' + p.id} p={p} db={db} phone={contacts[p.id]} />)}
           </div>
         : <div className="empty"><p>Aucun produit pour le moment. Les partenaires validés publient leurs produits après examen par l'administration.</p></div>;
     })()}

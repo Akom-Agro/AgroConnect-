@@ -13,6 +13,9 @@ import './design-choisi.css';
 import { Ico, CategoryArt } from './icons';
 import { cropEmoji, livestockEmoji, AppImagesProvider, ArtPic } from './art';
 import { AdminImages } from './adminimages';
+import { HelpChat } from './helpchat';
+import { AdminHelp } from './adminhelp';
+import { AdminCommission } from './admincommission';
 import { FieldTools, CommitteePanel, fieldStage } from './farmtools';
 import { Cooperative, Community } from './community';
 import { DiseaseLibrary, RelatedSheets } from './diseases';
@@ -928,14 +931,14 @@ function AdminMonetization(){
 }
 function AdminInputProducts(){
  const [rows,setRows]=useState<any[]>([]);const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);const [msg,setMsg]=useState('');
- const [form,setForm]=useState({sector:'agriculture' as Sector,category:'',name:'',supplier_name:'',price_note:'',region:'',description:'',price_fcfa:'',sale_unit:''});const [pfiles,setPfiles]=useState<File[]>([]);
+ const [form,setForm]=useState({sector:'agriculture' as Sector,category:'',name:'',supplier_name:'',price_note:'',region:'',description:'',price_fcfa:'',sale_unit:'',phone:''});const [pfiles,setPfiles]=useState<File[]>([]);
  async function load(){if(!supabase)return;setLoading(true);const {data}=await supabase.from('input_products').select('*').order('created_at',{ascending:false});setRows((data||[]) as any[]);setLoading(false)}
  useEffect(()=>{load()},[]);
  async function add(e:React.FormEvent){e.preventDefault();if(!supabase)return;setBusy(true);setMsg('');
   const paths:string[]=[];
   try{for(const f of pfiles.slice(0,4)){const blob=await compressImage(f,1280,0.82);const path=`intrants/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;const up=await supabase.storage.from('product-labels').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw new Error(up.error.message);paths.push(path)}}catch(err:any){setBusy(false);setMsg('Photo non envoyée : '+err.message);return}
-  const {price_fcfa,sale_unit,...rest}=form;const {error}=await supabase.from('input_products').insert({...rest,price_fcfa:price_fcfa===''?null:Number(price_fcfa),sale_unit:sale_unit.trim()||null,photo_paths:paths,active:true});setBusy(false);
-  if(error)setMsg(error.message);else{setForm({sector:'agriculture',category:'',name:'',supplier_name:'',price_note:'',region:'',description:'',price_fcfa:'',sale_unit:''});setPfiles([]);load()}
+  const {price_fcfa,sale_unit,phone,...rest}=form;const ins=await supabase.from('input_products').insert({...rest,price_fcfa:price_fcfa===''?null:Number(price_fcfa),sale_unit:sale_unit.trim()||null,photo_paths:paths,active:true}).select('id').single();let error:any=ins.error;if(!error&&phone.trim()&&ins.data?.id){const c=await supabase.from('input_product_contacts').insert({product_id:ins.data.id,phone:phone.trim().slice(0,30)});if(c.error)error={message:'Fiche enregistrée, mais téléphone refusé : '+c.error.message}}setBusy(false);
+  if(error)setMsg(error.message);else{setForm({sector:'agriculture',category:'',name:'',supplier_name:'',price_note:'',region:'',description:'',price_fcfa:'',sale_unit:'',phone:''});setPfiles([]);load()}
  }
  async function toggle(id:string,active:boolean){if(!supabase)return;await supabase.from('input_products').update({active:!active}).eq('id',id);load()}
  return <Section title="Intrants — ajout et gestion">
@@ -945,6 +948,7 @@ function AdminInputProducts(){
    <label>Nom du produit *<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label>
    <label>Caractéristiques<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Composition, usage, précautions…"/></label>
    <label>Fournisseur<input value={form.supplier_name} onChange={e=>setForm({...form,supplier_name:e.target.value})}/></label>
+   <label>Téléphone du fournisseur (visible seulement des inscrits)<input type="tel" maxLength={30} value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="Ex : 6 70 00 00 00"/></label>
    <div className="gpsrow"><label>Prix (FCFA)<input type="number" min="0" step="any" value={form.price_fcfa} onChange={e=>setForm({...form,price_fcfa:e.target.value})}/></label><label>Par (sac, litre, pièce…)<input maxLength={40} value={form.sale_unit} onChange={e=>setForm({...form,sale_unit:e.target.value})}/></label></div>
    <label>Photos du produit (jusqu’à 4)<input type="file" accept="image/*" multiple onChange={e=>setPfiles(Array.from(e.target.files||[]).slice(0,4))}/></label>
    <label>Indication de prix<input value={form.price_note} onChange={e=>setForm({...form,price_note:e.target.value})} placeholder="Ex : à partir de 2 500 FCFA"/></label>
@@ -986,7 +990,7 @@ function Admin({profile}:{profile:Profile}){const [stats,setStats]=useState({pro
  useEffect(()=>{(async()=>{if(!supabase)return;const {data}=await supabase.from('payment_gateway_config').select('sim_enabled').eq('id',1).maybeSingle();setSimOn(!!data?.sim_enabled)})()},[]);
  async function toggleSim(){if(!supabase)return;const next=!simOn;if(next&&!window.confirm('Activer le paiement SIMULÉ ? Tout utilisateur connecté pourra alors obtenir le PRO gratuitement. À réserver aux tests.'))return;const {error}=await supabase.from('payment_gateway_config').update({sim_enabled:next}).eq('id',1);if(!error)setSimOn(next);else alert(error.message)}
  const shown=users.filter((u:any)=>(u.full_name||'').toLowerCase().includes(q.toLowerCase())||(u.phone||'').includes(q));
- return <><div className="pageintro"><div><span className="eyebrow">SUPER ADMINISTRATEUR</span><h1>Vue plateforme</h1><p>Statistiques issues de la base réelle. Le rôle admin ne peut être attribué que manuellement dans Supabase, jamais par inscription publique.</p></div></div><div className="grid4"><Stat title="Utilisateurs" value={String(stats.profiles)} note="Profils enregistrés"/><Stat title="Fermes" value={String(stats.farms)} note="Exploitations"/><Stat title="Champs" value={String(stats.fields)} note="Parcelles"/><Stat title="Troupeaux" value={String(stats.herds)} note="Élevage"/></div><AdminDemo/><AdminCreateProducer/><AdminCfe/>{supabase&&profile.role==='super_admin'&&<AdminShop db={supabase}/>}{supabase&&<AdminImages db={supabase}/>}<AdminAccountRequests/>{supabase&&<AdminAudit db={supabase}/>}<AdminAccounts/><AdminMonetization/>{supabase&&<CropSheetsAdmin db={supabase}/>}<AdminMarketModeration/><AdminInputProducts/>
+ return <><div className="pageintro"><div><span className="eyebrow">SUPER ADMINISTRATEUR</span><h1>Vue plateforme</h1><p>Statistiques issues de la base réelle. Le rôle admin ne peut être attribué que manuellement dans Supabase, jamais par inscription publique.</p></div></div><div className="grid4"><Stat title="Utilisateurs" value={String(stats.profiles)} note="Profils enregistrés"/><Stat title="Fermes" value={String(stats.farms)} note="Exploitations"/><Stat title="Champs" value={String(stats.fields)} note="Parcelles"/><Stat title="Troupeaux" value={String(stats.herds)} note="Élevage"/></div><AdminDemo/><AdminCreateProducer/><AdminCfe/>{supabase&&profile.role==='super_admin'&&<AdminShop db={supabase}/>}{supabase&&profile.role==='super_admin'&&<AdminCommission db={supabase}/>}{supabase&&<AdminImages db={supabase}/>}{supabase&&<AdminHelp db={supabase}/>}<AdminAccountRequests/>{supabase&&<AdminAudit db={supabase}/>}<AdminAccounts/><AdminMonetization/>{supabase&&<CropSheetsAdmin db={supabase}/>}<AdminMarketModeration/><AdminInputProducts/>
  <Section title="Paiement simulé (tests uniquement)"><p className="muted">État actuel : <b>{simOn===null?'…':simOn?'ACTIVÉ — risque : PRO gratuit pour tous':'désactivé (recommandé)'}</b>. Laissez-le désactivé dès que de vrais utilisateurs sont inscrits.</p><button className={simOn?'primary':'secondary'} onClick={toggleSim}>{simOn?'Désactiver le paiement simulé':'Activer pour un test'}</button></Section>
  <AdminReports/>
  <Section title="Utilisateurs (lecture seule — 200 derniers)"><div className="search">⌕<input value={q} onChange={e=>setQ(e.target.value)} placeholder="Rechercher un nom ou téléphone…"/></div><div className="adminlist" style={{marginTop:12}}>{shown.map((u:any)=><div key={u.id}><b>{u.full_name||'—'} <span className="muted">({u.phone||'sans téléphone'})</span></b><span className={'badge '+(u.plan==='pro'?'green':'')}>{u.role.toUpperCase()} • {u.plan==='pro'?'PRO':'GRATUIT'}</span></div>)}</div><p className="muted">Changement de rôle/forçage de statut : à faire manuellement dans Supabase pour l’instant (pas encore d’action depuis cette interface).</p></Section>
@@ -1014,4 +1018,4 @@ class ErrorBoundary extends React.Component<{children:React.ReactNode},{err:stri
  static getDerivedStateFromError(e:any){return {err:String(e?.message||e)}}
  render(){if(this.state.err)return <div style={{padding:20,fontFamily:'sans-serif'}}><h2>Une erreur est survenue</h2><p>Rechargez la page. Si le problème continue, envoyez une capture de ce message :</p><pre style={{whiteSpace:'pre-wrap',background:'#fee',padding:10,borderRadius:8}}>{this.state.err}</pre><button onClick={()=>{location.href='/'}}>Retour à l’accueil</button></div>;return this.props.children}
 }
-createRoot(document.getElementById('root')!).render(<ErrorBoundary><AppImagesProvider db={supabase}><App/></AppImagesProvider></ErrorBoundary>);
+createRoot(document.getElementById('root')!).render(<ErrorBoundary><AppImagesProvider db={supabase}><App/></AppImagesProvider><HelpChat db={supabase}/></ErrorBoundary>);
