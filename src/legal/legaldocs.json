@@ -228,7 +228,7 @@
         {
           "h": "3 bis. Prix, taxes, reçu",
           "p": [
-            "Les prix sont en francs CFA (FCFA). Le détail de la commande (produits, quantités, total) est conservé dans « Mes commandes » et fait office de justificatif ; le numéro de transaction du prestataire est enregistré. [À DÉCIDER : TVA et facturation, émission d'une facture par le partenaire ou par DulyAgrivia]."
+            "Les prix sont en francs CFA (FCFA). Les frais du prestataire de paiement (Notch Pay) sont à la charge de l'acheteur : ils s'ajoutent au prix et sont affichés sur la page de paiement avant validation ; le partenaire et DulyAgrivia reçoivent le montant de la commande hors frais. Le détail de la commande (produits, quantités, total) est conservé dans « Mes commandes » et fait office de justificatif ; le numéro de transaction du prestataire est enregistré. [À DÉCIDER : TVA et facturation, émission d'une facture par le partenaire ou par DulyAgrivia]."
           ]
         },
         {
@@ -242,7 +242,7 @@
           "p": [
             "Annulation avant paiement : vous pouvez annuler une commande tant qu'elle n'est pas payée ; le stock est alors remis à disposition.",
             "Remboursement après paiement : il est possible tant que le partenaire n'a pas été payé (reversement non effectué), sur décision de l'administration, notamment en cas de litige fondé : produit non livré, manquant, non conforme à la fiche ou abîmé. Une fois le partenaire payé, le remboursement n'est plus automatique : il relève d'un accord entre vous, le partenaire et l'administration. [À DÉCIDER avec le juriste : conséquences exactes et recours contre le partenaire].",
-            "Le remboursement est effectué par le moyen de paiement utilisé, dans un délai de [À DÉCIDER : nombre de jours] après la décision. Les frais du prestataire de paiement éventuellement non récupérables sont à la charge de [À DÉCIDER : plateforme, partenaire ou acheteur].",
+            "Le remboursement est effectué par le moyen de paiement utilisé, dans un délai de [À DÉCIDER : nombre de jours] après la décision. Les frais du prestataire de paiement sont supportés par l'acheteur (décision du promoteur du 21/12/2026) ; en cas de remboursement, les frais éventuellement non récupérables sont à la charge de [À DÉCIDER : plateforme, partenaire ou acheteur].",
             "Retour du produit : les modalités (qui paie le transport, état du produit retourné) sont fixées par l'administration au cas par cas jusqu'à validation par le juriste. [À DÉCIDER : droit de rétractation applicable ou non aux intrants agricoles ; produits périssables, semences ouvertes, produits phytosanitaires et vétérinaires non repris pour raison de sécurité ; frais de retour]."
           ]
         },

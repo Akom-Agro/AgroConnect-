@@ -248,7 +248,7 @@ function OrderCard({ o, db, role, reload }: { o: any; db: DB; role: 'buyer' | 'p
     setBusy(false);
     if (data?.state === 'successful') reload(); else setMsg(data?.state === 'pending' ? 'Paiement pas encore confirmé. Réessayez dans un instant.' : 'Aucun paiement en cours pour cette commande.');
   }
-  const sell = role === 'partner';
+  const sell = role === 'partner' || role === 'admin';
   return <div className="tender" style={{ display: 'block' }}>
     <div className="row"><span className="badge green">{ORDER_STATUS[o.status] || o.status}</span><small className="muted">{fdate(o.created_at)} · n° {o.id.slice(0, 8)}</small></div>
     <h3 style={{ margin: '8px 0 4px' }}>{fcfa(o.gross_amount)}</h3>
