@@ -645,3 +645,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CONSTAT (captures du promoteur, 20:12) : « Merci pour votre réponse » était enregistré comme question sans réponse ; les boutons « Aide » et « Écouter » masquaient le bas de la page (bouton « Vérifier mon paiement »).
 - Corrigé : mots de politesse (merci, ok, au revoir…) reçoivent une réponse aimable sans être transmis à l'équipe (une vraie question contenant « merci » reçoit sa réponse) ; marge de 96 px sous le contenu sur mobile. La ligne de test a été supprimée de help_questions.
 - Commande de test du promoteur (n° 38849a6b, 6 × Houe [TEST] = 6 000 FCFA) : créée, AUCUN paiement lancé à 20:12 (shop_payments vide). Premier paiement sandbox boutique : à confirmer.
+
+
+## Correctif duly-89 (21/12/2026, 20:35) — « Payer en ligne » : Erreur serveur
+- CAUSE (capture du promoteur, 20:21) : notchpay-create (action shop_pay) appelait `admin.auth.getUserById`, qui n'existe pas (c'est `admin.auth.admin.getUserById`) : la fonction plantait avant d'appeler Notch Pay. L'abonnement PRO utilisait déjà la bonne écriture (testé le 16/11).
+- Corrigé et DÉPLOYÉ : notchpay-create v18 ; l'erreur réelle est maintenant journalisée (notchpay_create_exception). Webhook relu : pas la même faute.
+- NON testé : paiement boutique réel en sandbox (à refaire par le promoteur : Payer en ligne).
