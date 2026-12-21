@@ -41,7 +41,38 @@ Deno.serve(async (req) => {
   let intent: any = null;
   if (/^[0-9a-f-]{36}$/.test(merchantRef)) intent = (await admin.from('payment_intents').select('*').eq('id', merchantRef).maybeSingle()).data;
   if (!intent && notchRef) intent = (await admin.from('payment_intents').select('*').eq('provider_reference', notchRef).maybeSingle()).data;
-  if (!intent) return ok({ ok: true, ignored: 'unknown_payment' });
+  // ---- Boutique : paiement d'une commande (référence marchande « shop-<id> ») ----
+  if (!intent) {
+    let sp: any = null;
+    const m = /^shop-([0-9a-f-]{36})$/.exec(merchantRef);
+    if (m) sp = (await admin.from('shop_payments').select('*').eq('id', m[1]).maybeSingle()).data;
+    if (!sp && notchRef) sp = (await admin.from('shop_payments').select('*').eq('provider_reference', notchRef).maybeSingle()).data;
+    if (!sp) return ok({ ok: true, ignored: 'unknown_payment' });
+    if (sp.status !== 'pending') return ok({ ok: true, ignored: 'already_final' });
+    if (type === 'payment.complete') {
+      const ref = sp.provider_reference || notchRef;
+      const r = await fetch(`${NOTCH}/payments/${encodeURIComponent(ref)}`, { headers: { Authorization: secret, Accept: 'application/json' } });
+      const v: any = await r.json().catch(() => ({}));
+      const t = v?.transaction || v;
+      const status = String(t?.status || '').toLowerCase();
+      const paid = Number(t?.amount ?? t?.amount_total ?? 0);
+      if (!r.ok || !['complete', 'completed', 'success', 'successful'].includes(status)) return ok({ ok: true, ignored: 'not_verified' }, 202);
+      if (paid && Math.abs(paid - Number(sp.amount)) > 0.5) {
+        await admin.from('audit_logs').insert({ user_id: null, action: 'notchpay_amount_mismatch', table_name: 'shop_payments', record_id: sp.id, details: { expected: sp.amount, got: paid } });
+        return ok({ ok: true, ignored: 'amount_mismatch' }, 202);
+      }
+      const { data: res, error: re } = await admin.rpc('shop_mark_paid_system', { p_order: sp.order_id, p_ref: ref || String(sp.id), p_amount: sp.amount });
+      if (re) return ok({ error: 'update_failed' }, 500);
+      if (res === 'ok' || res === 'deja_paye') await admin.from('shop_payments').update({ status: 'successful', updated_at: new Date().toISOString() }).eq('id', sp.id);
+      else await admin.from('audit_logs').insert({ user_id: null, action: 'shop_payment_not_applied', table_name: 'shop_payments', record_id: sp.id, details: { result: res } });
+      return ok();
+    }
+    if (['payment.failed', 'payment.canceled', 'payment.expired'].includes(type)) {
+      await admin.from('shop_payments').update({ status: type === 'payment.failed' ? 'failed' : 'cancelled', updated_at: new Date().toISOString() }).eq('id', sp.id).eq('status', 'pending');
+      return ok();
+    }
+    return ok({ ok: true, ignored: type });
+  }
   if (['successful', 'refunded', 'failed', 'cancelled'].includes(intent.status)) return ok({ ok: true, ignored: 'already_final' });
 
   if (type === 'payment.complete') {
