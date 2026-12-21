@@ -671,3 +671,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - LIMITE HONNÊTE : « Rembourser l'acheteur » ne rend PAS l'argent (aucun appel à l'API de remboursement Notch Pay) : statuts, stock et fait CFE seulement. Le remboursement réel se fait dans Notch Pay (Business suite > Payments > Refunds, avec la référence de paiement).
 - Ajout (src/boutique.tsx) : message de confirmation explicite, rappel permanent « À FAIRE : rembourser le client dans Notch Pay » sur une commande remboursée (admin), mention de délai pour l'acheteur.
 - À faire plus tard (avec les clés live) : remboursement automatique via l'API Notch (clé privée en secret Supabase, créée par le promoteur) ; décision sur les frais Notch non récupérables.
+
+
+## Lot duly-92 (21/12/2026, 22:15) — Boutons « Aide » et « Écouter » plus discrets sur téléphone
+- CONSTAT (captures du promoteur, 21:16 à 21:35) : les deux boutons flottants recouvraient encore le bas des cartes. Corrigé (src/helpchat.css) : sur écran < 900 px, boutons ronds de 42 px, icône seule (le libellé reste pour les lecteurs d'écran), un peu plus bas. Ordinateur inchangé.
+- NON vérifié sur le téléphone du promoteur (compilation seulement).
+- Retour automatique après paiement Notch (sandbox) : cause toujours inconnue ; adresse de retour correcte dans le code ; un seul paiement existe, aucun doublon possible (serveur refuse de repayer une commande non « cree »). En attente d'une capture juste après « Payer » sur la page Notch.
