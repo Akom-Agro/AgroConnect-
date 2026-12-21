@@ -1,0 +1,297 @@
+{
+  "version": "projet-2026-12-21",
+  "status": "PROJET DE RÉDACTION — à faire valider par un juriste avant toute application. Ce texte ne constitue pas un avis juridique.",
+  "placeholders": "Les éléments entre crochets [ÀCOMPLÉTER] sont à renseigner par l'éditeur ; les points marqués [À DÉCIDER] sont des choix commerciaux ou juridiques non arrêtés.",
+  "docs": [
+    {
+      "id": "mentions",
+      "title": "Mentions légales",
+      "sections": [
+        { "h": "1. Éditeur du site", "p": [
+          "Le site et l'application DulyAgrivia (https://agrivia.corsonservices.com) sont édités par : [ÀCOMPLÉTER : raison sociale ou nom de l'éditeur], [forme juridique], au capital de [ÀCOMPLÉTER], immatriculé au RCCM sous le numéro [ÀCOMPLÉTER], numéro d'identifiant unique (NIU) [ÀCOMPLÉTER], dont le siège est situé à [ÀCOMPLÉTER], Cameroun.",
+          "Représentant légal et directeur de la publication : [ÀCOMPLÉTER].",
+          "Contact : [ÀCOMPLÉTER : adresse e-mail] — [ÀCOMPLÉTER : téléphone]."
+        ]},
+        { "h": "2. Hébergement et prestataires techniques", "p": [
+          "Le code de l'application est servi par Cloudflare, Inc. (réseau de diffusion et hébergement du site). Les données sont stockées chez Supabase, Inc. (base de données, authentification, stockage de fichiers, fonctions serveur) dans la région [ÀCOMPLÉTER : région d'hébergement à vérifier dans le tableau de bord Supabase].",
+          "Les paiements en ligne sont traités par Notch Pay (prestataire de paiement) ; les e-mails de service sont envoyés par Brevo ; l'analyse automatique de photos (AgroDoctor IA / VétoDoctor IA) utilise un service d'intelligence artificielle d'Anthropic."
+        ]},
+        { "h": "3. Propriété intellectuelle", "p": [
+          "Les marques, logos, textes, fiches techniques, illustrations et le code de DulyAgrivia sont protégés. Toute reproduction non autorisée est interdite. Les contenus publiés par les utilisateurs et les partenaires (photos, descriptions) restent leur propriété ; ils concèdent à DulyAgrivia le droit de les afficher sur la plateforme."
+        ]},
+        { "h": "4. Signalement d'un contenu", "p": [
+          "Tout contenu illicite, dangereux (produit interdit, information trompeuse) ou portant atteinte à vos droits peut être signalé à : [ÀCOMPLÉTER : adresse e-mail]. Les contenus signalés sont examinés et, le cas échéant, retirés."
+        ]}
+      ]
+    },
+    {
+      "id": "cgu",
+      "title": "Conditions générales d'utilisation",
+      "sections": [
+        { "h": "1. Objet", "p": [
+          "DulyAgrivia est une plateforme numérique destinée aux acteurs de l'agriculture et de l'élevage : gestion de ferme et de champs, suivi des cultures et des troupeaux, fiches techniques, marché de produits agricoles, appels d'offres, coopérative et ventes groupées, annuaire de financements, boutique d'intrants et de matériel proposée par des partenaires, et outils d'aide (calculateurs, diagnostic assisté par intelligence artificielle).",
+          "Les présentes conditions régissent l'accès et l'utilisation de la plateforme. En créant un compte ou en utilisant le service, vous les acceptez."
+        ]},
+        { "h": "2. Comptes et rôles", "p": [
+          "Quatre types de comptes existent : producteur, acheteur, ouvrier et administrateur. Un ouvrier est un compte créé par son employeur (le producteur) ou ouvert avec un code d'invitation ; il n'accède qu'aux champs et tâches qui lui sont confiés.",
+          "Vous devez fournir des informations exactes et protéger votre mot de passe. Un mot de passe provisoire doit être changé à la première connexion. Vous êtes responsable de l'activité de votre compte. Toute utilisation frauduleuse doit nous être signalée sans délai.",
+          "L'employeur qui crée un compte pour un ouvrier garantit en avoir informé l'ouvrier et être autorisé à lui confier l'accès aux données de l'exploitation."
+        ]},
+        { "h": "3. Offre gratuite et abonnement PRO", "p": [
+          "Certaines fonctions (notamment la publication d'offres de vente) sont réservées aux comptes PRO. L'abonnement PRO est payé à l'avance pour une durée de un mois ou un an, au tarif affiché au moment du paiement (zone Cameroun-Afrique centrale en FCFA, autres zones en euros). [À DÉCIDER : reconduction non automatique ; conditions de remboursement].",
+          "Le PRO est activé uniquement après confirmation du paiement par le prestataire de paiement et vérification du montant par nos serveurs."
+        ]},
+        { "h": "4. Nature des informations et des outils", "p": [
+          "Les fiches de cultures, fiches maladies et ravageurs, calculateurs, prévisions et réponses de l'intelligence artificielle sont des aides à la décision à caractère indicatif. Ils ne remplacent ni l'avis d'un technicien agricole, d'un agronome, d'un vétérinaire, ni la lecture de l'étiquette et de la notice d'un produit.",
+          "Les contenus portent un statut « validé » ou « non validé » selon leur examen par le comité technique de la plateforme. Un contenu « non validé » n'a pas été relu par le comité. La plateforme n'impose aucun produit ni aucune dose.",
+          "Vous restez seul responsable des décisions prises sur votre exploitation (traitements, doses, délais avant récolte, soins aux animaux). En cas de doute, consultez un professionnel.",
+          "Le diagnostic par intelligence artificielle est une hypothèse fondée sur une photo ; il peut être inexact. Une maladie à déclaration obligatoire ou un risque pour la santé humaine ou animale doit être signalé aux services compétents."
+        ]},
+        { "h": "5. Contenus publiés par les utilisateurs", "p": [
+          "Vous êtes responsable des offres, annonces, photos, questions et réponses que vous publiez. Il est interdit de publier un contenu illégal, trompeur, injurieux, discriminatoire, portant atteinte aux droits d'autrui, ou proposant un produit interdit, falsifié ou non autorisé à la vente.",
+          "La coopérative et la communauté d'échanges ne sont pas modérées a priori. Un bouton de signalement permet d'alerter l'administration. DulyAgrivia peut retirer un contenu et suspendre un compte en cas de manquement."
+        ]},
+        { "h": "6. Marché, appels d'offres et ventes entre utilisateurs", "p": [
+          "Pour les ventes entre un producteur et un acheteur, DulyAgrivia met en relation les parties et enregistre la vente. Sauf mention contraire sur la transaction, le contrat de vente est conclu directement entre le vendeur et l'acheteur, qui conviennent entre eux du prix, de la livraison et du paiement.",
+          "Lorsque le paiement est fait directement au vendeur, une commission est due à DulyAgrivia selon la politique de commission en vigueur (voir le document « Politique de commission »). Lorsque le paiement passe par la plateforme, les règles de la boutique et des ventes sur la plateforme s'appliquent."
+        ]},
+        { "h": "7. Données personnelles", "p": [
+          "Le traitement de vos données est décrit dans la Politique de confidentialité."
+        ]},
+        { "h": "8. Disponibilité, responsabilité", "p": [
+          "Nous mettons en œuvre des moyens raisonnables pour assurer la sécurité et la continuité du service, sans garantir une disponibilité permanente. Des interruptions pour maintenance ou en cas de panne d'un prestataire sont possibles.",
+          "Dans les limites permises par la loi, DulyAgrivia n'est pas responsable des pertes de récolte, de cheptel ou de revenus résultant de l'utilisation des informations et outils, ni des litiges entre utilisateurs. [À DÉCIDER avec le juriste : plafond de responsabilité et clauses d'exclusion valables en droit camerounais]."
+        ]},
+        { "h": "9. Suspension et suppression", "p": [
+          "Nous pouvons suspendre ou supprimer un compte en cas de fraude, de contenu illicite ou de non-respect des présentes conditions. Vous pouvez demander l'export de vos données et la suppression de votre compte depuis votre profil. Les données financières (paiements, ventes) sont conservées pour répondre aux obligations légales et comptables ; dans ce cas, le compte est désactivé plutôt que supprimé."
+        ]},
+        { "h": "10. Modification des conditions", "p": [
+          "Les conditions peuvent évoluer. La version en vigueur et sa date figurent sur la plateforme. Les modifications importantes vous sont notifiées."
+        ]},
+        { "h": "11. Droit applicable et litiges", "p": [
+          "Les présentes conditions sont soumises au droit camerounais. En cas de litige, les parties recherchent d'abord une solution amiable ; à défaut, les juridictions compétentes du Cameroun seront saisies. [À DÉCIDER : tribunal compétent, médiation ou arbitrage OHADA]."
+        ]}
+      ]
+    },
+    {
+      "id": "confidentialite",
+      "title": "Politique de confidentialité",
+      "sections": [
+        { "h": "1. Qui est responsable de vos données", "p": [
+          "Le responsable du traitement est l'éditeur de DulyAgrivia (voir Mentions légales). Contact pour toute demande relative aux données : [ÀCOMPLÉTER : adresse e-mail du responsable ou délégué à la protection des données]."
+        ]},
+        { "h": "2. Données que nous traitons", "p": [
+          "- Compte : nom, e-mail ou téléphone, mot de passe (conservé sous forme chiffrée par le service d'authentification), rôle, pays, ville.",
+          "- Exploitation : fermes, champs (tracé et position de la parcelle), cultures, cycles, récoltes, pertes, observations, troupeaux, mortalité, alimentation, soins, stocks, coûts.",
+          "- Équipe : comptes d'ouvriers, tâches assignées, remarques de fin de tâche, accès aux champs.",
+          "- Photos : photos de diagnostic, photos d'offres, photos de produits, images de l'application.",
+          "- Transactions : abonnement PRO, paiements (référence, montant, statut ; les numéros de carte ou de compte ne passent pas par nos serveurs), ventes, commandes, commissions, reversements aux partenaires (numéro Mobile Money ou compte du partenaire, visible du partenaire et de l'administration seulement).",
+          "- Partenaires vendeurs : dénomination, références d'immatriculation, coordonnées, justificatifs de produits réglementés.",
+          "- Usage et sécurité : journal d'audit des opérations sensibles (qui a fait quoi et quand).",
+          "- Position : le suivi « Ma position » fonctionne sur votre téléphone ; la position n'est pas envoyée à nos serveurs."
+        ]},
+        { "h": "3. Pourquoi (finalités et bases)", "p": [
+          "Fournir le service (exécution du contrat) ; sécuriser les comptes et prévenir la fraude (intérêt légitime) ; traiter les paiements et tenir la comptabilité (obligation légale et contrat) ; envoyer les messages de service (contrat) ; améliorer le service à partir des avis que vous donnez (consentement ou intérêt légitime). [À DÉCIDER avec le juriste : bases légales retenues selon la loi n° 2024/017]."
+        ]},
+        { "h": "4. Avec qui nous partageons", "p": [
+          "- Supabase (base de données, authentification, fichiers, fonctions serveur).",
+          "- Cloudflare (diffusion du site).",
+          "- Notch Pay (paiements). Il reçoit les informations nécessaires au paiement.",
+          "- Brevo (e-mails d'authentification et de service).",
+          "- Anthropic (analyse d'une photo envoyée au diagnostic par intelligence artificielle ; la photo et la question sont transmises pour obtenir l'analyse).",
+          "- Le navigateur de votre téléphone et son fournisseur pour la dictée vocale et la lecture à voix haute (sur Chrome Android, la dictée est traitée par le service vocal de Google ; DulyAgrivia n'enregistre pas l'audio).",
+          "- Corson Finance Engine (CFE), moteur comptable du groupe : il reçoit des faits financiers (abonnement PRO, ventes, commissions, reversements) sans données personnelles superflues ; l'utilisateur y est représenté par un identifiant interne.",
+          "- Les autorités, lorsque la loi l'exige.",
+          "Nous ne vendons pas vos données."
+        ]},
+        { "h": "5. Transferts hors du Cameroun", "p": [
+          "Plusieurs prestataires ci-dessus peuvent traiter des données hors du Cameroun. [À DÉCIDER avec le juriste : autorisation ou déclaration préalable auprès de l'Autorité de protection des données à caractère personnel pour les transferts, garanties contractuelles, information des personnes]."
+        ]},
+        { "h": "6. Durées de conservation", "p": [
+          "Les données de compte et d'exploitation sont conservées tant que le compte est actif. Les données de paiement, de vente et de commission sont conservées [ÀCOMPLÉTER : durée légale, à confirmer] pour les obligations comptables. Le journal d'audit est conservé [ÀCOMPLÉTER]. Après suppression du compte, les données non soumises à une obligation de conservation sont effacées ou rendues anonymes."
+        ]},
+        { "h": "7. Vos droits", "p": [
+          "Vous pouvez demander l'accès à vos données, leur rectification, leur effacement, la limitation ou l'opposition au traitement, et la portabilité. Depuis votre profil, la rubrique « Mes données personnelles » permet d'exporter vos données et de demander la suppression de votre compte. Vous pouvez aussi nous écrire à l'adresse de contact. Vous pouvez saisir l'Autorité de protection des données à caractère personnel en cas de désaccord."
+        ]},
+        { "h": "8. Sécurité", "p": [
+          "Accès par rôles, règles de sécurité au niveau de chaque ligne de données, mots de passe jamais stockés en clair, connexions chiffrées (HTTPS), clés de service conservées en secrets côté serveur, journal d'audit. Aucune sécurité n'est absolue ; signalez toute anomalie."
+        ]},
+        { "h": "9. Mineurs", "p": [
+          "Le service s'adresse à des personnes majeures. [À DÉCIDER : âge minimal et règles applicables aux mineurs employés comme ouvriers]."
+        ]},
+        { "h": "10. Stockage local", "p": [
+          "L'application utilise le stockage du navigateur (session de connexion, mémorisation de l'écran en cours) strictement nécessaire à son fonctionnement. Aucune publicité ni traceur publicitaire n'est utilisé."
+        ]}
+      ]
+    },
+    {
+      "id": "cgv",
+      "title": "Conditions générales de vente de la boutique (acheteurs)",
+      "sections": [
+        { "h": "1. Rôle de DulyAgrivia", "p": [
+          "La boutique présente des produits (semences, engrais, produits phytosanitaires, produits vétérinaires, aliments du bétail, matériel, engins, produits agricoles) proposés par des partenaires vendeurs indépendants. Le vendeur est le partenaire indiqué sur chaque fiche produit. DulyAgrivia est la plateforme qui met en relation, valide la publication des fiches, encaisse le paiement lorsque la fonction est ouverte et reverse au partenaire le montant qui lui revient, déduction faite de la commission. [À DÉCIDER avec le juriste : qualification exacte (intermédiaire, mandataire, commissionnaire) et partie au contrat de vente]."
+        ]},
+        { "h": "2. Commande", "p": [
+          "Une commande porte sur les produits d'un seul partenaire. Les prix sont indiqués en francs CFA (FCFA), taxes comprises ou non selon la mention portée sur la fiche [À DÉCIDER : régime de TVA]. Les prix et les stocks affichés sont ceux enregistrés par le serveur au moment de la commande ; la commande est refusée si le stock est insuffisant.",
+          "Vous renseignez une adresse et un téléphone de livraison. Vous ne pouvez pas commander vos propres produits."
+        ]},
+        { "h": "3. Paiement", "p": [
+          "Le paiement est effectué par Mobile Money ou autre moyen proposé par le prestataire de paiement. La commande n'est confirmée qu'après confirmation du paiement. Tant que le paiement en ligne n'est pas ouvert au public, la confirmation est faite manuellement par l'administration sur présentation d'une référence de paiement. [À DÉCIDER : délai de paiement avant annulation automatique]."
+        ]},
+        { "h": "4. Livraison et réception", "p": [
+          "Le partenaire expédie puis déclare la livraison. À la réception, vous confirmez la réception dans l'application. Cette confirmation déclenche le droit du partenaire à être payé. En cas de problème (produit non conforme, manquant, abîmé), vous signalez un litige en décrivant le problème ; le reversement est alors suspendu jusqu'à décision de l'administration. [À DÉCIDER : délai pour confirmer ou contester la réception ; libération automatique après X jours sans réaction]."
+        ]},
+        { "h": "5. Annulation, retour, remboursement", "p": [
+          "Vous pouvez annuler une commande tant qu'elle n'est pas payée. Après paiement, un remboursement est possible tant que le partenaire n'a pas été payé, sur décision de l'administration, notamment en cas de litige fondé. Le remboursement est fait par le moyen de paiement utilisé. [À DÉCIDER avec le juriste : droit de rétractation applicable ou non aux intrants agricoles ; produits périssables ; frais de retour]."
+        ]},
+        { "h": "6. Produits réglementés et sécurité", "p": [
+          "Les produits phytosanitaires doivent être homologués au Cameroun ; les produits vétérinaires doivent être autorisés. Le partenaire indique le numéro d'homologation ou d'autorisation, que DulyAgrivia contrôle avant publication sans pouvoir garantir l'exactitude de toutes les informations fournies. Lisez toujours l'étiquette, respectez la dose, le délai avant récolte et portez les protections indiquées. La plateforme ne fournit pas de prescription.",
+          "Un produit dont la matière active est interdite est refusé à la publication."
+        ]},
+        { "h": "7. Garanties et responsabilité", "p": [
+          "Le partenaire répond de la conformité, de la qualité et de l'origine de ses produits. DulyAgrivia n'est pas le fabricant. [À DÉCIDER avec le juriste : garantie légale de conformité applicable, responsabilité en cas de produit défectueux, rôle de DulyAgrivia]."
+        ]},
+        { "h": "8. Données et réclamations", "p": [
+          "Vos coordonnées de livraison sont transmises au partenaire pour la livraison. Pour toute réclamation : [ÀCOMPLÉTER : e-mail et téléphone du service client]."
+        ]}
+      ]
+    },
+    {
+      "id": "partenaires",
+      "title": "Conditions des partenaires vendeurs",
+      "sections": [
+        { "h": "1. Qui peut devenir partenaire", "p": [
+          "Toute personne ou entreprise exerçant légalement une activité de vente de produits agricoles, d'intrants, de matériel ou d'engins, ou toute coopérative ou producteur autorisé à vendre, peut demander à devenir partenaire. Les comptes ouvriers ne le peuvent pas. La demande est examinée par l'administration, qui peut l'accepter, la refuser ou demander des pièces, sans obligation de motiver un refus autre que par la communication d'un motif succinct."
+        ]},
+        { "h": "2. Vos engagements", "p": [
+          "- Fournir des informations exactes (dénomination, références d'immatriculation, coordonnées, compte de réception des paiements) et les tenir à jour.",
+          "- Respecter la loi : autorisation d'exercer, agrément ou licence éventuellement requis, fiscalité, protection du consommateur.",
+          "- Ne proposer que des produits que vous avez le droit de vendre. Pour un produit phytosanitaire : numéro d'homologation ou d'autorisation provisoire de vente valide au Cameroun. Pour un produit vétérinaire : autorisation de mise sur le marché. Aucun produit dont la matière active est interdite.",
+          "- Décrire fidèlement le produit (nature, composition, conditionnement, prix, stock) et publier des photos réelles.",
+          "- Honorer les commandes : expédier dans les délais annoncés, déclarer la livraison, répondre aux réclamations.",
+          "- Ne pas contourner la plateforme pour éviter la commission sur les ventes initiées sur celle-ci."
+        ]},
+        { "h": "3. Publication des produits", "p": [
+          "Chaque fiche produit est soumise à l'examen de l'administration avant publication. L'examen porte sur la complétude, la cohérence, les références réglementaires et les produits interdits ; il ne constitue pas une garantie de qualité ni de conformité de la part de DulyAgrivia. Un produit peut être refusé ou suspendu avec un motif. Toute modification du contenu d'une fiche publiée la remet en validation (le prix et le stock peuvent être modifiés librement)."
+        ]},
+        { "h": "4. Commission", "p": [
+          "DulyAgrivia perçoit une commission sur chaque vente réalisée par la boutique, calculée sur le montant de la commande selon la Politique de commission. Le taux est décidé et enregistré par le serveur au moment de la commande, sur chaque ligne ; il peut varier selon la catégorie de produit, la tranche de prix, la saison ou la période, et peut faire l'objet d'un accord particulier avec le partenaire. Le taux appliqué et le montant net qui vous revient sont affichés sur chaque commande. Une modification de taux ne s'applique qu'aux commandes passées après sa prise d'effet. [À DÉCIDER : préavis avant modification d'une grille générale]."
+        ]},
+        { "h": "5. Paiement du partenaire (reversement)", "p": [
+          "Le montant net (prix moins commission) vous est reversé sur le compte indiqué dans votre dossier, après confirmation de la réception par l'acheteur ou décision de l'administration en cas de litige. Le reversement est enregistré avec une référence. Les frais éventuels du moyen de paiement sont [À DÉCIDER : à la charge de qui]. Si l'acheteur est remboursé avant votre reversement, aucun reversement n'est dû ; si un remboursement intervient après reversement, DulyAgrivia peut compenser le montant sur vos ventes futures. [À DÉCIDER avec le juriste : encaissement pour compte de tiers et conformité à la réglementation des services de paiement ; mécanisme retenu avec le prestataire de paiement]."
+        ]},
+        { "h": "6. Litiges, retours, remboursements", "p": [
+          "En cas de litige, le reversement est suspendu. L'administration examine les éléments fournis par les deux parties et décide : libération du paiement au partenaire ou remboursement de l'acheteur. Vous vous engagez à coopérer et à fournir les justificatifs demandés."
+        ]},
+        { "h": "7. Obligations fiscales et comptables", "p": [
+          "Le partenaire reste responsable de ses déclarations et paiements d'impôts et taxes sur ses ventes. DulyAgrivia émet [À DÉCIDER : facture de commission au partenaire ; relevés mensuels]."
+        ]},
+        { "h": "8. Responsabilité", "p": [
+          "Le partenaire est seul responsable des produits qu'il vend, de leur conformité, des dommages qu'ils pourraient causer et des informations qu'il fournit. Il garantit DulyAgrivia contre toute réclamation de tiers liée à ses produits, dans les limites permises par la loi. [À DÉCIDER avec le juriste : assurance responsabilité exigée pour les produits phytosanitaires et vétérinaires]."
+        ]},
+        { "h": "9. Suspension et fin", "p": [
+          "L'administration peut suspendre un partenaire ou un produit en cas de manquement, de réclamation grave, de produit interdit ou de fraude. Le partenaire peut mettre fin à sa participation à tout moment, après exécution des commandes en cours. Les sommes dues pour les commandes déjà reçues restent versées."
+        ]},
+        { "h": "10. Données personnelles", "p": [
+          "Le partenaire reçoit les coordonnées de livraison de l'acheteur pour exécuter la commande, et s'interdit toute autre utilisation (prospection, cession). Voir la Politique de confidentialité."
+        ]}
+      ]
+    },
+    {
+      "id": "commission",
+      "title": "Politique de commission",
+      "sections": [
+        { "h": "1. Principe", "p": [
+          "DulyAgrivia se rémunère par une commission sur les ventes réalisées grâce à la plateforme. La commission n'est pas un taux unique : elle varie selon la nature du produit, le montant, la saison, la période et les accords négociés avec certains vendeurs ou partenaires."
+        ]},
+        { "h": "2. Facteurs pris en compte", "p": [
+          "- La catégorie de produit (par exemple produits maraîchers, cajou, engrais, phytosanitaires, matériel, engins).",
+          "- La tranche de prix : un taux différent peut s'appliquer à une vente de faible montant et à une vente de montant élevé.",
+          "- La saison ou la période : des taux différents peuvent s'appliquer en haute et en basse saison, par mois ou par période datée.",
+          "- Un accord négocié avec un vendeur ou un partenaire donné, qui prévaut sur les règles générales.",
+          "- À défaut de règle applicable, un taux de base s'applique. [À DÉCIDER : taux de base ; la valeur de travail actuellement enregistrée est de 7 %]."
+        ]},
+        { "h": "3. Quelle règle s'applique", "p": [
+          "Si plusieurs règles conviennent, une seule est retenue, selon l'ordre suivant : l'accord négocié avec le vendeur ; puis le niveau de priorité fixé par l'administration ; puis la règle la plus précise (celle qui tient compte du plus grand nombre de critères) ; puis la règle la plus récente. Le serveur choisit la règle ; ni l'acheteur ni le vendeur ne peuvent modifier le taux."
+        ]},
+        { "h": "4. Transparence et historique", "p": [
+          "Le taux appliqué, le montant de la commission et le montant net sont enregistrés pour chaque vente ou chaque ligne de commande, et ne changent plus ensuite. Les règles de commission sont modifiables seulement par le super administrateur, et chaque modification est tracée. Un vendeur peut consulter les règles négociées qui le concernent."
+        ]},
+        { "h": "5. Deux modes de paiement", "p": [
+          "- Paiement direct au vendeur : l'acheteur paie le vendeur ; la commission est due à DulyAgrivia, enregistrée comme créance, puis marquée réglée à son paiement ou retenue sur un paiement.",
+          "- Paiement sur la plateforme : l'acheteur paie la plateforme ; la commission est retenue et le reste est reversé au vendeur après la livraison et la réception, ou décision en cas de litige."
+        ]},
+        { "h": "6. Plafond technique", "p": [
+          "Le système interdit tout taux supérieur à 50 %. Ce plafond technique n'est pas un engagement commercial."
+        ]},
+        { "h": "7. Exemple chiffré (illustratif)", "p": [
+          "Vente de 100 000 FCFA avec un taux de 5 % : commission 5 000 FCFA, net vendeur 95 000 FCFA. Le même produit en haute saison avec un taux de 8 % : commission 8 000 FCFA, net vendeur 92 000 FCFA. Ces chiffres sont des exemples, pas des taux en vigueur."
+        ]}
+      ]
+    },
+    {
+      "id": "avertissements",
+      "title": "Avertissements agronomiques, sanitaires et d'usage",
+      "sections": [
+        { "h": "1. Aide à la décision", "p": [
+          "Les calculateurs de fertilisation, les prévisions de récolte, les fiches de cultures, de maladies et de ravageurs, les matières actives indiquées à titre d'information et le diagnostic par intelligence artificielle sont des repères. Les valeurs dépendent du sol, du climat, de la variété et des pratiques."
+        ]},
+        { "h": "2. Statut des contenus", "p": [
+          "Un contenu marqué « validé » a été examiné par le comité technique de la plateforme à la date indiquée. Un contenu « non validé » n'a pas été examiné. Les matières actives listées à titre indicatif ne valent ni homologation ni recommandation ; leur statut légal au Cameroun et le délai avant récolte doivent être vérifiés auprès des autorités et sur l'étiquette."
+        ]},
+        { "h": "3. Produits phytosanitaires et vétérinaires", "p": [
+          "Utilisez uniquement des produits autorisés, selon l'étiquette. Protégez-vous (gants, masque, vêtements). Respectez le délai avant récolte et l'environnement (cours d'eau, abeilles). Tenez les produits hors de portée des enfants. Les maladies animales à déclaration obligatoire (par exemple fièvre aphteuse, peste porcine africaine) doivent être signalées au vétérinaire ou aux services de l'élevage sans attendre."
+        ]},
+        { "h": "4. Intelligence artificielle", "p": [
+          "L'analyse d'une photo par intelligence artificielle peut se tromper (mauvaise photo, symptômes proches, maladie rare). Elle ne remplace pas l'avis d'un professionnel. Ne prenez pas de décision grave (abattage, traitement coûteux) sur cette seule base."
+        ]},
+        { "h": "5. Lecture à voix haute et dictée", "p": [
+          "Ces fonctions utilisent les services vocaux de votre téléphone ; vérifiez ce qui est écrit ou lu avant d'agir."
+        ]}
+      ]
+    }
+  ],
+  "lawyer_note": {
+    "title": "Note au juriste — contexte et points à valider",
+    "intro": [
+      "DulyAgrivia est une plateforme numérique pour l'agriculture et l'élevage au Cameroun (puis d'autres pays), éditée dans le groupe Corson Services. Elle est en phase de finalisation avant ouverture publique. Les paiements en ligne réels (Notch Pay) et l'envoi des écritures comptables vers le moteur financier du groupe (Corson Finance Engine, « CFE ») sont volontairement éteints jusqu'à validation juridique et pilote.",
+      "Le présent dossier contient : (1) cette note ; (2) sept projets de textes prêts à être intégrés dans l'application (mentions légales, CGU, confidentialité, CGV boutique, conditions partenaires, politique de commission, avertissements). Chaque texte contient des points [À DÉCIDER] et des champs [ÀCOMPLÉTER]. Les textes sont des projets de rédaction, pas des avis juridiques."
+    ],
+    "activites": [
+      "Outils de gestion pour producteurs : fermes, champs, cultures, élevage, stocks, coûts, équipes d'ouvriers (comptes créés par l'employeur).",
+      "Bibliothèque technique : fiches de cultures (162), fiches maladies et ravageurs, matières actives indicatives, durées de cycle. Rien n'est « validé » tant que le comité technique ne l'a pas examiné (comité en cours de constitution : candidature puis vote des membres).",
+      "Diagnostic par intelligence artificielle sur photo (service d'un tiers) ; lecture à voix haute et dictée vocale.",
+      "Marché de produits agricoles, appels d'offres, coopérative et ventes groupées, annuaire de financements.",
+      "Abonnement PRO (2 000 FCFA par mois ou 18 000 FCFA par an en zone Cameroun-Afrique centrale ; 4 ou 35 euros hors zone), payé par Mobile Money via Notch Pay.",
+      "Commission sur les ventes (variable : catégorie, tranche de prix, saison, accord négocié).",
+      "Boutique de partenaires vendeurs (intrants, matériel, engins, produits agricoles) : publication après validation par l'administration ; vente ; reversement au partenaire après réception, moins la commission.",
+      "Parrainage (récompense en cours de définition)."
+    ],
+    "flux": [
+      "Flux 1 — Abonnement PRO : l'utilisateur paie à la plateforme (Notch Pay) ; l'accès PRO est accordé par le serveur après confirmation du paiement. Fait envoyé au CFE : paiement confirmé ou remboursé. Testé en bac à sable.",
+      "Flux 2 — Vente directe (modèle B) : l'acheteur paie le vendeur hors plateforme ; la plateforme enregistre la vente et la commission due (créance) ; la commission est ensuite réglée ou retenue.",
+      "Flux 3 — Vente via la plateforme (modèle A, boutique) : l'acheteur paie à la plateforme ; la plateforme retient sa commission et reverse le net au partenaire après la réception confirmée par l'acheteur ; en cas de litige, le reversement est suspendu puis décidé ; avant tout reversement, un remboursement est possible. Ce flux met la plateforme en position d'encaisser des fonds pour le compte de tiers (voir point 1)."
+    ],
+    "points": [
+      { "t": "1. Encaissement pour compte de tiers et services de paiement", "q": "Le flux 3 constitue-t-il un service de paiement soumis à agrément (règlement CEMAC n° 04/18/CEMAC/UMAC/COBAC du 21 décembre 2018 ; règlements COBAC R-2019/01 et R-2019/02 ; arrêté camerounais de 2025 sur les prestataires de paiement électronique) ? Options à évaluer : (a) le prestataire de paiement agréé encaisse et répartit lui-même entre plateforme et partenaire (« split »), la plateforme ne détenant jamais les fonds ; (b) la plateforme reste sur le modèle de paiement direct avec commission facturée ; (c) la plateforme s'adosse à un établissement agréé ; (d) agrément propre. Quel dispositif retenir, et que faut-il avant d'ouvrir le paiement en ligne réel ?" },
+      { "t": "2. Qualification juridique du rôle de la plateforme", "q": "Dans la boutique, la plateforme est-elle intermédiaire de commerce, courtier, commissionnaire, mandataire ou vendeur ? Qui est partie au contrat de vente avec l'acheteur ? Quelles conséquences sur la responsabilité (produit défectueux, non-conformité, vice caché) et sur les obligations d'information (loi n° 2010/021 du 21 décembre 2010 sur le commerce électronique, droit OHADA du commerce) ?" },
+      { "t": "3. Produits phytosanitaires et vétérinaires", "q": "La loi n° 2003/003 du 21 avril 2003 portant protection phytosanitaire réserve la distribution aux produits homologués ou bénéficiant d'une autorisation provisoire de vente. La plateforme, en publiant et en vendant ces produits, est-elle « distributeur » ? Faut-il un agrément du partenaire (distributeur agréé), un contrôle documentaire renforcé, des mentions obligatoires ? Que prévoit le droit pour les produits vétérinaires (pharmacie vétérinaire, intervention d'un vétérinaire) ? La plateforme exige déjà un numéro d'homologation ou d'AMM et refuse les matières actives interdites ; est-ce suffisant ?" },
+      { "t": "4. Protection des données personnelles", "q": "Mise en conformité avec la loi n° 2024/017 du 23 décembre 2024 (entrée en vigueur annoncée le 23 juin 2026) : déclaration ou autorisation auprès de l'autorité de protection, désignation d'un délégué, bases légales, durée de conservation, transferts hors du Cameroun (prestataires : Supabase, Cloudflare, Notch Pay, Brevo, Anthropic, CFE), traitement des données d'ouvriers créés par leur employeur, mineurs, données de santé animale, photos." },
+      { "t": "5. Paiement de l'abonnement PRO", "q": "Conditions applicables à l'abonnement (durée, absence de reconduction automatique, remboursement, résiliation), tarif en FCFA et en euros, facturation, TVA." },
+      { "t": "6. Fiscalité", "q": "TVA et autres taxes sur la commission ; facturation de la commission aux partenaires ; obligations de la plateforme vis-à-vis de l'administration fiscale pour les ventes qu'elle facilite ; régime des revenus des partenaires ; retenues à la source éventuelles." },
+      { "t": "7. Commission variable et accords négociés", "q": "Validité d'un barème de commission variable décidé et modifié par la plateforme (information préalable, opposabilité, accords particuliers) ; clause de non-contournement ; plafond technique de 50 % déjà codé." },
+      { "t": "8. Responsabilité et clauses limitatives", "q": "Validité en droit camerounais des clauses limitant la responsabilité de la plateforme (informations agronomiques, intelligence artificielle, litiges entre utilisateurs) ; statut d'hébergeur de contenus ; obligation de retrait des contenus illicites (loi n° 2010/012 sur la cybersécurité)." },
+      { "t": "9. Comité technique", "q": "Statut juridique des membres du comité (bénévoles ? experts rémunérés ?), engagement de confidentialité, conflits d'intérêts, responsabilité en cas de validation erronée d'une fiche ou d'une règle de dose." },
+      { "t": "10. Coopérative, ventes groupées et parrainage", "q": "Cadre juridique des ventes groupées (mandat de la plateforme, répartition, quantités engagées) ; récompense de parrainage (règles anti-abus, fiscalité de la récompense)." },
+      { "t": "11. Preuve et conservation", "q": "Valeur probante des journaux d'audit, des confirmations dans l'application, de l'acceptation des conditions (la version et la date d'acceptation sont enregistrées pour les partenaires) ; durée de conservation des données comptables." },
+      { "t": "12. Formalités de l'éditeur", "q": "Entité éditrice exacte, mentions légales, déclarations préalables éventuelles (activité de commerce électronique, nom de domaine), assurance de la plateforme." }
+    ],
+    "sources": [
+      "Loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel au Cameroun.",
+      "Loi n° 2003/003 du 21 avril 2003 portant protection phytosanitaire (distribution des seuls produits homologués ou sous autorisation provisoire de vente).",
+      "Règlement n° 04/18/CEMAC/UMAC/COBAC du 21 décembre 2018 relatif aux services de paiement dans la CEMAC ; règlements COBAC R-2019/01 et R-2019/02.",
+      "Loi n° 2010/021 du 21 décembre 2010 régissant le commerce électronique au Cameroun ; loi n° 2010/012 sur la cybersécurité et la cybercriminalité ; loi n° 2010/013 sur les communications électroniques.",
+      "Références relevées en décembre 2026 par recherche documentaire : à vérifier et à compléter par le juriste (textes d'application, versions consolidées, textes sectoriels sur les produits vétérinaires et sur les engins)."
+    ]
+  }
+}
