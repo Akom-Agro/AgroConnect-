@@ -610,7 +610,7 @@ function AI({sector,profile,onBack}:{sector:Sector;profile:Profile;onBack?:()=>v
   try{
    const small=new File([await compressImage(file,1280,0.82)],'photo.jpg',{type:'image/jpeg'});const {data:imgData,mediaType}=await fileToBase64(small);
    const {data,error:fnError}=await supabase.functions.invoke('diagnose-image',{body:{imageBase64:imgData,mediaType,sector,note:note||undefined,field_id:linkedField||undefined}});
-   if(fnError){const ok=await archiveOnly(small);setError('Le service d’analyse n’est pas joignable pour le moment.'+(ok?' Votre photo est enregistrée dans l’historique.':''));setBusy(false);return}
+   if(fnError){let why='Le service d’analyse n’est pas joignable pour le moment.';try{const b=await (fnError as any).context?.json?.();if(b?.message)why=String(b.message).slice(0,300)}catch{}const ok=await archiveOnly(small);setError(why+(ok?' Votre photo est enregistrée dans l’historique.':''));setBusy(false);return}
    if(data?.error==='not_configured'){const ok=await archiveOnly(small);setError('Le diagnostic IA n’est pas encore activé sur le serveur (clé API en attente de configuration).'+(ok?' Votre photo est enregistrée dans l’historique.':''));setBusy(false);return}
    if(data?.error){const ok=await archiveOnly(small);setError((data.message||'Analyse impossible pour le moment.')+(ok?' Votre photo est enregistrée dans l’historique.':''));setBusy(false);return}
    setResult(data.result);if(data.result?.id)await savePhoto(data.result.id,small);loadHistory();try{sessionStorage.removeItem('duly_ai_field')}catch{}
