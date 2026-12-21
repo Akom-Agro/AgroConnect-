@@ -69,3 +69,14 @@ Décision du promoteur : finir Agrivia d'abord ; branchement Dorelle, puis Agriv
 - Webhook/signature falsifiés rejetés ; paiement tardif, double webhook, remboursement : cas du cahier art. 36.
 - Aucun utilisateur ne lit ni n'écrit le journal ; l'admin le lit seulement.
 - Aucun partage de commande groupée sans quantité confirmée et livraison enregistrée.
+
+---
+
+## 8. Mise à jour v3 — ÉTAT RÉEL au 21/12/2026 (remplace les mentions « non construit » ci-dessus)
+- **Journal et envoi : CONSTRUITS et VALIDÉS.** Journal `cfe_outbox` (ajout seulement), interrupteur `cfe_config.envoi_actif` (allumé le 21/12), Edge Function `cfe-sender` (signature HMAC `t=,v1=`, secrets `CFE_EVENTS_URL` et `CFE_SECRET_DULYAGRIVIA` créés par le promoteur). Connexion Agrivia → CFE validée le 21/12 (fait `pro_payment_confirmed`, statut « envoyé », 2 écritures équilibrées côté CFE).
+- **Envoi AUTOMATIQUE (lot 82)** : chaque insertion dans `cfe_outbox` déclenche l'envoi (jeton interne généré en base, `pg_net`) ; relance chaque minute (`pg_cron`) des faits « à envoyer / en échec » (moins de 10 essais). Le bouton manuel reste en secours. L'interrupteur reste le maître.
+- **Faits couverts à ce jour** (CFE : migration `cfe_12`, appliquée le 21/12) : `pro_payment_confirmed`, `pro_payment_refunded`, `shop_order_paid`, `shop_order_refunded`, `shop_payout_made`, `sale_commission_due`, `sale_commission_paid`, `sale_commission_cancelled`. Idempotence par clé stable ; rejeu sans doublon (testé).
+- **Faits NON couverts** : `sale_concluded` pour le marché entre producteurs en paiement en ligne, `group_order_delivered`, `pro_subscription_state`, `referral_*`. Le paiement en ligne du marché et des ventes groupées n'est pas encore branché (modes « direct / plateforme » en base, lot 52).
+- **Commission variable (lot 81, éditeur lot 86)** : le serveur choisit le taux (`compute_commission_rate`) ; le fait CFE porte le montant de commission déjà calculé, jamais un taux fourni par le client. Éditeur et simulateur à l'écran (super admin) depuis le lot 86.
+- **Données de test à retirer avant l'ouverture** : 1 fait de test (paiement sandbox de 2 000 XAF) côté CFE — script `docs/cfe_purge_donnees_test_dulyagrivia.sql` (jouer UNE fois, avant tout vrai paiement) ; côté Agrivia : partenaire et 2 produits « [TEST] » (lot 86). Tout paiement sandbox de la boutique crée aussi des faits de test à purger de la même façon.
+- **Reste avant l'ouverture publique** : clés Notch LIVE, webhook Notch jamais reçu (la vérification à la demande sert de repli), validation juridique (encaissement pour compte de tiers, produits phytosanitaires), décisions « À DÉCIDER » du dossier juridique, écran de rapprochement faits envoyés / accusés (non construit).
