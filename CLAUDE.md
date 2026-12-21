@@ -454,3 +454,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Base (APPLIQUÉE le 21/12, docs/migration_fiches_culture_lot2.sql, idempotente, n'écrase aucune fiche) : 12 fiches ajoutées dans crop_sheets — arachide, niébé, igname, patate douce, banane douce, ananas, papayer, aubergine, carotte, laitue, gombo, soja. Total 24 fiches, TOUTES « NON VALIDÉES » (vérifié en base : 0 validée). Affichées sur la page du champ (CropSheetCard), aucun changement de code.
 - Sources : connaissances agronomiques générales (IITA, FAO, CIRAD, vulgarisation), SANS chiffre sourcé précisément : espacements et durées = repères indicatifs. Aucune dose de produit, aucun rendement.
 - À faire ensuite : cultures pérennes (café, cacao, palmier à huile) et autres cultures du catalogue (≈ 125 restantes), validation par le comité.
+
+
+## Lot duly-62 (21/12/2026) — Fiches culture : le catalogue est complet (162 / 162)
+- DEMANDE promoteur (21/12, 06:45) : que tout soit en place pour que le comité n'ait qu'à examiner et valider.
+- Base (APPLIQUÉE le 21/12, 6 migrations : fiches_culture_lot4 à lot9) : 130 fiches ajoutées (céréales, fourrages, fruitiers, maraîchers, vivriers, rente, forestiers, épices). Contrôle en base : 162 cultures, 162 fiches, 0 validée, 0 fiche incomplète (7 rubriques remplies), 0 culture sans fiche. Export de contrôle : docs/migration_fiches_culture_complet_instantane.sql.
+- Recherches : sources consultées sur anacardier (CIRAD/FIRCA/INRAB), hévéa (CIRAD/IRCA, FIRCA), okok/Gnetum (FAO, CIFOR-ICRAF, bouturage), njansang (CIFOR-ICRAF). Le reste : connaissances agronomiques générales (IITA, FAO, CIRAD).
+- Limites honnêtes : TOUTES « non validées » ; écartements = repères indicatifs, aucune dose de produit, aucun rendement (crop_guides toujours vide : volontaire) ; fiches « Légumes » = fiche générique ; fiches des espèces forestières peu documentées (aiélé, pébé, bitter kola) disent « peu de références locales » ; écran non revérifié dans un navigateur.
+- À faire : fiches maladies des autres cultures (17 fiches pour 6 cultures seulement), rendements avec le comité, validation par le comité.
