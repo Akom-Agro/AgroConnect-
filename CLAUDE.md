@@ -616,3 +616,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Vitrine publique : une seule section « Boutique » (ShopShowcase) qui affiche les deux types ; bouton « Créer un compte pour commander en ligne » ; l'achat reste réservé aux inscrits.
 - Contrôle : build OK, aucune erreur de type dans boutique.tsx. NON testé : affichage sur le téléphone avec de vraies données.
 - Limite honnête : les fiches de l'annuaire ne sont pas achetables ; pour qu'un fournisseur vende en ligne, il devient partenaire (candidature, validation admin).
+
+
+## Lot duly-84 (21/12/2026) — Place de marché unique (menu + vitrine)
+- CONSTAT : la PR 71 (lot 83) avait été fusionnée vers l'ancienne branche, pas vers main : le site en ligne n'avait pas la Boutique unifiée. Le lot 83 est repris ici, branché sur main.
+- DEMANDE promoteur (21/12, 18:07) : marché, intrants, boutique, appels d'offres = quatre pages qui vendent ; il veut une seule vitrine claire, et que l'utilisateur connecté voie où cliquer.
+- Fait : une seule entrée de menu « Place de marché » (barre latérale, barre du bas, menu Plus). Barre d'onglets en haut des 4 écrans : Marché des producteurs / Boutique (intrants, matériel : achat en ligne + annuaire) / Appels d'offres / Ventes groupées (producteurs et admins). Ouvrier : aucun accès. Anciens écrans et liens conservés.
+- Vitrine publique : phrase d'explication, puces Marché / Boutique / Appels d'offres / Ventes groupées / Financement, sections dans le même ordre ; achat réservé aux inscrits ; paiements numériques via Notch Pay, accords directs possibles entre producteurs.
+- Limites : paiement du marché entre producteurs et ventes groupées pas encore en ligne via Notch Pay (modes direct / plateforme existent en base, lot 52) ; écrans non testés sur téléphone.
