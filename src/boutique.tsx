@@ -257,6 +257,8 @@ function OrderCard({ o, db, role, reload }: { o: any; db: DB; role: 'buyer' | 'p
     <div style={{ fontSize: 12 }}>{(items || []).map(i => <div key={i.id}>• {i.product_name} × {i.qty} {i.unit} — {fcfa(i.line_total)}{role !== 'buyer' ? ` (taux ${i.commission_rate} %)` : ''}</div>)}</div>
     {role !== 'buyer' && <p className="muted">Livraison : {o.delivery_address} · {o.delivery_phone}{o.buyer_note ? ` · note : ${o.buyer_note}` : ''}</p>}
     {o.payment_reference && role === 'admin' && <p className="muted">Référence de paiement : {o.payment_reference}</p>}
+    {o.status === 'remboursee' && role === 'admin' && <div className="notice">Commande marquée remboursée. À FAIRE : rembourser le client dans Notch Pay (Business suite &gt; Payments &gt; Refunds) avec la référence de paiement ci-dessus. L'application ne rend pas l'argent toute seule.</div>}
+    {o.status === 'remboursee' && role === 'buyer' && <p className="muted">Commande remboursée. Le remboursement peut demander plusieurs jours ouvrés pour arriver sur votre compte Mobile Money.</p>}
     {o.payout_reference && <p className="muted">Référence du reversement : {o.payout_reference}</p>}
     {o.dispute_note && <p className="muted">Litige : {o.dispute_note}</p>}
     {msg && <div className="notice">{msg}</div>}
@@ -278,7 +280,7 @@ function OrderCard({ o, db, role, reload }: { o: any; db: DB; role: 'buyer' | 'p
         {o.status === 'cree' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le paiement de cette commande a bien été reçu ?') && act('marquer_paye', ref)}>Marquer payée (secours)</button>}
         {o.status === 'litige' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Libérer le paiement au partenaire ?') && act('liberer')}>Libérer au partenaire</button>}
         {o.payout_status === 'a_verser' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le partenaire a bien été payé ?') && act('marquer_verse', ref)}>Marquer reversé</button>}
-        {o.payment_status === 'paye' && o.payout_status !== 'verse' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Rembourser l\'acheteur ? Le stock sera remis.') && act('rembourser')}>Rembourser l'acheteur</button>}
+        {o.payment_status === 'paye' && o.payout_status !== 'verse' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Rembourser l\'acheteur ?\n\nCe bouton remet le stock et ferme la commande, mais il NE rend PAS l\'argent au client.\nVous devez ensuite rembourser le client dans Notch Pay (Business suite > Payments > Refunds) avec la référence de paiement affichée sur la commande.') && act('rembourser')}>Rembourser l'acheteur</button>}
       </div>
     </div>}
   </div>;

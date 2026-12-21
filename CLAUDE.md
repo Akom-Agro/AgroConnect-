@@ -664,3 +664,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - ESSAI À BLANC (annulé) sur la vraie commande 38849a6b avec les vrais comptes : tiers → expédier refusé ; partenaire → recevoir et livrer avant expédition refusés ; expédier → « expediee » ; livrer → « livree » ; partenaire ne peut pas marquer reversé ; acheteur reçoit → « recue » + payout « a_verser » ; super admin marque reversé (réf. obligatoire) → « verse » ; double reversement et remboursement après reversement refusés ; fait CFE shop_payout_made créé. Tout conforme.
 - Écran (src/boutique.tsx) : le rôle admin a maintenant les boutons « Marquer expédiée » / « Marquer livrée » dans Administration > Boutique > Commandes (le serveur l'autorisait déjà ; l'écran non), pour tester avec un seul compte.
 - Fichiers : notchpay-create (source alignée sur la v18 déployée) ; CLAUDE.md.
+
+
+## Lot duly-91 (21/12/2026, 22:10) — Remboursement boutique : test et avertissement
+- ESSAI À BLANC (annulé) sur une commande fictive : remboursement refusé si non payée ou si reversement fait ; commande payée puis expédiée → « remboursée » / paiement « rembourse » / reversement « non_du » ; stock remis (17 → 20) ; double remboursement, réception et expédition après remboursement refusés ; faits CFE shop_order_paid et shop_order_refunded créés.
+- LIMITE HONNÊTE : « Rembourser l'acheteur » ne rend PAS l'argent (aucun appel à l'API de remboursement Notch Pay) : statuts, stock et fait CFE seulement. Le remboursement réel se fait dans Notch Pay (Business suite > Payments > Refunds, avec la référence de paiement).
+- Ajout (src/boutique.tsx) : message de confirmation explicite, rappel permanent « À FAIRE : rembourser le client dans Notch Pay » sur une commande remboursée (admin), mention de délai pour l'acheteur.
+- À faire plus tard (avec les clés live) : remboursement automatique via l'API Notch (clé privée en secret Supabase, créée par le promoteur) ; décision sur les frais Notch non récupérables.
