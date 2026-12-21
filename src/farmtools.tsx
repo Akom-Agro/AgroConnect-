@@ -1,3 +1,4 @@
+import { DictateButton } from './speak';
 import React, { useEffect, useState } from 'react';
 import { compressImage } from './photos';
 import { shopPlans, perPass, type ShopProduct, fertilizerPlan, perPlantPlan, plantsFromSpacing, gramsPerPlant, liquidPlan, weekOf, type FertNeed, type Compound, type LiquidUnit } from './agrocalc';
@@ -154,6 +155,7 @@ function FarmInputsManager({ db, farmId, inputs, reload }: { db: DB; farmId: str
       {kind === 'produit' && <label>Matière active (facultatif, lue sur l’emballage)<input maxLength={80} value={f.ai} onChange={e => setF({ ...f, ai: e.target.value })} /></label>}
       <label>{kind === 'produit' ? 'Dosage habituel (ex. 30 mL par pulvérisateur de 15 L)' : 'Précision (facultatif)'}<input maxLength={120} value={f.dose} onChange={e => setF({ ...f, dose: e.target.value })} /></label>
       <label>Remarque (facultatif)<input maxLength={300} value={f.notes} onChange={e => setF({ ...f, notes: e.target.value })} /></label>
+      <DictateButton current={f.notes} max={300} onText={t => setF({ ...f, notes: t })} />
     </div><button className="primary wide" style={{ minHeight: 44 }}>＋ Ajouter à ma liste</button></form>
     {msg && <div className="notice">{msg}</div>}
     {inputs.length ? cats.map(c => <div key={c} style={{ marginTop: 10 }}><b>{inputCatLabel(c)}</b><div className="adminlist">{inputs.filter(i => i.category === c).map(i => <div key={i.id}><b>{i.name}{i.active_ingredient ? ` (${i.active_ingredient})` : ''}<br /><small className="muted">{i.default_dose || ''}</small></b><button type="button" className="secondary" onClick={() => del(i.id)}>Retirer</button></div>)}</div></div>) : <div className="empty"><p>Votre liste est vide.</p></div>}
@@ -231,6 +233,7 @@ function Journal({ db, field, canManage = false }: { db: DB; field: any; canMana
         <label>Surface concernée (ha)<input type="number" min="0" step="any" value={f.area} onChange={e => setF({ ...f, area: e.target.value })} /></label>
         {(wt?.recurring_hint || wt?.product_family) && <label>À répéter tous les … jours (facultatif)<input type="number" min="1" max="365" value={f.rec} onChange={e => setF({ ...f, rec: e.target.value })} placeholder="ex. 7" /></label>}
         <label>Remarque<input value={f.notes} onChange={e => setF({ ...f, notes: e.target.value })} /></label>
+        <DictateButton current={f.notes} max={300} onText={t => setF({ ...f, notes: t })} />
       </div>
       <button className="primary wide" style={{ minHeight: 48 }} disabled={busy}>{busy ? 'Enregistrement…' : '＋ Enregistrer ce travail'}</button>
     </form>

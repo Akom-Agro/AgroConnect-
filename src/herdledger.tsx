@@ -1,3 +1,4 @@
+import { DictateButton } from './speak';
 import React, { useEffect, useMemo, useState } from 'react';
 
 // Lot 49 : suivi d'élevage (mouvements d'effectif et mortalité, alimentation, vaccins et soins).
@@ -141,6 +142,7 @@ export function HerdLedger({ db, herd, onChanged }: { db: DB; herd: any; onChang
           <label>Aliment<input maxLength={100} value={fd.name} onChange={e => setFd({ ...fd, name: e.target.value })} /></label>
           <label>Quantité (kg)<input inputMode="decimal" value={fd.kg} onChange={e => setFd({ ...fd, kg: e.target.value })} /></label>
           <label>Remarque (facultatif)<input maxLength={300} value={fd.note} onChange={e => setFd({ ...fd, note: e.target.value })} /></label>
+          <DictateButton current={fd.note} max={300} onText={t => setFd({ ...fd, note: t })} />
           <button className="primary wide" disabled={busy}>Enregistrer</button>
         </div></form>
         {feeds.length ? <div className="adminlist">{feeds.map(x => <div key={x.id}><b>{x.feed_name} : {fmt(x.quantity_kg, 2)} kg<br /><small className="muted">{dateFr(x.feed_date)}{x.note ? ' • ' + x.note : ''}</small></b><button className="secondary" onClick={() => delRow('herd_feedings', x.id)}>Supprimer</button></div>)}</div> : <p className="muted">Aucune alimentation enregistrée.</p>}
@@ -154,6 +156,7 @@ export function HerdLedger({ db, herd, onChanged }: { db: DB; herd: any; onChang
           <label>Date de l’acte<input type="date" value={cr.date} onChange={e => setCr({ ...cr, date: e.target.value })} /></label>
           <label>Prochain rappel (facultatif)<input type="date" value={cr.next} onChange={e => setCr({ ...cr, next: e.target.value })} /></label>
           <label>Remarque (facultatif)<input maxLength={300} value={cr.note} onChange={e => setCr({ ...cr, note: e.target.value })} /></label>
+          <DictateButton current={cr.note} max={300} onText={t => setCr({ ...cr, note: t })} />
           <button className="primary wide" disabled={busy}>Enregistrer</button>
         </div></form>
         {care.length ? <div className="adminlist">{care.map(x => <div key={x.id}><b>{careLabel[x.kind]} : {x.name}<br /><small className="muted">{dateFr(x.done_date)}{x.next_due ? ' • rappel ' + dateFr(x.next_due) : ''}{x.note ? ' • ' + x.note : ''}</small></b><button className="secondary" onClick={() => delRow('herd_care', x.id)}>Supprimer</button></div>)}</div> : <p className="muted">Aucun acte enregistré.</p>}

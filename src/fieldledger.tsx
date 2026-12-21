@@ -117,6 +117,7 @@ export function CycleTab({ db, field, canManage }: { db: DB; field: any; canMana
     {canManage && !active && <form className="tender" onSubmit={startCycle}><div className="tendermain ledger">
       <label>Début du cycle<input type="date" value={cy.start} onChange={e => setCy({ ...cy, start: e.target.value })} /></label>
       <label>Remarque (facultatif)<input maxLength={1000} value={cy.notes} onChange={e => setCy({ ...cy, notes: e.target.value })} /></label>
+      <DictateButton current={cy.notes} max={1000} onText={t => setCy({ ...cy, notes: t })} />
       
     </div><button className="primary wide" style={{ minHeight: 48 }} disabled={busy}>+ Démarrer un cycle</button></form>}
 
@@ -136,6 +137,7 @@ export function CycleTab({ db, field, canManage }: { db: DB; field: any; canMana
       <label>Pertes (kg)<input inputMode="decimal" value={hv.lost} onChange={e => setHv({ ...hv, lost: e.target.value })} placeholder="0" /></label>
       <label>Motif des pertes<input maxLength={300} value={hv.reason} onChange={e => setHv({ ...hv, reason: e.target.value })} placeholder="Ex : pourriture, chaleur, rongeurs" /></label>
       <label>Remarque<input maxLength={1000} value={hv.notes} onChange={e => setHv({ ...hv, notes: e.target.value })} /></label>
+      <DictateButton current={hv.notes} max={1000} onText={t => setHv({ ...hv, notes: t })} />
       
     </div><button className="primary wide" style={{ minHeight: 48 }} disabled={busy}>+ Enregistrer la récolte</button></form>}
 

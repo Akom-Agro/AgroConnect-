@@ -426,3 +426,8 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Testé dans un vrai navigateur avec une reconnaissance simulée : texte ajouté correctement. NON testé : vrai micro du téléphone du promoteur.
 - Limites honnêtes : sur Chrome Android, l'audio est traité par le service vocal de Google (pas par DulyAgrivia, rien n'est enregistré chez nous) ; nécessite Internet et l'autorisation du micro ; français seulement ; une phrase à la fois.
 - E-mails : modèles français (mot de passe oublié, inscription, invitation, changement d'adresse) fournis au promoteur, à coller dans Supabase > Authentication > Emails > Templates (non modifiables par Claude) ; fait par le promoteur le 20/12 (« tout est ok »).
+
+
+## Correctif duly-56 (20/12/2026) — Micro sur toutes les remarques
+- CONSTAT (capture du promoteur, 22:59) : le bouton « 🎤 Dicter » n'existait que sous « Ce que vous avez constaté » ; le champ « Remarque » du cycle n'en avait pas. Ajouté sous toutes les remarques : cycle, récolte, observation, travaux (2), alimentation et soins du troupeau. Bouton « Écouter » rendu plus petit et plus transparent (il masquait du texte).
+- NON testé : vrai micro du téléphone.
