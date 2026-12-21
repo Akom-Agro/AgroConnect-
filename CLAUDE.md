@@ -560,3 +560,8 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Testé en transaction annulée sur la vraie base (3 membres) : dépôt = 3 notifications, 0 pour le candidat ; refus = 1 pour le candidat ; retrait = 0 de plus. Après application : déclencheur présent (1), droits d'exécution retirés, 0 candidature et 0 notification de test.
 - NOTE d'application : apply_migration a expiré deux fois (la demande de confirmation de Supabase, probablement due à la ligne « drop trigger if exists », n'a pas reçu de réponse à temps) ; appliqué avec execute_sql sans cette ligne (aucun déclencheur n'existait). La migration n'apparaît donc PAS dans la liste des migrations Supabase ; le fichier du dépôt fait foi (idempotent).
 - Limites honnêtes : pas de notification push ni e-mail (cloche seulement) ; pas de notification lors d'un vote individuel ; non testé avec une vraie candidature depuis l'écran ni sur le téléphone.
+
+
+## Lot duly-77 (21/12/2026) — Revue des 5 points de sécurité mise à jour
+- Rapport : docs/REVUE_5_FAILLES_LOT77.md (remplace l'état du lot 37). Chiffres relevés en base le 21/12 : comité 3 comptes (test), 1 fiche culture validée (tomate), 0 fiche maladie validée, démonstration présente (36 lignes réparties sur 10 tables), paiement simulé / paiement réel / envoi CFE tous ÉTEINTS, 8 comptes dont 1 avec mot de passe provisoire à changer.
+- Aucun changement de code ni de base. Journaux d'erreurs du serveur non relus (requête non aboutie) : aucun constat affirmé.
