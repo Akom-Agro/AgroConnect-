@@ -146,3 +146,61 @@ function Active({ d, links, canValidate, onStatus }: {
     </div>)}
   </section>;
 }
+
+// ---------- Lot 74 : fiches liées à un résultat de diagnostic IA ----------
+type Sheet = { id: string; plant_name: string; disease_name: string; symptoms: string | null; treatment: string | null; validated: boolean };
+
+const STOP = new Set(['dans', 'avec', 'pour', 'plus', 'sans', 'sur', 'des', 'les', 'une', 'aux', 'par', 'est', 'cette', 'carence', 'probable', 'possible', 'suspect', 'infection', 'maladie', 'attaque', 'feuille', 'feuilles', 'plante', 'plantes', 'animal', 'signes', 'symptomes']);
+
+export function normalizeWords(s: string): string[] {
+  return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ')
+    .split(' ').filter(w => w.length >= 4 && !STOP.has(w));
+}
+
+// Score = nombre de mots du diagnostic retrouvés dans le nom de la maladie (x2) ou de la culture (x1). Pur et testable.
+export function rankSheets(label: string, rows: Sheet[], max = 3): Sheet[] {
+  const words = normalizeWords(label);
+  if (!words.length) return [];
+  return rows
+    .map(r => {
+      const dn = normalizeWords(r.disease_name).join(' ');
+      const pn = normalizeWords(r.plant_name).join(' ');
+      let score = 0;
+      for (const w of words) { if (dn.includes(w)) score += 2; else if (pn.includes(w)) score += 1; }
+      return { r, score, diseaseHit: words.some(w => dn.includes(w)) };
+    })
+    .filter(x => x.diseaseHit && x.score >= 2)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, max)
+    .map(x => x.r);
+}
+
+// Affiche, sous un résultat du diagnostic IA, les fiches de la bibliothèque qui correspondent (texte brut, lecture seule).
+export function RelatedSheets({ db, sector, label }: { db: DB; sector: Sector; label: string }) {
+  const [rows, setRows] = useState<Sheet[] | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { data, error } = await db.from('plant_diseases')
+        .select('id,plant_name,disease_name,symptoms,treatment,validated').eq('sector', sector).limit(400);
+      if (alive) setRows(error ? [] : (data || []) as Sheet[]);
+    })();
+    return () => { alive = false; };
+  }, [db, sector]);
+  const found = useMemo(() => (rows ? rankSheets(label, rows) : []), [rows, label]);
+  if (!rows || !found.length) return null;
+  return <section className="dz-sec" style={{ marginTop: 12 }}>
+    <h3>Fiches de la bibliothèque qui correspondent</h3>
+    <p className="dz-muted">Rapprochement automatique par le nom : vérifiez que la fiche correspond bien à ce que vous voyez.</p>
+    {found.map(f => <div key={f.id} style={{ marginBottom: 6 }}>
+      <button type="button" className="secondary" style={{ width: '100%', textAlign: 'left' }} onClick={() => setOpenId(openId === f.id ? null : f.id)}>
+        {f.disease_name} — {f.plant_name} <span className={f.validated ? 'dz-badge ok' : 'dz-badge wait'}>{f.validated ? 'Validée' : 'Non validée'}</span>
+      </button>
+      {openId === f.id && <div className="dz-body">
+        <Section title="Comment la reconnaître" text={f.symptoms} />
+        <Section title="Comment la limiter" text={f.treatment} />
+      </div>}
+    </div>)}
+  </section>;
+}

@@ -542,3 +542,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Contrôle dans un vrai navigateur (390 px, fausse base) des écrans Profil → carte Comité, Comité → Candidatures et Comité → Revue, avec textes longs et du HTML saisi : aucun débordement latéral (seuls les onglets défilants dépassent, voulu) ; textes affichés en texte brut ; noms longs à la ligne ; 0 erreur de page.
 - Défaut corrigé : le champ « Motif » de la Revue était écrasé à côté de son intitulé ; il occupe maintenant toute la largeur (src/committeereview.tsx).
 - Limites : fausse base, pas la vraie ; non testé sur le téléphone du promoteur ; la validation « texte trop court » de la candidature n'a pas été rejouée (testée au lot 65).
+
+
+## Lot duly-74 (21/12/2026) — Diagnostic IA : fiches de la bibliothèque liées au résultat
+- CONTEXTE promoteur (21/12, 09:25) : la clé Anthropic est créée et copiée dans les secrets Supabase ; seul le CRÉDIT du compte Anthropic reste à acheter. Aucun changement de code nécessaire de ce côté ; l'essai réel du diagnostic reste À CONFIRMER après l'achat du crédit.
+- Ajout (additif, src/diseases.tsx + une ligne dans main.tsx) : sous un résultat du diagnostic IA, le composant RelatedSheets propose jusqu'à 3 fiches maladies correspondantes (rapprochement par mots du nom de la maladie, sans accents, mots vides ignorés ; secteur agriculture ou élevage). Texte brut, lecture seule, badge Validée / Non validée, mention « vérifiez que la fiche correspond ». Aucun résultat = rien n'est affiché.
+- Testé : fonction de classement sur 8 libellés (mildiou de la tomate → Tomate en premier, puis Pomme de terre ; « Carence en azote » et « Feuilles de tomate saines » → aucune fiche) ; build OK ; aucune erreur de type dans diseases.tsx.
+- Limites honnêtes : rapprochement par le NOM seulement (pas de compréhension de l'image) ; si l'IA écrit un nom très différent de celui de la fiche, rien ne s'affiche ; non testé avec un vrai résultat IA (crédit manquant) ni sur le téléphone.
