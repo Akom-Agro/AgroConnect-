@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
     try {
       const r = await fetch(cfeUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-cfe-platform': 'DULYAGRIVIA', 'x-cfe-signature': `t=${t},v1=${sig}`, 'x-cfe-idempotency-key': f.idempotency_key }, body });
       const j = await r.json().catch(() => ({}));
-      if (r.status === 200 && (j.status === 'accepted' || j.status === 'duplicate')) { ok = true; statut = String(j.statut ?? ''); } else err = `http_${r.status}_${String(j.error ?? '')}`.slice(0, 120);
+      if (r.status === 200 && (j.status === 'accepted' || j.status === 'duplicate')) { ok = true; statut = String(j.statut ?? ''); } else err = `http_${r.status}_${String(j.error ?? '')}${j.reason ? '_' + String(j.reason) : ''}`.slice(0, 120);
     } catch (_) { err = 'reseau'; }
     if (ok) { envoyes++; await admin.from('cfe_outbox').update({ status: 'envoye', sent_at: new Date().toISOString(), cfe_statut: statut, last_error: null, attempts: f.attempts + 1 }).eq('id', f.id); }
     else { echecs++; await admin.from('cfe_outbox').update({ status: 'echec', last_error: err, attempts: f.attempts + 1 }).eq('id', f.id); }
