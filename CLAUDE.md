@@ -530,3 +530,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - FAILLE LATENTE CORRIGÉE (appliquée en base) : tout administrateur pouvait écrire dans committee_members (contournement du vote). Désormais super admin seulement + plafond 15 par déclencheur (docs/migration_v4_21_comite_membres_super_admin.sql).
 - Limites : vérifié par relecture (pas de compte admin simple pour simuler) ; comité = comptes de test.
 - Complément lot 71 : Edge Function committee-members déployée v10 : réservée au super admin (avant : admin simple aussi) + mot de passe provisoire avec symbole (la v9 en ligne l'avait encore sans symbole : la création d'un membre du comité aurait échoué). Non testée en envoi réel depuis l'écran.
+
+
+## Lot duly-72 (21/12/2026) — Fonctions serveur remises à niveau avec le dépôt
+- CONSTAT : 3 Edge Functions en ligne avaient encore l'ancien générateur de mot de passe provisoire (lettres + « - » + chiffres) : committee-members v9, reset-worker-password v9, create-worker v10. Redéployées avec le générateur du dépôt qui garantit minuscule + majuscule + chiffre + symbole : committee-members v10, reset-worker-password v10, create-worker v11.
+- CORRECTION HONNÊTE : j'avais écrit dans le complément du lot 71 que l'ancienne version « aurait fait échouer » la création d'un membre. C'est exagéré : l'ancien mot de passe contenait déjà « - » et des chiffres ; il n'échouait que dans de rares cas (toutes les lettres de même casse, environ 1 fois sur 500). Le correctif rend la règle certaine, sans plus.
+- admin-create-producer (v11), cfe-sender, notchpay-*, diagnose-image, admin-manage-account : non modifiés dans ce lot. Aucun test d'envoi réel (créer un compte en ferait un vrai).
