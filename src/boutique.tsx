@@ -57,10 +57,55 @@ function ProductCard({ p, db, onAdd }: { p: any; db: DB; onAdd?: (qty: number) =
   </div>;
 }
 
-function Catalogue({ db, userId, canBuy, onOrdered }: { db: DB; userId: string; canBuy: boolean; onOrdered: () => void }) {
+
+// ===================== Annuaire des fournisseurs (prix indicatifs, contact) =====================
+function DirectoryCard({ p, db, action, actionText }: { p: any; db: DB; action?: () => void; actionText?: string }) {
+  const ph = Array.isArray(p.photo_paths) && p.photo_paths.length ? p.photo_paths[0] : null;
+  return <div className="marketcard">
+    <div className="marketvisual">
+      {ph ? <img className="marketphoto" src={photoUrl(db, ph)} alt={p.name} loading="lazy" /> : <span>📦</span>}
+      <span className="badge green">{p.category}</span>
+    </div>
+    <div className="marketbody">
+      <span className="eyebrow">{p.supplier_name || 'Fournisseur'} · annuaire</span>
+      <h2 style={{ fontSize: 19 }}>{p.name}</h2>
+      {p.description && <p style={{ fontSize: 12 }}>{p.description}</p>}
+      <p><b>{p.price_fcfa != null ? `${Number(p.price_fcfa).toLocaleString('fr-FR')} FCFA${p.sale_unit ? ` / ${p.sale_unit}` : ''}` : (p.price_note || 'Prix sur demande')}</b></p>
+      {p.price_fcfa != null && p.price_note && <p className="muted">{p.price_note}</p>}
+      <p className="muted">📍 {p.region || 'Zone non définie'} · Prix indicatif : à confirmer avec le fournisseur (pas d'achat en ligne pour cette fiche).</p>
+      {action && <button className="secondary" onClick={action}>{actionText || 'Contacter'}</button>}
+    </div>
+  </div>;
+}
+
+// Vitrine publique (visiteurs non connectés) : mêmes produits que la boutique, achat réservé aux inscrits.
+export function ShopShowcase({ db, sector, onSignup }: { db: DB; sector: string; onSignup: () => void }) {
+  const [shop, setShop] = useState<any[]>([]); const [dir, setDir] = useState<any[]>([]); const [loading, setLoading] = useState(true);
+  useEffect(() => { (async () => {
+    try {
+      const [a, b] = await Promise.all([
+        db.from('shop_products').select('*').eq('status', 'publie').order('created_at', { ascending: false }).limit(24),
+        db.from('input_products').select('*').eq('active', true).eq('sector', sector).order('created_at', { ascending: false }).limit(24),
+      ]);
+      setShop(a.data || []); setDir(b.data || []);
+    } catch { /* affichage vide */ }
+    setLoading(false);
+  })(); }, [db, sector]);
+  if (loading) return <div className="loading">Chargement…</div>;
+  if (!shop.length && !dir.length) return <div className="empty"><p>Aucun produit en vente pour le moment.</p></div>;
+  return <div className="marketgrid">
+    {shop.map(p => <ProductCard key={'s' + p.id} p={p} db={db} onAdd={undefined} />)}
+    {dir.map(p => <DirectoryCard key={'d' + p.id} p={p} db={db} action={onSignup} actionText="Créer un compte pour contacter" />)}
+    {shop.length > 0 && <div style={{ gridColumn: '1 / -1' }}><button className="primary" onClick={onSignup}>Créer un compte pour commander en ligne</button></div>}
+  </div>;
+}
+
+function Catalogue({ db, userId, canBuy, sector, onOrdered }: { db: DB; userId: string; canBuy: boolean; sector: string; onOrdered: () => void }) {
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [cat, setCat] = useState('');
+  const [dir, setDir] = useState<any[]>([]);
+  const [src, setSrc] = useState<'tout' | 'ligne' | 'annuaire'>('tout');
   const [q, setQ] = useState('');
   const [cart, setCart] = useState<CartLine[]>([]);
   const [open, setOpen] = useState(false);
@@ -69,11 +114,14 @@ function Catalogue({ db, userId, canBuy, onOrdered }: { db: DB; userId: string; 
 
   useEffect(() => { (async () => {
     const { data } = await db.from('shop_products').select('*').eq('status', 'publie').order('created_at', { ascending: false }).limit(300);
-    setRows(data || []); setLoading(false);
-  })(); }, [db]);
+    setRows(data || []);
+    const { data: d2 } = await db.from('input_products').select('*').eq('active', true).eq('sector', sector).order('created_at', { ascending: false }).limit(200);
+    setDir(d2 || []); setLoading(false);
+  })(); }, [db, sector]);
 
   const shown = useMemo(() => rows.filter(p => (!cat || p.category === cat)
     && (!q || (p.name + ' ' + (p.partner_name || '') + ' ' + (p.description || '')).toLowerCase().includes(q.toLowerCase()))), [rows, cat, q]);
+  const shownDir = useMemo(() => dir.filter(p => (!q || (p.name + ' ' + (p.supplier_name || '') + ' ' + (p.description || '')).toLowerCase().includes(q.toLowerCase()))), [dir, q]);
   const partner = cart[0]?.product.partner_id as string | undefined;
   const total = cart.reduce((a, l) => a + l.product.price * l.qty, 0);
 
@@ -105,6 +153,11 @@ function Catalogue({ db, userId, canBuy, onOrdered }: { db: DB; userId: string; 
         <option value="">Toutes les catégories</option>
         {SHOP_CATEGORIES.map(c => <option key={c[0]} value={c[0]}>{c[1]}</option>)}
       </select>
+      <select value={src} onChange={e => setSrc(e.target.value as any)} style={{ padding: 10, borderRadius: 12, border: '1px solid #dfe8e2' }} aria-label="Type d'offre">
+        <option value="tout">Tout</option>
+        <option value="ligne">Achat en ligne</option>
+        <option value="annuaire">Annuaire fournisseurs</option>
+      </select>
     </div>
     {msg && <div className="notice">{msg}</div>}
     {canBuy && cart.length > 0 && <div className="notice">
@@ -119,9 +172,18 @@ function Catalogue({ db, userId, canBuy, onOrdered }: { db: DB; userId: string; 
       </div>
       <small className="muted">Le prix final et la commission sont recalculés par le serveur au moment de la commande.</small>
     </div>}
-    {loading ? <div className="loading">Chargement…</div> : shown.length
-      ? <div className="marketgrid">{shown.map(p => <ProductCard key={p.id} p={p} db={db} onAdd={canBuy ? qty => add(p, qty) : undefined} />)}</div>
-      : <div className="empty"><p>Aucun produit publié pour le moment. Les partenaires validés publient leurs produits après examen par l'administration.</p></div>}
+    <div className="notice" style={{ fontSize: 12 }}>
+      <b>Achat en ligne</b> : produits des partenaires validés, payés sur la plateforme. <b>Annuaire fournisseurs</b> : fiches indicatives, vous contactez le fournisseur directement.
+    </div>
+    {loading ? <div className="loading">Chargement…</div> : (() => {
+      const a = src !== 'annuaire' ? shown : []; const b = src !== 'ligne' && !cat ? shownDir : [];
+      return a.length || b.length
+        ? <div className="marketgrid">
+            {a.map(p => <ProductCard key={'s' + p.id} p={p} db={db} onAdd={canBuy ? qty => add(p, qty) : undefined} />)}
+            {b.map(p => <DirectoryCard key={'d' + p.id} p={p} db={db} />)}
+          </div>
+        : <div className="empty"><p>Aucun produit pour le moment. Les partenaires validés publient leurs produits après examen par l'administration.</p></div>;
+    })()}
     {open && <div className="modal"><form className="modalcard" onSubmit={order}>
       <div className="sectionhead"><h2>Valider la commande</h2><button type="button" onClick={() => setOpen(false)} aria-label="Fermer">✕</button></div>
       <p><b>Total : {fcfa(total)}</b></p>
@@ -367,7 +429,7 @@ function PartnerSpace({ db, userId }: { db: DB; userId: string }) {
 }
 
 // ===================== Écran principal =====================
-export function Boutique({ db, userId, role }: { db: DB; userId: string; role: string }) {
+export function Boutique({ db, userId, role, sector }: { db: DB; userId: string; role: string; sector?: string }) {
   const canBuy = role !== 'ouvrier';
   const canPartner = role !== 'ouvrier';
   const [tab, setTab] = useState<'catalogue' | 'commandes' | 'partenaire'>('catalogue');
@@ -385,15 +447,15 @@ export function Boutique({ db, userId, role }: { db: DB; userId: string; role: s
     })();
   }, [db]);
   return <>
-    <div className="pageintro"><div><span className="eyebrow">BOUTIQUE</span><h1>Boutique des partenaires</h1>
-      <p>Semences, engrais, produits phytosanitaires et vétérinaires, aliments, matériel et engins proposés par des partenaires validés. Les produits réglementés affichent leur numéro d'homologation ou d'AMM.</p></div></div>
+    <div className="pageintro"><div><span className="eyebrow">BOUTIQUE</span><h1>Boutique</h1>
+      <p>Semences, engrais, produits phytosanitaires et vétérinaires, aliments, matériel et engins : achat en ligne chez les partenaires validés, et annuaire des fournisseurs locaux. Les produits réglementés affichent leur numéro d'homologation ou d'AMM.</p></div></div>
     <div className="tabs">
       <button className={tab === 'catalogue' ? 'selected' : ''} onClick={() => setTab('catalogue')}>Catalogue</button>
       {canBuy && <button className={tab === 'commandes' ? 'selected' : ''} onClick={() => setTab('commandes')}>Mes commandes</button>}
       {canPartner && <button className={tab === 'partenaire' ? 'selected' : ''} onClick={() => setTab('partenaire')}>Espace partenaire</button>}
     </div>
     {flash && <div className="notice">{flash}</div>}
-    {tab === 'catalogue' && <Catalogue db={db} userId={userId} canBuy={canBuy} onOrdered={() => { setFlash('Commande enregistrée. Ouvrez « Mes commandes » et touchez « Payer en ligne » pour la régler.'); setTab('commandes'); }} />}
+    {tab === 'catalogue' && <Catalogue db={db} userId={userId} canBuy={canBuy} sector={sector || 'agriculture'} onOrdered={() => { setFlash('Commande enregistrée. Ouvrez « Mes commandes » et touchez « Payer en ligne » pour la régler.'); setTab('commandes'); }} />}
     {tab === 'commandes' && canBuy && <OrderList db={db} role="buyer" userId={userId} />}
     {tab === 'partenaire' && canPartner && <PartnerSpace db={db} userId={userId} />}
   </>;
