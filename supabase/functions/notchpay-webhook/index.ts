@@ -41,12 +41,14 @@ Deno.serve(async (req) => {
   let intent: any = null;
   if (/^[0-9a-f-]{36}$/.test(merchantRef)) intent = (await admin.from('payment_intents').select('*').eq('id', merchantRef).maybeSingle()).data;
   if (!intent && notchRef) intent = (await admin.from('payment_intents').select('*').eq('provider_reference', notchRef).maybeSingle()).data;
-  // ---- Boutique : paiement d'une commande (référence marchande « shop-<id> ») ----
+  // ---- Boutique et marché : paiement d'une commande (référence marchande « shop-<id> » ou « market-<id> ») ----
   if (!intent) {
     let sp: any = null;
-    const m = /^shop-([0-9a-f-]{36})$/.exec(merchantRef);
-    if (m) sp = (await admin.from('shop_payments').select('*').eq('id', m[1]).maybeSingle()).data;
-    if (!sp && notchRef) sp = (await admin.from('shop_payments').select('*').eq('provider_reference', notchRef).maybeSingle()).data;
+    const m = /^(shop|market)-([0-9a-f-]{36})$/.exec(merchantRef);
+    const PT = (m && m[1] === 'market') ? 'market_payments' : 'shop_payments';
+    const PRPC = PT === 'market_payments' ? 'market_mark_paid_system' : 'shop_mark_paid_system';
+    if (m) sp = (await admin.from(PT).select('*').eq('id', m[2]).maybeSingle()).data;
+    if (!sp && notchRef) sp = (await admin.from(PT).select('*').eq('provider_reference', notchRef).maybeSingle()).data;
     if (!sp) return ok({ ok: true, ignored: 'unknown_payment' });
     if (sp.status !== 'pending') return ok({ ok: true, ignored: 'already_final' });
     if (type === 'payment.complete') {
@@ -58,17 +60,17 @@ Deno.serve(async (req) => {
       const paid = Number(t?.amount ?? t?.amount_total ?? 0);
       if (!r.ok || !['complete', 'completed', 'success', 'successful'].includes(status)) return ok({ ok: true, ignored: 'not_verified' }, 202);
       if (paid && Math.abs(paid - Number(sp.amount)) > 0.5) {
-        await admin.from('audit_logs').insert({ user_id: null, action: 'notchpay_amount_mismatch', table_name: 'shop_payments', record_id: sp.id, details: { expected: sp.amount, got: paid } });
+        await admin.from('audit_logs').insert({ user_id: null, action: 'notchpay_amount_mismatch', table_name: PT, record_id: sp.id, details: { expected: sp.amount, got: paid } });
         return ok({ ok: true, ignored: 'amount_mismatch' }, 202);
       }
-      const { data: res, error: re } = await admin.rpc('shop_mark_paid_system', { p_order: sp.order_id, p_ref: ref || String(sp.id), p_amount: sp.amount });
+      const { data: res, error: re } = await admin.rpc(PRPC, { p_order: sp.order_id, p_ref: ref || String(sp.id), p_amount: sp.amount });
       if (re) return ok({ error: 'update_failed' }, 500);
-      if (res === 'ok' || res === 'deja_paye') await admin.from('shop_payments').update({ status: 'successful', updated_at: new Date().toISOString() }).eq('id', sp.id);
-      else await admin.from('audit_logs').insert({ user_id: null, action: 'shop_payment_not_applied', table_name: 'shop_payments', record_id: sp.id, details: { result: res } });
+      if (res === 'ok' || res === 'deja_paye') await admin.from(PT).update({ status: 'successful', updated_at: new Date().toISOString() }).eq('id', sp.id);
+      else await admin.from('audit_logs').insert({ user_id: null, action: PT === 'market_payments' ? 'market_payment_not_applied' : 'shop_payment_not_applied', table_name: PT, record_id: sp.id, details: { result: res } });
       return ok();
     }
     if (['payment.failed', 'payment.canceled', 'payment.expired'].includes(type)) {
-      await admin.from('shop_payments').update({ status: type === 'payment.failed' ? 'failed' : 'cancelled', updated_at: new Date().toISOString() }).eq('id', sp.id).eq('status', 'pending');
+      await admin.from(PT).update({ status: type === 'payment.failed' ? 'failed' : 'cancelled', updated_at: new Date().toISOString() }).eq('id', sp.id).eq('status', 'pending');
       return ok();
     }
     return ok({ ok: true, ignored: type });
