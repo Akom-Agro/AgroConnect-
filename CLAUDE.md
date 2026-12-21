@@ -579,3 +579,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CONSTAT (capture du promoteur, 12:47) : « Analyse cette photo » → « Le service d'analyse n'est pas joignable » ; photo archivée. Journaux : 2 POST diagnose-image → 502 (11:46 et 11:47 UTC) : la fonction joint bien Anthropic, qui refuse. Cause exacte NON connue (le détail n'était ni journalisé ni affiché) ; hypothèse la plus probable : crédit Anthropic pas encore acheté.
 - Corrigé : diagnose-image v12 (déployée) journalise le statut et le message du refus (sans la clé), renvoie un message clair (crédit épuisé, clé refusée, modèle indisponible, trop sollicité, image refusée), et essaie claude-sonnet-5-5 si claude-sonnet-4-6 renvoie 404. Écran (src/main.tsx) : affiche ce message au lieu de « pas joignable ». À fusionner (PR) pour l'écran ; la fonction est déjà en ligne.
 - À faire par le promoteur : refaire un essai ; si le message dit « crédit », approvisionner le compte Anthropic.
+
+
+## Lot duly-80 (21/12/2026) — Agrivia → CFE : connexion VALIDÉE
+- VALIDÉ (16:28 locale) : le fait pro_payment_confirmed (paiement sandbox 2 000 XAF) est passé « envoyé / traité » ; vérifié côté CFE : 1 événement reçu, 1 abonnement, 2 écritures équilibrées (plateforme DULYAGRIVIA, active).
+- CAUSES du refus 401, dans l'ordre : (1) CFE_EVENTS_URL fausse (la requête n'atteignait pas la fonction events ; 401 sans message) ; (2) valeur de CFE_SECRET_DULYAGRIVIA différente des deux côtés (motif « signature »). Comparaison par l'empreinte SHA256 affichée dans Supabase > Secrets.
+- Redéploiements : CFE events v5 (code identique, verify_jwt false) ; Agrivia cfe-sender v7 (conserve le motif du refus dans cfe_outbox.last_error).
+- DÉCISION promoteur (16:38) : retirer ce paiement de test avant l'ouverture publique, option la plus propre. Script docs/cfe_purge_donnees_test_dulyagrivia.sql (écritures/événements verrouillés : le script suspend puis réactive les déclencheurs). Essai à blanc fait (annulé) ; NON exécuté. À jouer UNE fois avant tout vrai paiement ; tout nouveau paiement sandbox crée un autre fait test à purger de même.
+- Limites : envoi manuel (bouton), pas d'envoi planifié ; accès Supabase du connecteur intermittent (alternance Agrivia/CFE).
