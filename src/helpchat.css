@@ -22,3 +22,8 @@
 
 /* Laisse de la place sous le contenu pour que les boutons flottants ne masquent pas le dernier bouton de la page (mobile). */
 @media(max-width:899px){.content{padding-bottom:96px}}
+/* Lot 92 : sur téléphone, « Aide » et « Écouter » deviennent de petits boutons ronds (icône seule) pour ne plus masquer le bas des pages. Les libellés restent lus par les lecteurs d'écran (aria-label). */
+@media(max-width:899px){
+  button.helpfab span,button.pagereader span{display:none}
+  button.helpfab,button.pagereader{width:42px;height:42px;padding:0;justify-content:center;font-size:18px;opacity:.85;bottom:84px}
+}
