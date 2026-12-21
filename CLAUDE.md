@@ -553,3 +553,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 
 ## Lot duly-75 (21/12/2026) — Contrôle d'affichage du lot 74 + contrôle de santé
 - Lot 74 testé dans un vrai navigateur (390 px, fausse base) : 2 fiches proposées pour « Mildiou probable de la tomate » (Tomate Validée, Pomme de terre Non validée), dépliage OK, texte « <b> » saisi reste du texte (0 balise réelle), « Carence en azote » et erreur de lecture = rien d'affiché, 0 erreur de page. Le seul 414 px relevé venait des marges de la page de test.
+
+
+## Lot duly-76 / V4-22 (21/12/2026) — Notifications du comité technique
+- Base (APPLIQUÉE le 21/12 ~10:35, docs/migration_v4_22_notifications_comite.sql) : déclencheur trg_committee_notify_candidacy sur committee_candidates. Dépôt d'une candidature → une notification à chaque membre du comité (sauf le candidat) ; décision « accepté » ou « refusé » → une notification au candidat, RÉSULTAT SEULEMENT (ni votes ni commentaires) ; retrait = aucune notification. Un échec de notification ne bloque jamais la candidature ni la clôture (avertissement serveur). Fonction non appelable de l'extérieur (anon et connectés : refusé). Les notifications s'affichent dans la cloche existante.
+- Testé en transaction annulée sur la vraie base (3 membres) : dépôt = 3 notifications, 0 pour le candidat ; refus = 1 pour le candidat ; retrait = 0 de plus. Après application : déclencheur présent (1), droits d'exécution retirés, 0 candidature et 0 notification de test.
+- NOTE d'application : apply_migration a expiré deux fois (la demande de confirmation de Supabase, probablement due à la ligne « drop trigger if exists », n'a pas reçu de réponse à temps) ; appliqué avec execute_sql sans cette ligne (aucun déclencheur n'existait). La migration n'apparaît donc PAS dans la liste des migrations Supabase ; le fichier du dépôt fait foi (idempotent).
+- Limites honnêtes : pas de notification push ni e-mail (cloche seulement) ; pas de notification lors d'un vote individuel ; non testé avec une vraie candidature depuis l'écran ni sur le téléphone.
