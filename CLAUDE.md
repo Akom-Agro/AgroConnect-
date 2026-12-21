@@ -437,3 +437,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CONSTAT (capture du promoteur, 05:10) : « Dicter » affichait « Micro refusé » sans jamais montrer la fenêtre d'autorisation ; « Écouter » (voix) fonctionnait. Le code d'erreur « not-allowed » regroupait plusieurs causes.
 - Corrigé (src/speak.tsx) : le bouton demande d'abord l'autorisation du micro (getUserMedia) pour faire apparaître la fenêtre du navigateur ; messages distincts : micro bloqué pour le site (avec le chemin cadenas > Autorisations > Micro), service vocal Google indisponible, aucun micro, micro occupé, pas d'Internet.
 - NON testé sur le vrai téléphone. Si le micro du site a été refusé auparavant, il faut l'autoriser à la main dans les réglages du site.
+
+
+## Correctif duly-58 (21/12/2026) — VRAIE cause du micro bloqué
+- CAUSE : public/_headers contenait `Permissions-Policy: microphone=()` (micro interdit à tous, y compris au site lui-même) : Chrome refusait le micro sans jamais afficher la fenêtre d'autorisation, malgré les bons réglages Android et Chrome du promoteur (captures 05:27 et 05:36).
+- Corrigé : `microphone=(self)` (le site seul peut demander le micro ; aucun site tiers). Caméra et position inchangées, paiement toujours interdit.
+- NON testé sur le téléphone : à confirmer après mise en ligne (la fenêtre « Autoriser le micro » doit apparaître).
