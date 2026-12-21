@@ -40,6 +40,12 @@ export function rank(query: string, entries: Entry[], aud: string): { e: Entry; 
   return out.filter(x => x.score >= out[0].score * 0.75).slice(0, 2);
 }
 
+// Mots de politesse (merci, ok, au revoir…) : réponse aimable, sans transmettre de « question sans réponse » à l'équipe.
+export function isCourtesy(q: string): boolean {
+  const n = norm(q);
+  return n.length <= 60 && /\b(merci|ok|okay|d accord|daccord|parfait|super|bravo|genial|compris|entendu|cool|au revoir|bye|bonne journee|bonne soiree|a bientot)\b/.test(n);
+}
+
 export function HelpChat({ db }: { db: any }) {
   const [open, setOpen] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -96,6 +102,8 @@ export function HelpChat({ db }: { db: any }) {
     const found = rank(q, entries, aud);
     if (found.length) {
       setMsgs(m => [...m, mine, ...found.map((f, i) => ({ who: 'bot' as const, text: f.e.answer, entry: f.e, asked: i === 0 ? q : undefined }))]);
+    } else if (isCourtesy(q)) {
+      setMsgs(m => [...m, mine, { who: 'bot', text: 'Avec plaisir ! Si vous avez une autre question, je suis là.' }]);
     } else {
       await log(q);
       setMsgs(m => [...m, mine, { who: 'bot', text: 'Je n\'ai pas de réponse prête pour cette question. Je viens de la transmettre à l\'équipe, qui complétera l\'aide. En attendant, vous pouvez aussi nous écrire dans le menu « Votre avis », ou la poser aux autres producteurs dans « Communauté ».' }]);
