@@ -454,3 +454,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Base (APPLIQUÉE le 21/12, docs/migration_fiches_culture_lot2.sql, idempotente, n'écrase aucune fiche) : 12 fiches ajoutées dans crop_sheets — arachide, niébé, igname, patate douce, banane douce, ananas, papayer, aubergine, carotte, laitue, gombo, soja. Total 24 fiches, TOUTES « NON VALIDÉES » (vérifié en base : 0 validée). Affichées sur la page du champ (CropSheetCard), aucun changement de code.
 - Sources : connaissances agronomiques générales (IITA, FAO, CIRAD, vulgarisation), SANS chiffre sourcé précisément : espacements et durées = repères indicatifs. Aucune dose de produit, aucun rendement.
 - À faire ensuite : cultures pérennes (café, cacao, palmier à huile) et autres cultures du catalogue (≈ 125 restantes), validation par le comité.
+
+
+## Lot duly-61 (21/12/2026) — Fiches culture, lot 3 (pérennes et fruitiers)
+- Base (APPLIQUÉE le 21/12, docs/migration_fiches_culture_lot3.sql, idempotente) : 8 fiches ajoutées — café, cacao, palmier à huile, avocat, manguier, oranger, sésame, stévia. Total 32 fiches, TOUTES « NON VALIDÉES » (vérifié : 0 validée). Aucun changement de code.
+- Chiffres indicatifs, sans dose de produit ni rendement. Stévia : peu de références locales, la fiche le dit.
+- À faire ensuite : autres fruitiers et cultures de rente du catalogue (≈ 90 sans fiche), validation par le comité.
