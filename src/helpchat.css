@@ -19,3 +19,6 @@
 .helpform button:disabled{opacity:.5}
 .helpsmall{display:block;padding:4px 12px 8px;font-size:11px;color:#6b7280;background:#fff}
 @media(min-width:900px){.helpfab{bottom:20px;left:auto;right:130px}.helppanel{left:auto;right:20px;bottom:76px;width:400px}}
+
+/* Laisse de la place sous le contenu pour que les boutons flottants ne masquent pas le dernier bouton de la page (mobile). */
+@media(max-width:899px){.content{padding-bottom:96px}}
