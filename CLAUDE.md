@@ -530,3 +530,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - FAILLE LATENTE CORRIGÉE (appliquée en base) : tout administrateur pouvait écrire dans committee_members (contournement du vote). Désormais super admin seulement + plafond 15 par déclencheur (docs/migration_v4_21_comite_membres_super_admin.sql).
 - Limites : vérifié par relecture (pas de compte admin simple pour simuler) ; comité = comptes de test.
 - Complément lot 71 : Edge Function committee-members déployée v10 : réservée au super admin (avant : admin simple aussi) + mot de passe provisoire avec symbole (la v9 en ligne l'avait encore sans symbole : la création d'un membre du comité aurait échoué). Non testée en envoi réel depuis l'écran.
+
+
+## Lot duly-73 (21/12/2026) — Écrans du comité à 390 px
+- Contrôle dans un vrai navigateur (390 px, fausse base) des écrans Profil → carte Comité, Comité → Candidatures et Comité → Revue, avec textes longs et du HTML saisi : aucun débordement latéral (seuls les onglets défilants dépassent, voulu) ; textes affichés en texte brut ; noms longs à la ligne ; 0 erreur de page.
+- Défaut corrigé : le champ « Motif » de la Revue était écrasé à côté de son intitulé ; il occupe maintenant toute la largeur (src/committeereview.tsx).
+- Limites : fausse base, pas la vraie ; non testé sur le téléphone du promoteur ; la validation « texte trop court » de la candidature n'a pas été rejouée (testée au lot 65).
