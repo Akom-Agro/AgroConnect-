@@ -57,6 +57,7 @@ export function DiseaseLibrary({ db, sector }: { db: DB; sector: Sector }) {
       setLoading(true);
       const { data, error: e } = await db.from('plant_diseases')
         .select('id,plant_name,disease_name,symptoms,treatment,products,precautions,region,source,validated,chemical_control')
+        .eq('sector', sector)
         .order('plant_name').order('disease_name');
       if (!alive) return;
       if (e) setError('Impossible de charger les fiches pour le moment.');
@@ -64,7 +65,7 @@ export function DiseaseLibrary({ db, sector }: { db: DB; sector: Sector }) {
       setLoading(false);
     })();
     return () => { alive = false; };
-  }, [db]);
+  }, [db, sector]);
 
   const plants = useMemo(() => ['Toutes', ...Array.from(new Set(rows.map(r => r.plant_name)))], [rows]);
   const shown = useMemo(() => {
@@ -73,17 +74,11 @@ export function DiseaseLibrary({ db, sector }: { db: DB; sector: Sector }) {
       (!needle || [r.disease_name, r.plant_name, r.symptoms || ''].join(' ').toLowerCase().includes(needle)));
   }, [rows, plant, q]);
 
-  if (sector !== 'agriculture') {
-    return <>
-      <div className="pageintro"><div><span className="eyebrow">BIBLIOTHÈQUE</span><h1>Fiches maladies</h1><p>Les fiches de maladies animales seront ajoutées dans une prochaine étape. Passez en mode Agriculture pour consulter les fiches des cultures.</p></div></div>
-    </>;
-  }
-
   return <>
-    <div className="pageintro"><div><span className="eyebrow">BIBLIOTHÈQUE</span><h1>Fiches maladies</h1><p>Reconnaître une maladie de vos cultures et savoir comment la limiter. Ces fiches sont informatives : elles ne remplacent pas l’avis d’un technicien agréé.</p></div></div>
-    <div className="notice dz-notice">ℹ️ Les fiches marquées <b>« Non validée »</b> sont des synthèses en attente de validation par le comité technique. Aucun produit ni aucune dose n’est imposé : suivez toujours l’étiquette du fabricant et la réglementation de votre pays.</div>
+    <div className="pageintro"><div><span className="eyebrow">BIBLIOTHÈQUE</span><h1>Fiches maladies</h1><p>{sector === 'agriculture' ? 'Reconnaître une maladie de vos cultures et savoir comment la limiter.' : 'Reconnaître une maladie de vos animaux et savoir comment la limiter.'} Ces fiches sont informatives : elles ne remplacent pas l’avis d’un {sector === 'agriculture' ? 'technicien agréé' : 'vétérinaire agréé'}.</p></div></div>
+    <div className="notice dz-notice">ℹ️ Les fiches marquées <b>« Non validée »</b> sont des synthèses en attente de validation par le comité technique. Aucun produit ni aucune dose n’est imposé : suivez toujours l’étiquette du fabricant et la réglementation de votre pays.{sector === 'elevage' && ' En cas de suspicion de maladie contagieuse, prévenez sans attendre un vétérinaire ou les services vétérinaires.'}</div>
     <div className="dz-filters">
-      <input className="dz-search" type="search" value={q} maxLength={80} onChange={e => setQ(e.target.value)} placeholder="Rechercher (ex. taches, flétrissement, fruit)" aria-label="Rechercher une maladie" />
+      <input className="dz-search" type="search" value={q} maxLength={80} onChange={e => setQ(e.target.value)} placeholder={sector === 'agriculture' ? 'Rechercher (ex. taches, flétrissement, fruit)' : 'Rechercher (ex. fièvre, diarrhée, toux)'} aria-label="Rechercher une maladie" />
     </div>
     <div className="toolstabs">
       {plants.map(p => <button key={p} className={plant === p ? 'selected' : ''} onClick={() => setPlant(p)}>{p}</button>)}
@@ -105,7 +100,7 @@ export function DiseaseLibrary({ db, sector }: { db: DB; sector: Sector }) {
           {open && <div className="dz-body">
             <Section title="Comment la reconnaître" text={d.symptoms} />
             <Section title="Comment la limiter" text={d.treatment} />
-            <Active d={d} links={links.filter(l => l.disease_id === d.id)} canValidate={canValidate} onStatus={setStatus} />
+            {sector === 'agriculture' && <Active d={d} links={links.filter(l => l.disease_id === d.id)} canValidate={canValidate} onStatus={setStatus} />}
             {msg && <div className="notice dz-error">{msg}</div>}
             <Section title="À savoir" text={d.precautions} />
             {d.source && <p className="dz-source">Source : {d.source}</p>}

@@ -468,3 +468,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Base (APPLIQUÉE le 21/12, docs/migration_fiches_culture_lot3.sql, idempotente) : 8 fiches ajoutées — café, cacao, palmier à huile, avocat, manguier, oranger, sésame, stévia. Total 32 fiches, TOUTES « NON VALIDÉES » (vérifié : 0 validée). Aucun changement de code.
 - Chiffres indicatifs, sans dose de produit ni rendement. Stévia : peu de références locales, la fiche le dit.
 - À faire ensuite : autres fruitiers et cultures de rente du catalogue (≈ 90 sans fiche), validation par le comité.
+
+
+## Lot duly-63 (21/12/2026) — Fiches maladies animales
+- Base (APPLIQUÉE le 21/12, docs/migration_fiches_maladies_animales.sql) : colonne plant_diseases.sector (agriculture | elevage) ; 13 fiches élevage (bovins : fièvre aphteuse, trypanosomose, tiques ; volaille : Newcastle, Gumboro, coccidiose, variole aviaire ; caprins : PPR, parasites ; porcins : peste porcine africaine, parasites ; aquaculture : qualité de l'eau, maladies bactériennes/parasites). TOUTES « NON VALIDÉES » ; aucun médicament, aucune dose ; renvoi systématique au vétérinaire ; maladies à déclaration obligatoire signalées.
+- Écran : src/diseases.tsx lit les fiches selon le secteur (Élevage = fiches animales, plus de message « à venir ») ; bloc « matières actives » réservé à l'agriculture. Build OK ; non testé dans un navigateur ni sur le téléphone.
+- Limites honnêtes : 13 fiches seulement (pas d'ovins, de lapins) ; textes courts ; à valider par le comité (vétérinaire à inclure).
