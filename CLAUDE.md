@@ -448,3 +448,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 ## Lot duly-59 (21/12/2026) — Garde-fou contre le décalage latéral
 - VALIDÉ (promoteur, 06:20) : la dictée vocale fonctionne sur son téléphone (texte « bonjour bonjour… » écrit dans la remarque). Cause réelle du blocage : Permissions-Policy microphone=() (lot 58).
 - CONSTAT (même capture) : page décalée, bord droit coupé. Cause exacte non reproduite. Garde-fou additif dans design-choisi.css : html/body sans défilement latéral, .content borné à la largeur de l'écran. À confirmer sur le téléphone ; si le décalage revient, relever l'écran concerné.
+
+
+## Lot duly-60 (21/12/2026) — Fiches culture, lot 2
+- Base (APPLIQUÉE le 21/12, docs/migration_fiches_culture_lot2.sql, idempotente, n'écrase aucune fiche) : 12 fiches ajoutées dans crop_sheets — arachide, niébé, igname, patate douce, banane douce, ananas, papayer, aubergine, carotte, laitue, gombo, soja. Total 24 fiches, TOUTES « NON VALIDÉES » (vérifié en base : 0 validée). Affichées sur la page du champ (CropSheetCard), aucun changement de code.
+- Sources : connaissances agronomiques générales (IITA, FAO, CIRAD, vulgarisation), SANS chiffre sourcé précisément : espacements et durées = repères indicatifs. Aucune dose de produit, aucun rendement.
+- À faire ensuite : cultures pérennes (café, cacao, palmier à huile) et autres cultures du catalogue (≈ 125 restantes), validation par le comité.
