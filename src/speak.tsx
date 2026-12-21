@@ -90,8 +90,8 @@ export function DictateButton({ onText, current = '', max = 300 }: { onText: (t:
   const rec = useRef<any>(null);
   useEffect(() => () => { try { rec.current?.abort(); } catch { /* rien */ } }, []);
   if (!SR) return null;
-  function start() {
-    setErr('');
+  const HELP_MIC = 'Micro bloqué pour ce site. Touchez le cadenas (ou ⋮ > Infos du site) à côté de l’adresse > Autorisations > Micro > Autoriser, puis actualisez la page.';
+  function listen() {
     try {
       const r = new SR();
       r.lang = 'fr-FR'; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
@@ -99,10 +99,36 @@ export function DictateButton({ onText, current = '', max = 300 }: { onText: (t:
         const said = String(e.results?.[0]?.[0]?.transcript || '').trim();
         if (said) onText(((current ? current + ' ' : '') + said).slice(0, max));
       };
-      r.onerror = (e: any) => { setOn(false); setErr(e?.error === 'not-allowed' ? 'Micro refusé : autorisez le micro pour ce site.' : e?.error === 'no-speech' ? 'Rien entendu, réessayez.' : 'Dictée indisponible.'); };
+      r.onerror = (e: any) => {
+        setOn(false);
+        const c = e?.error;
+        setErr(c === 'not-allowed' ? HELP_MIC
+          : c === 'service-not-allowed' ? 'Le service vocal du téléphone est désactivé ou indisponible. Vérifiez que l’appli « Google » est activée et à jour, puis réessayez.'
+          : c === 'audio-capture' ? 'Aucun micro détecté sur ce téléphone.'
+          : c === 'network' ? 'Pas de connexion Internet : la dictée en a besoin.'
+          : c === 'no-speech' ? 'Rien entendu, réessayez.'
+          : c === 'aborted' ? ''
+          : 'Dictée indisponible (' + String(c || 'inconnue') + ').');
+      };
       r.onend = () => setOn(false);
       rec.current = r; r.start(); setOn(true);
     } catch { setOn(false); setErr('Dictée indisponible.'); }
+  }
+  async function start() {
+    setErr('');
+    // Demande d'abord l'autorisation du micro : c'est ce qui fait apparaître la fenêtre « Autoriser le micro ».
+    try {
+      if (navigator.mediaDevices?.getUserMedia) {
+        const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+        st.getTracks().forEach(t => t.stop());
+      }
+    } catch (e: any) {
+      const n = e?.name;
+      if (n === 'NotFoundError' || n === 'DevicesNotFoundError') { setErr('Aucun micro détecté sur ce téléphone.'); return; }
+      if (n === 'NotReadableError') { setErr('Le micro est utilisé par une autre application. Fermez-la et réessayez.'); return; }
+      setErr(HELP_MIC); return;
+    }
+    listen();
   }
   return <span>
     <button type="button" className="ghost" aria-label={on ? 'Arrêter la dictée' : 'Dicter à la voix'}

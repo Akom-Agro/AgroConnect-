@@ -431,3 +431,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 ## Correctif duly-56 (20/12/2026) — Micro sur toutes les remarques
 - CONSTAT (capture du promoteur, 22:59) : le bouton « 🎤 Dicter » n'existait que sous « Ce que vous avez constaté » ; le champ « Remarque » du cycle n'en avait pas. Ajouté sous toutes les remarques : cycle, récolte, observation, travaux (2), alimentation et soins du troupeau. Bouton « Écouter » rendu plus petit et plus transparent (il masquait du texte).
 - NON testé : vrai micro du téléphone.
+
+
+## Correctif duly-57 (21/12/2026) — Micro : demande d'autorisation et messages précis
+- CONSTAT (capture du promoteur, 05:10) : « Dicter » affichait « Micro refusé » sans jamais montrer la fenêtre d'autorisation ; « Écouter » (voix) fonctionnait. Le code d'erreur « not-allowed » regroupait plusieurs causes.
+- Corrigé (src/speak.tsx) : le bouton demande d'abord l'autorisation du micro (getUserMedia) pour faire apparaître la fenêtre du navigateur ; messages distincts : micro bloqué pour le site (avec le chemin cadenas > Autorisations > Micro), service vocal Google indisponible, aucun micro, micro occupé, pas d'Internet.
+- NON testé sur le vrai téléphone. Si le micro du site a été refusé auparavant, il faut l'autoriser à la main dans les réglages du site.
