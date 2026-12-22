@@ -711,3 +711,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Testé avec un compte producteur (annulé) : rejeu, référence libre, simulation, changement de statut, interrupteur, écriture dans les paiements boutique / marché : refusés ; demande normale acceptée. Migration : docs/migration_v4_28_securite_paiement_pro.sql.
 - À revérifier avant l'ouverture publique : sim_enabled=false ; montant des demandes manuelles encore fourni par le navigateur (à contrôler avant toute validation par l'admin).
 - Vente groupée de test : commande essayée à blanc avec le super admin (50 kg = 1 500 FCFA), paiement Notch pas encore essayé.
+
+
+## Lot duly-97 / V4-29 (22/12/2026) — Montant PRO fixé par le serveur
+- Corrige le point restant du lot 96 : le navigateur envoyait le montant d'une demande PRO manuelle (la commission de parrainage est calculée dessus). Un déclencheur (guard_payment_amount) impose désormais montant et devise d'après pricing_config et le pays du profil ; objet limité à « abonnement_pro », période obligatoire. Les fonctions serveur (Notch Pay) ne sont pas touchées.
+- Testé en base (annulé) : montant 1 et 999 999 999 remplacés par 2 000 et 18 000 FCFA ; « France » = 4 EUR ; « Guinée Équatoriale » = local ; super admin peut choisir l'international ; sans période ou autre objet = refusé. Les demandes déjà en base avaient des montants conformes au tarif.
+- Correction du lot 95 : l'offre groupée de test (4552c981) est rattachée à l'exploitation « Chat de Bad John » (autre producteur), pas à AKOM. À purger avec son engagement.
+
