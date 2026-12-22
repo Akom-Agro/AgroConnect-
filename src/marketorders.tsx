@@ -3,17 +3,18 @@
 // un prix, un taux ou un montant ; le stock est réservé 24 h ; le paiement réel reste fermé au public tant que live_enabled=false.
 // Tous les textes saisis sont affichés en texte brut.
 import React, { useCallback, useEffect, useState } from 'react';
+import { DepositBlock, DepositPreview } from './deposit';
 
 type DB = any;
 const fcfa = (n: number | string | null | undefined) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
 const fdate = (s: string | null) => (s ? new Date(s).toLocaleDateString('fr-FR') : '');
 const errText = (e: any): string => String(e?.message || e || 'Erreur').replace(/^.*?:\s*/, '').slice(0, 240);
-const STATUS: Record<string, string> = { cree: 'En attente de paiement', paye: 'Payée — à expédier', expediee: 'Expédiée', livree: 'Livrée — à confirmer', recue: 'Reçue', litige: 'En litige', annulee: 'Annulée', remboursee: 'Remboursée' };
+const STATUS: Record<string, string> = { cree: 'En attente de paiement', avance_payee: 'Avance reçue — commande confirmée', paye: 'Payée — à expédier', expediee: 'Expédiée', livree: 'Livrée — à confirmer', recue: 'Reçue', litige: 'En litige', annulee: 'Annulée', remboursee: 'Remboursée' };
 const PAYOUT: Record<string, string> = { non_du: '—', a_verser: 'À reverser au vendeur', verse: 'Reversé', retenu: 'Retenu (litige)' };
 const box: React.CSSProperties = { padding: 9, border: '1px solid #dfe8e2', borderRadius: 10, width: '100%' };
 
 async function payFn(db: DB, action: string, orderId: string) {
-  const { data, error } = await db.functions.invoke('notchpay-create', { body: { action, order_id: orderId } });
+  const { data, error } = await db.functions.invoke('notchpay-order', { body: { action, order_id: orderId } });
   let m = '';
   if (error || !data?.ok) {
     m = data?.error || 'Paiement impossible pour le moment.';
@@ -28,13 +29,16 @@ export function MarketOrderBox({ db, listing, userId, role, onOrdered }: { db: D
   const [left, setLeft] = useState<number | null>(null);
   const [qty, setQty] = useState('1'); const [addr, setAddr] = useState(''); const [phone, setPhone] = useState(''); const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState('');
+  const [accept, setAccept] = useState(false); const [needAccept, setNeedAccept] = useState(false);
   const unit = listing.sale_unit || 'kg';
   const w = unit === 'kg' ? 1 : unit === 'tonne' ? 1000 : Number(listing.unit_weight_kg || 0);
   const unitPrice = w > 0 ? Math.round(Number(listing.price_per_kg) * w) : 0;
   const n = Math.floor(Number(qty));
   const total = unitPrice * (n > 0 ? n : 0);
   const mine = listing.seller_id === userId;
-  const eligible = !mine && role !== 'ouvrier' && ['FCFA', 'XAF'].includes(String(listing.currency || 'FCFA')) && listing.status === 'disponible_maintenant' && w > 0;
+  const eligible = !mine && role !== 'ouvrier' && ['FCFA', 'XAF'].includes(String(listing.currency || 'FCFA')) && ['disponible_maintenant', 'prochainement', 'programmee'].includes(listing.status) && w > 0;
+  const preorder = listing.status !== 'disponible_maintenant' || (!!listing.available_from && listing.available_from > new Date().toISOString().slice(0, 10));
+  useEffect(() => { if (!open) return; (async () => { const { data } = await db.from('deposit_config').select('enabled').eq('id', 1).maybeSingle(); setNeedAccept(!!data?.enabled); })(); }, [open, db]);
   useEffect(() => {
     if (!open) return;
     (async () => { const { data } = await db.rpc('market_units_left', { p_listing: listing.id }); setLeft(typeof data === 'number' ? data : null); })();
@@ -46,6 +50,7 @@ export function MarketOrderBox({ db, listing, userId, role, onOrdered }: { db: D
     if (left !== null && n > left) { setMsg(`Il ne reste que ${left} ${unit} disponible(s).`); return; }
     if (addr.trim().length < 5) { setMsg('Indiquez l’adresse ou le lieu de livraison.'); return; }
     if (phone.trim().length < 6) { setMsg('Indiquez un téléphone de livraison.'); return; }
+    if (needAccept && !accept) { setMsg('Cochez « J’accepte ces conditions d’avance ».'); return; }
     setBusy(true);
     const { error } = await db.rpc('market_place_order', { p_listing: listing.id, p_qty: n, p_address: addr.trim(), p_phone: phone.trim(), p_note: note.trim() || null });
     setBusy(false);
@@ -60,12 +65,13 @@ export function MarketOrderBox({ db, listing, userId, role, onOrdered }: { db: D
     <label style={{ fontSize: 12 }}>Téléphone de livraison<input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Ex. 6XX XX XX XX" maxLength={30} inputMode="tel" autoComplete="tel" style={box} /></label>
     <label style={{ fontSize: 12 }}>Note pour le vendeur (facultatif)<input value={note} onChange={e => setNote(e.target.value)} placeholder="Ex. livrer le matin" maxLength={500} style={box} /></label>
     <p style={{ margin: 0 }}>Total à payer : <b>{fcfa(total)}</b> <small className="muted">(frais du prestataire de paiement en plus, à votre charge)</small></p>
+    <DepositPreview db={db} total={total} preorder={preorder} accepted={accept} onAccept={setAccept} />
     {msg && <div className="notice">{msg}</div>}
     <div className="row" style={{ gap: 8, justifyContent: 'flex-start' }}>
       <button className="primary" disabled={busy}>{busy ? 'Envoi…' : 'Passer la commande'}</button>
       <button type="button" className="secondary" onClick={() => setOpen(false)}>Fermer</button>
     </div>
-    <small className="muted">La commande réserve le stock 24 h. Vous la réglez ensuite dans « Mes commandes ».</small>
+    <small className="muted">Payez l’avance sous 24 h dans « Mes commandes », sinon le stock est libéré.</small>
   </form>;
 }
 
@@ -103,12 +109,14 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
     {o.payment_reference && adm && <p className="muted">Référence de paiement : {o.payment_reference}</p>}
     {o.status === 'remboursee' && adm && <RefundPanel db={db} kind="market" orderId={o.id} />}
     {o.status === 'remboursee' && isBuyer && !adm && <p className="muted">Commande remboursée. Le remboursement peut demander plusieurs jours ouvrés pour arriver sur votre compte Mobile Money.</p>}
+    <DepositBlock db={db} o={o} kind="market" userId={userId} isAdmin={adm} isSuper={adm} reload={reload} />
     {o.payout_reference && <p className="muted">Référence du reversement : {o.payout_reference}</p>}
     {o.dispute_note && <p className="muted">Litige : {o.dispute_note}</p>}
     {msg && <div className="notice">{msg}</div>}
     <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap', marginTop: 8 }}>
-      {isBuyer && o.status === 'cree' && <button className="primary" disabled={busy} onClick={payOnline}>Payer en ligne</button>}
-      {isBuyer && o.status === 'cree' && <button className="secondary" disabled={busy} onClick={checkPay}>Vérifier mon paiement</button>}
+      {isBuyer && o.status === 'cree' && <button className="primary" disabled={busy} onClick={payOnline}>{o.deposit_amount ? `Payer l’avance (${fcfa(o.deposit_amount)})` : 'Payer en ligne'}</button>}
+      {isBuyer && o.status === 'avance_payee' && <button className="primary" disabled={busy} onClick={payOnline}>Payer le solde ({fcfa(o.gross_amount - o.deposit_amount)})</button>}
+      {isBuyer && ['cree', 'avance_payee'].includes(o.status) && <button className="secondary" disabled={busy} onClick={checkPay}>Vérifier mon paiement</button>}
       {(isBuyer || adm) && o.status === 'cree' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Annuler cette commande ?') && act('annuler')}>Annuler</button>}
       {(isBuyer || adm) && ['expediee', 'livree'].includes(o.status) && <button className="primary" disabled={busy} onClick={() => window.confirm('Confirmer que vous avez bien reçu la commande ? Le vendeur sera alors payé.') && act('recevoir')}>J'ai reçu la commande</button>}
       {(isSeller || adm) && o.status === 'paye' && <button className="primary" disabled={busy} onClick={() => act('expedier')}>Marquer expédiée</button>}
@@ -166,7 +174,7 @@ export function useMarketReturn(db: DB, onReturn: (flash: string) => void) {
 // Remboursement réel via Notch Pay (lot 94) : affiché au super admin sur une commande « remboursée » (marché ou boutique).
 const RSTATE: Record<string, string> = { none: 'Aucun remboursement demandé à Notch Pay', pending: 'Demandé à Notch Pay (en attente)', processing: 'En cours de traitement chez Notch Pay', complete: 'Remboursé par Notch Pay (le client peut attendre jusqu’à 7 jours ouvrés)', failed: 'Refusé ou échoué' };
 export function RefundPanel({ db, kind, orderId }: { db: DB; kind: 'shop' | 'market' | 'coop'; orderId: string }) {
-  const [state, setState] = useState('…'); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
+  const [state, setState] = useState('…'); const [remaining, setRemaining] = useState(0); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const call = useCallback(async (action: string) => {
     const { data, error } = await db.functions.invoke('notchpay-refund', { body: { action, kind, order_id: orderId } });
     let m = '';
@@ -174,14 +182,14 @@ export function RefundPanel({ db, kind, orderId }: { db: DB; kind: 'shop' | 'mar
       m = data?.error || 'Remboursement impossible pour le moment.';
       try { const j = await (error as any)?.context?.json?.(); if (j?.error) m = j.error + (j.detail ? ' (' + j.detail + ')' : ''); } catch { /* ignore */ }
     }
-    return { state: data?.state as string | undefined, msg: m };
+    return { state: data?.state as string | undefined, remaining: Number(data?.remaining || 0), msg: m };
   }, [db, kind, orderId]);
-  useEffect(() => { (async () => { const r = await call('refund_status'); setState(r.state || 'none'); if (r.msg) setMsg(r.msg); })(); }, [call]);
+  useEffect(() => { (async () => { const r = await call('refund_status'); setState(r.state || 'none'); setRemaining(r.remaining); if (r.msg) setMsg(r.msg); })(); }, [call]);
   async function run(action: string) {
     if (busy) return; setBusy(true); setMsg('');
     const r = await call(action);
     setBusy(false);
-    if (r.state) setState(r.state);
+    if (r.state) { setState(r.state); setRemaining(r.remaining); }
     if (r.msg) setMsg(r.msg);
   }
   const done = ['pending', 'processing', 'complete'].includes(state);
@@ -189,7 +197,7 @@ export function RefundPanel({ db, kind, orderId }: { db: DB; kind: 'shop' | 'mar
     <b>Remboursement du client :</b> {RSTATE[state] || state}
     {msg && <div style={{ marginTop: 6 }}>{msg}</div>}
     <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap', marginTop: 8 }}>
-      {!done && state !== '…' && <button className="primary" disabled={busy} onClick={() => window.confirm('Demander à Notch Pay de rembourser le client maintenant ?') && run('refund')}>Rembourser via Notch Pay</button>}
+      {(!done || remaining > 0) && state !== '…' && <button className="primary" disabled={busy} onClick={() => window.confirm('Demander à Notch Pay de rembourser le client maintenant ?') && run('refund')}>{done ? 'Rembourser le second paiement' : 'Rembourser via Notch Pay'}</button>}
       {done && state !== 'complete' && <button className="secondary" disabled={busy} onClick={() => run('refund_status')}>Actualiser l’état</button>}
     </div>
     <small className="muted">Les frais de Notch Pay payés par le client ne sont en général pas remboursés.</small>

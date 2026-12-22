@@ -28,7 +28,7 @@ export function Cooperative({ db, profile, sector, setToast }: { db: DB; profile
       <button className={tab === 'cmd' ? 'selected' : ''} onClick={() => setTab('cmd')}>Commandes groupées</button>
       <button className={tab === 'echanges' ? 'selected' : ''} onClick={() => setTab('echanges')}>Échanges</button>
     </div>
-    {tab === 'offres' ? <CoopOffers db={db} profile={profile} sector={sector} setToast={setToast} onOrdered={() => { setFlash('Commande enregistrée. Réglez-la ici avec « Payer en ligne ».'); setTab('cmd'); }} />
+    {tab === 'offres' ? <CoopOffers db={db} profile={profile} sector={sector} setToast={setToast} onOrdered={() => { setFlash('Commande enregistrée. Payez l’avance ici avec « Payer l’avance » (réservation 24 h).'); setTab('cmd'); }} />
       : tab === 'cmd' ? <CoopOrders db={db} userId={profile.id} isAdmin={isAdminRole(profile.role)} flash={flash} />
       : <CoopPosts db={db} profile={profile} sector={sector} setToast={setToast} />}
   </>;
