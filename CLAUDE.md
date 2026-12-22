@@ -799,3 +799,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Écran : date limite affichée, « Annulée (non payée à temps) » avec « Vérifier mon paiement ».
 - CGV boutique complétées (version projet-2026-12-22d, à valider par le juriste).
 - Testé en transaction annulée : 24 h, 72 h, lignes en double, reprise tardive, plus de stock, annulation manuelle, rejeu, droits. Navigateur 390 px (fausse base). NON testé : paiement Notch réel tardif, téléphone du promoteur.
+
+## Lot duly-108 / V4-35 (22/12/2026) — Montant minimum de paiement (100 FCFA)
+- CONSTAT (capture du promoteur, 19:04) : avance de 9 FCFA refusée par la page Notch Pay (« Moyen de paiement indisponible »). La documentation Notch indique 100 FCFA minimum pour MTN et Orange Cameroun. Cause probable, non prouvée : le mode test a accepté 18 et 30 FCFA.
+- Base (APPLIQUÉE, docs/migration_v4_35_montant_minimum_paiement.sql) : deposit_config.min_payment = 100 ; déclencheur différé order_min_payment sur shop_orders, market_orders, coop_orders : refuse la commande si le total, l'avance ou le solde est sous le minimum. Aucun changement d'écran (le message du serveur s'affiche).
+- Testé en transaction annulée : vente groupée à 30 FCFA/kg : 1, 6, 11 kg refusés, 12 kg accepté ; Boutique 40 refusé, 500 accepté ; marché valide accepté.
+- Les commandes déjà créées ne sont pas touchées (7a1543af avance 9, 0a057ef3 solde 42 : données de test).
+- NON testé : message à l'écran sur le téléphone.
