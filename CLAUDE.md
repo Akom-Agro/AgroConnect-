@@ -730,3 +730,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CORRECTIF : l'écran Notifications ne filtrait pas par compte ; l'administrateur (autorisé à tout lire par la règle RLS) y voyait les notifications des autres et pouvait les marquer lues. Filtré par user_id côté écran ; la règle RLS n'est pas modifiée.
 - Limites : cloche dans l'application seulement (pas de notification push, SMS ni e-mail) ; le point se met à jour au changement d'écran ; pas de notification à la création d'une commande non payée ; écran non testé sur téléphone.
 
+
+
+## Lot duly-100 (22/12/2026) — Cloche visible, formulaires de commande, icônes des ventes groupées
+- VALIDÉ (promoteur, 15:32-15:38 + vérifié en base) : première vente groupée payée de bout en bout en sandbox (commande be8a2d7f, 30 FCFA) : payée → expédiée → livrée → reçue, reversement « à reverser » ; fait CFE « traité » en 3 s ; 6 notifications créées.
+- CONSTAT (captures) : aucun point sur la cloche malgré des notifications non lues ; le téléphone saisi dans la case « Note » (cases sans titre) ; carré vide à la place de l'image sur les ventes groupées (design-choisi.css masquait les symboles).
+- Corrigé : pastille avec le nombre sur la cloche, relue toutes les 20 s tant que l'application est visible (cause exacte de l'absence non confirmée : le compteur n'était lu qu'au changement d'écran) ; titres au-dessus des cases Adresse / Téléphone / Note (marché et ventes groupées) ; illustration de la culture sur les ventes groupées ; symboles des autres cartes de nouveau visibles.
+- Contrôle : build OK ; testé dans un navigateur à 390 px avec une fausse base (pastille après 20 s sans changer d'écran, titres, image, pas de débordement). NON testé sur le téléphone.
+- Remboursement API Notch : toujours 403 avec une clé privée ; question à poser à Notch Pay (hello@notchpay.co), référence trx.test_aUk7hKMN2jHSM3jQQWHZ9gmM.

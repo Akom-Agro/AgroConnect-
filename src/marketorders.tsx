@@ -56,9 +56,9 @@ export function MarketOrderBox({ db, listing, userId, role, onOrdered }: { db: D
   return <form onSubmit={submit} style={{ display: 'grid', gap: 6, marginTop: 8 }}>
     <p className="muted" style={{ margin: 0 }}>Prix : <b>{fcfa(unitPrice)}</b> / {unit}{left !== null ? ` · ${left} disponible(s)` : ''}</p>
     <label style={{ fontSize: 12 }}>Quantité ({unit})<input type="number" min={1} max={100000} step={1} value={qty} onChange={e => setQty(e.target.value)} style={box} /></label>
-    <input value={addr} onChange={e => setAddr(e.target.value)} placeholder="Adresse ou lieu de livraison" maxLength={300} style={box} />
-    <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="Téléphone pour la livraison" maxLength={30} inputMode="tel" style={box} />
-    <input value={note} onChange={e => setNote(e.target.value)} placeholder="Note pour le vendeur (facultatif)" maxLength={500} style={box} />
+    <label style={{ fontSize: 12 }}>Adresse de livraison<input value={addr} onChange={e => setAddr(e.target.value)} placeholder="Ville, quartier, repère" maxLength={300} style={box} /></label>
+    <label style={{ fontSize: 12 }}>Téléphone de livraison<input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Ex. 6XX XX XX XX" maxLength={30} inputMode="tel" autoComplete="tel" style={box} /></label>
+    <label style={{ fontSize: 12 }}>Note pour le vendeur (facultatif)<input value={note} onChange={e => setNote(e.target.value)} placeholder="Ex. livrer le matin" maxLength={500} style={box} /></label>
     <p style={{ margin: 0 }}>Total à payer : <b>{fcfa(total)}</b> <small className="muted">(frais du prestataire de paiement en plus, à votre charge)</small></p>
     {msg && <div className="notice">{msg}</div>}
     <div className="row" style={{ gap: 8, justifyContent: 'flex-start' }}>

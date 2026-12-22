@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CoopOrderBox, CoopOrders, useCoopReturn } from './cooporders';
+import { ArtPic } from './art';
 
 type DB = any;
 type Sector = 'agriculture' | 'elevage';
@@ -117,7 +118,7 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
       const t = totals[o.id] || { kg: 0, n: 0 };
       const target = Number(o.target_volume_kg) || 0;
       const pct = target > 0 ? Math.min(100, Math.round((t.kg / target) * 100)) : 0;
-      return <div className="tender" key={o.id}><div className="cropicon">🤝</div><div className="tendermain">
+      return <div className="tender" key={o.id}><div className="cropicon"><ArtPic name={o.crops?.name || o.livestock_types?.name} livestock={!o.crops?.name && !!o.livestock_types?.name} /></div><div className="tendermain">
         <span className={'badge ' + (o.status === 'ouvert' ? 'green' : '')}>{o.status === 'ouvert' ? 'OUVERTE' : o.status.toUpperCase()}</span>{o.is_demo && <span className="badge"> DÉMO</span>}
         <h3>{label} • objectif {target.toLocaleString('fr-FR')} kg</h3>
         <p>{o.price_per_kg ? `${Number(o.price_per_kg).toLocaleString('fr-FR')} FCFA/kg • ` : ''}{o.payment_terms || 'Conditions à préciser'}{o.harvest_date ? ` • récolte ${fmt(o.harvest_date)}` : ''}</p>{o.description && <p>{o.description}</p>}
