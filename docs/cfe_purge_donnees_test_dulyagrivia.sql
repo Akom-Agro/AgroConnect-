@@ -10,6 +10,7 @@ begin;
   alter table evenements_recus disable trigger evt_immuable;
   delete from ecritures      where plateforme = 'DULYAGRIVIA';
   delete from abonnements_cfe where plateforme = 'DULYAGRIVIA';
+  do $$ begin if to_regclass('public.avances_cfe') is not null then delete from public.avances_cfe where plateforme = 'DULYAGRIVIA'; end if; end $$;
   delete from ventes_boutique_cfe     where plateforme = 'DULYAGRIVIA';
   delete from commissions_vente_cfe   where plateforme = 'DULYAGRIVIA';
   delete from paiements_cfe   where plateforme = 'DULYAGRIVIA';

@@ -806,3 +806,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Testé en transaction annulée : vente groupée à 30 FCFA/kg : 1, 6, 11 kg refusés, 12 kg accepté ; Boutique 40 refusé, 500 accepté ; marché valide accepté.
 - Les commandes déjà créées ne sont pas touchées (7a1543af avance 9, 0a057ef3 solde 42 : données de test).
 - NON testé : message à l'écran sur le téléphone.
+
+## Lot duly-109 / V4-36 (22/12/2026) — Faits CFE des avances (préparé ; ÉTEINT)
+- CONSTAT : une avance reçue ou rendue ne produisait aucun fait CFE, contrairement à la demande du 21/12 (tout fait financier part automatiquement).
+- Agrivia (APPLIQUÉE, docs/migration_v4_36_faits_cfe_avances.sql) : cfe_config.avances_actif=false ; faits order_deposit_paid / order_deposit_refunded ; cfe_activer_avances() (non appelable par les utilisateurs) allume et rattrape les avances détenues. Testé en transaction annulée : éteint = aucun fait ; rattrapage ; rejeu sans doublon ; reçue puis rendue ; solde payé = vente au total ; avance conservée = vente au montant de l'avance ; marché et ventes groupées.
+- CFE (NON APPLIQUÉE, docs/cfe_migration_13_agrivia_avances.sql) : compte AVANCE_CLIENT, table avances_cfe, avance imputée sur la vente. Raison : le connecteur Supabase n'a pas accès au projet CFE (« permission refusée »). Testée seulement sur une base locale reconstituée (cfe_12 + cfe_13 avec des tables simplifiées) : scénarios équilibrés. À relire contre les fonctions en ligne avant application (voir l'en-tête du fichier).
+- Ordre obligatoire : appliquer cfe_13 sur le CFE, PUIS select public.cfe_activer_avances(); sur AgroConnect.
