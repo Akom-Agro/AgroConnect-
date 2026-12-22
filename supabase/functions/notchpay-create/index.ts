@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
     if (body.action === 'shop_pay' || body.action === 'shop_verify') {
       const oid = String(body.order_id || '');
       if (!/^[0-9a-f-]{36}$/.test(oid)) return json({ error: 'Commande invalide' }, 400);
-      const { data: o } = await admin.from('shop_orders').select('id,buyer_id,status,payment_status,gross_amount').eq('id', oid).maybeSingle();
+      const { data: o } = await admin.from('shop_orders').select('id,buyer_id,status,payment_status,gross_amount,created_at').eq('id', oid).maybeSingle();
       if (!o || o.buyer_id !== u.user.id) return json({ error: 'Commande introuvable' }, 404);
       if (body.action === 'shop_verify') {
         if (o.payment_status === 'paye') return json({ ok: true, state: 'successful' });
@@ -77,6 +77,8 @@ Deno.serve(async (req) => {
           if (paid && Math.abs(paid - Number(sp.amount)) > 0.5) { await admin.from('audit_logs').insert({ user_id: u.user.id, action: 'notchpay_amount_mismatch', table_name: 'shop_payments', record_id: sp.id, details: { expected: sp.amount, got: paid } }); return json({ ok: true, state: 'pending' }); }
           const { data: res } = await admin.rpc('shop_mark_paid_system', { p_order: o.id, p_ref: sp.provider_reference, p_amount: sp.amount });
           if (res === 'ok' || res === 'deja_paye') { await admin.from('shop_payments').update({ status: 'successful', updated_at: new Date().toISOString() }).eq('id', sp.id); return json({ ok: true, state: 'successful' }); }
+          // Argent reçu mais commande annulée et non reprise : on enregistre le paiement, le remboursement est à faire.
+          if (res === 'expiree_a_rembourser' || res === 'etat_incompatible') { await admin.from('shop_payments').update({ status: 'successful', updated_at: new Date().toISOString() }).eq('id', sp.id); return json({ ok: true, state: 'refund_due' }); }
           return json({ ok: true, state: 'pending', detail: String(res) });
         }
         if (['failed', 'canceled', 'cancelled', 'expired'].includes(st)) { await admin.from('shop_payments').update({ status: st === 'failed' ? 'failed' : 'cancelled', updated_at: new Date().toISOString() }).eq('id', sp.id); return json({ ok: true, state: st === 'failed' ? 'failed' : 'cancelled' }); }
@@ -85,6 +87,7 @@ Deno.serve(async (req) => {
       if (!gw?.live_enabled && !isSuper) return json({ error: 'Le paiement en ligne n’est pas encore ouvert.' }, 403);
       if (!secret) return json({ error: 'Passerelle non configurée : la clé PUBLIQUE Notch Pay (pk_…) est absente.' }, 503);
       if (o.status !== 'cree' || o.payment_status !== 'a_payer') return json({ error: 'Cette commande ne peut plus être payée.' }, 400);
+      if (Date.now() - new Date(o.created_at).getTime() > 24 * 3600 * 1000) return json({ error: 'Cette commande a plus de 24 heures. Passez une nouvelle commande.' }, 400);
       const amt = Number(o.gross_amount);
       if (!(amt > 0)) return json({ error: 'Montant invalide' }, 500);
       // Un seul paiement en attente à la fois : les anciens sont clos.

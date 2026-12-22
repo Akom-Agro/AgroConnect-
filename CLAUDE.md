@@ -790,3 +790,12 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Base (APPLIQUÉE, docs/migration_v4_33_reversement_bloque_delai_reclamation.sql) : déclencheur b_guard_payout_claim. Non concernés : avance conservée (jamais livrée), commande avec réclamation déjà tranchée, Boutique.
 - Testé en transaction annulée : refus dans le délai (marché et groupée), accepté après le délai, après réclamation tranchée et pour une avance conservée. Navigateur 390 px (fausse base, les deux écrans) : bouton masqué avec la date, visible sinon.
 - CGU 6 bis complétées (version projet-2026-12-22c, à valider par le juriste).
+
+
+## Lot duly-107 / V4-34 (22/12/2026) — Boutique : une commande non payée libère le stock
+- CONSTAT : une commande Boutique non payée gardait le stock bloqué sans limite.
+- Base (APPLIQUÉE, docs/migration_v4_34_boutique_commandes_impayees.sql) : colonne shop_orders.expired_at ; shop_release_expired() (non appelable par les utilisateurs) annule après 24 h, ou 72 h si un paiement lancé attend confirmation, et remet le stock ; tâche pg_cron « shop-release-expired » toutes les heures (dans la base du site). Paiement arrivé après annulation : commande reprise si le produit est encore disponible, sinon alerte au super admin (rembourser à la main dans Notch Pay).
+- Fonction notchpay-create redéployée (v25) : refuse de payer une commande de plus de 24 h ; état « refund_due » si l'argent arrive sur une commande impossible à reprendre.
+- Écran : date limite affichée, « Annulée (non payée à temps) » avec « Vérifier mon paiement ».
+- CGV boutique complétées (version projet-2026-12-22d, à valider par le juriste).
+- Testé en transaction annulée : 24 h, 72 h, lignes en double, reprise tardive, plus de stock, annulation manuelle, rejeu, droits. Navigateur 390 px (fausse base). NON testé : paiement Notch réel tardif, téléphone du promoteur.

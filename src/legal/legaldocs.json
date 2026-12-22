@@ -1,5 +1,5 @@
 {
-  "version": "projet-2026-12-22c",
+  "version": "projet-2026-12-22d",
   "status": "PROJET DE RÉDACTION — à faire valider par un juriste avant toute application. Ce texte ne constitue pas un avis juridique.",
   "placeholders": "Les éléments entre crochets [ÀCOMPLÉTER] sont à renseigner par l'éditeur ; les points marqués [À DÉCIDER] sont des choix commerciaux ou juridiques non arrêtés.",
   "docs": [
@@ -230,7 +230,7 @@
         {
           "h": "3. Paiement",
           "p": [
-            "Tous les achats de la boutique se paient en ligne, par Mobile Money ou autre moyen proposé par le prestataire de paiement (Notch Pay). Après avoir passé commande, vous touchez « Payer en ligne » dans « Mes commandes » et vous êtes dirigé vers la page de paiement sécurisée du prestataire. DulyAgrivia ne voit ni ne conserve votre code secret ni les données de votre moyen de paiement.",
+            "Tous les achats de la boutique se paient en ligne, par Mobile Money ou autre moyen proposé par le prestataire de paiement (Notch Pay). Après avoir passé commande, vous touchez « Payer en ligne » dans « Mes commandes » et vous êtes dirigé vers la page de paiement sécurisée du prestataire. DulyAgrivia ne voit ni ne conserve votre code secret ni les données de votre moyen de paiement. Une commande non payée réserve le stock pendant 24 heures, puis elle est annulée (72 heures au plus si un paiement lancé attend sa confirmation). Un paiement reçu après l'annulation réactive la commande si le produit est encore disponible ; sinon il est remboursé.",
             "Le montant à payer est celui calculé par le serveur au moment de la commande ; il ne peut pas être modifié depuis votre téléphone. La commande est confirmée automatiquement dès que le prestataire confirme le paiement et que le montant correspond. Si le paiement échoue, est annulé ou expire, la commande reste « à payer » : vous pouvez réessayer ou l'annuler.",
             "Un paiement validé ne peut pas être modifié ensuite : seule une procédure de remboursement tracée est possible. Une confirmation manuelle par l'administration, sur présentation d'une référence de paiement, n'est qu'un secours exceptionnel (par exemple panne du prestataire) et reste tracée. [À DÉCIDER : délai de paiement avant annulation automatique de la commande et remise du stock]."
           ]
