@@ -100,7 +100,7 @@ a.secondary{text-decoration:none}
 
 /* ---------- Illustrations de cultures / animaux (lot 42) ---------- */
 .artsvg,.artphoto{display:block;width:100%;height:100%;object-fit:cover}
-.fieldimage,.fieldphoto,.cropicon{overflow:hidden;padding:0;font-size:0}
+.fieldimage,.fieldphoto,.cropicon{overflow:hidden;padding:0}
 .fieldimage{width:94px;height:100px;border-radius:14px}
 .fieldphoto{width:92px;height:92px;border-radius:18px}
 .cropicon{border-radius:12px}
@@ -154,3 +154,6 @@ a.secondary{text-decoration:none}
 html,body{max-width:100%;overflow-x:clip}
 .content{min-width:0;max-width:100%}
 .content img,.content video,.content canvas{max-width:100%}
+
+/* Nombre de notifications non lues sur la cloche */
+.topbar .iconbtn .bellcount{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;box-sizing:border-box;padding:0 4px;border-radius:10px;border:2px solid #fff;background:#dc2626;color:#fff;font-size:11px;font-weight:700;line-height:16px;text-align:center}
