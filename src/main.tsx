@@ -1,5 +1,6 @@
 import { HerdLedger } from './herdledger';
 import { AdminAudit } from './adminaudit';
+import { CfeControl } from './cfecontrol';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient, type Session, type User } from '@supabase/supabase-js';
@@ -740,6 +741,7 @@ function AdminCfe(){
   <p className="muted">Journal en ajout seulement. Interrupteur actuel : <b>{on?'ALLUMÉ':'éteint'}</b>. À envoyer : {cnt.a_envoyer||0} · envoyés : {cnt.envoye||0} · en échec : {cnt.echec||0}. Le CFE doit aussi avoir activé la plateforme DULYAGRIVIA et reçu le secret de signature.</p>
   {msg&&<div className="notice">{msg}</div>}
   <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="secondary" disabled={busy} onClick={toggle}>{on?'Éteindre l’envoi':'Allumer l’envoi'}</button><button className="secondary" disabled={busy||!on} onClick={send}>Envoyer maintenant</button></div>
+  {supabase&&<CfeControl db={supabase}/>}
  </div></div>}
 function AdminAccountRequests(){
  const [rows,setRows]=useState<any[]>([]);const [names,setNames]=useState<Record<string,string>>({});const [msg,setMsg]=useState('');const [busy,setBusy]=useState(false);
