@@ -168,8 +168,8 @@ function Catalogue({ db, userId, canBuy, sector, onOrdered }: { db: DB; userId: 
   }
 
   return <>
-    <div className="searchrow">
-      <div className="search">⌕<input value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher un produit ou un partenaire…" /></div>
+    <div className="searchrow shopfilters">
+      <div className="search">⌕<input value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher un produit…" aria-label="Rechercher un produit ou un partenaire" /></div>
       <select value={cat} onChange={e => setCat(e.target.value)} style={{ padding: 10, borderRadius: 12, border: '1px solid #dfe8e2' }} aria-label="Catégorie">
         <option value="">Toutes les catégories</option>
         {SHOP_CATEGORIES.map(c => <option key={c[0]} value={c[0]}>{c[1]}</option>)}

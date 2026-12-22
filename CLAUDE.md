@@ -756,3 +756,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Ajout : src/update.tsx (bandeau « Une nouvelle version est disponible » + « Mettre à jour »). Compare les fichiers principaux (code et style) chargés avec ceux de la page d'accueil du serveur, au retour sur l'application et toutes les 5 min. Pas de rechargement sans que la personne touche le bouton.
 - Testé dans un navigateur à 390 px : même version = pas de bandeau ; nouveau code ou nouveau style = bandeau ; le toucher recharge ; pas de débordement.
 - Limite : les pages ouvertes AVANT cette mise en ligne n'ont pas encore le bandeau (fermer et rouvrir une dernière fois). Non testé sur le téléphone ; hors ligne : rien ne s'affiche.
+
+
+## Lot duly-103 (22/12/2026) — Filtres de la Boutique et onglets de la Place de marché
+- CONSTAT (captures du promoteur, 17:04-17:05) : listes de la Boutique écrasées (« To ») sur l'application, recherche réduite à une petite case en version ordinateur, onglet « Ventes groupées » coupé.
+- CAUSES : la règle commune donnait 100 % de largeur à chaque liste sur une seule ligne ; les onglets avaient une largeur « au contenu », qui empêchait le retour à la ligne.
+- Corrigé : recherche sur sa ligne, listes en dessous (empilées sur téléphone, côte à côte sur grand écran) ; onglets à la ligne.
+- Testé à 360, 390 et 980 px avec une fausse base : aucun débordement, aucune erreur. Non testé sur le téléphone.
+- Bouton « Mettre à jour » (lot 102) : pas encore vu sur le téléphone (aucune version plus récente depuis son installation) ; cette mise en ligne est son premier essai réel.

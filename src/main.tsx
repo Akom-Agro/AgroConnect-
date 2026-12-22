@@ -407,7 +407,7 @@ function HerdDetail({herdId,go}:{herdId:string|null;go:(s:Screen)=>void}){const 
 function PlaceTabs({cur,go,isWorker,isFull}:{cur:Screen;go:(s:Screen)=>void;isWorker:boolean;isFull:boolean}){
  const t:[Screen,string][]=[['market','🛒 Marché'],['boutique','🛍 Boutique'],['tenders','↗ Appels d’offres'],['coop','🤝 Ventes groupées']];
  const act=(k:Screen)=>cur===k||(k==='boutique'&&cur==='intrants');
- return <div className="pageintro" style={{display:'block'}}><span className="eyebrow">PLACE DE MARCHÉ</span><p className="muted" style={{margin:'4px 0 8px'}}>Tout ce qui se vend ou s’achète sur DulyAgrivia. Les paiements numériques passent par Notch Pay ; les accords directs entre producteurs (négociation, ventes groupées) restent possibles.</p><div className="tabs" style={{flexWrap:'wrap',overflow:'visible'}}>{t.filter(x=>!isWorker&&(isFull||x[0]!=='coop')).map(x=><button key={x[0]} className={act(x[0])?'selected':''} onClick={()=>go(x[0])}>{x[1]}</button>)}</div></div>;
+ return <div className="pageintro" style={{display:'block'}}><span className="eyebrow">PLACE DE MARCHÉ</span><p className="muted" style={{margin:'4px 0 8px'}}>Tout ce qui se vend ou s’achète sur DulyAgrivia. Les paiements numériques passent par Notch Pay ; les accords directs entre producteurs (négociation, ventes groupées) restent possibles.</p><div className="tabs markettabs">{t.filter(x=>!isWorker&&(isFull||x[0]!=='coop')).map(x=><button key={x[0]} className={act(x[0])?'selected':''} onClick={()=>go(x[0])}>{x[1]}</button>)}</div></div>;
 }
 function Market({sector,profile}:{sector:Sector;profile:Profile}){
  const [rows,setRows]=useState<MarketListing[]>([]);const [refPrices,setRefPrices]=useState<ReferencePrice[]>([]);
