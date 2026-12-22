@@ -4,6 +4,7 @@
 // Tous les textes saisis sont affichés en texte brut.
 import React, { useCallback, useEffect, useState } from 'react';
 import { DepositBlock, DepositPreview, RefField } from './deposit';
+import { ClaimBlock } from './claims';
 
 type DB = any;
 const fcfa = (n: number | string | null | undefined) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
@@ -110,15 +111,16 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
     {o.status === 'remboursee' && adm && <RefundPanel db={db} kind="market" orderId={o.id} />}
     {o.status === 'remboursee' && isBuyer && !adm && <p className="muted">Commande remboursée. Le remboursement peut demander plusieurs jours ouvrés pour arriver sur votre compte Mobile Money.</p>}
     <DepositBlock db={db} o={o} kind="market" userId={userId} isAdmin={adm} isSuper={adm} reload={reload} />
+    <ClaimBlock db={db} o={o} kind="market" userId={userId} isAdmin={adm} reload={reload} />
     {o.payout_reference && <p className="muted">Référence du reversement : {o.payout_reference}</p>}
-    {o.dispute_note && <p className="muted">Litige : {o.dispute_note}</p>}
+    {o.dispute_note && !String(o.dispute_note).startsWith('Produit abîmé : ') && <p className="muted">Litige : {o.dispute_note}</p>}
     {msg && <div className="notice">{msg}</div>}
     <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap', marginTop: 8 }}>
       {isBuyer && o.status === 'cree' && <button className="primary" disabled={busy} onClick={payOnline}>{o.deposit_amount ? `Payer l’avance (${fcfa(o.deposit_amount)})` : 'Payer en ligne'}</button>}
       {isBuyer && o.status === 'avance_payee' && <button className="primary" disabled={busy} onClick={payOnline}>Payer le solde ({fcfa(o.gross_amount - o.deposit_amount)})</button>}
       {isBuyer && ['cree', 'avance_payee'].includes(o.status) && <button className="secondary" disabled={busy} onClick={checkPay}>Vérifier mon paiement</button>}
       {(isBuyer || adm) && o.status === 'cree' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Annuler cette commande ?') && act('annuler')}>Annuler</button>}
-      {(isBuyer || adm) && ['expediee', 'livree'].includes(o.status) && <button className="primary" disabled={busy} onClick={() => window.confirm('Confirmer que vous avez bien reçu la commande ? Le vendeur sera alors payé.') && act('recevoir')}>J'ai reçu la commande</button>}
+      {(isBuyer || adm) && ['expediee', 'livree'].includes(o.status) && <button className="primary" disabled={busy} onClick={() => window.confirm('Confirmer que vous avez bien reçu la commande ? Le vendeur sera alors payé.\n\nSi un produit est abîmé, vous avez 24 h après la livraison pour envoyer une photo.') && act('recevoir')}>J'ai reçu la commande</button>}
       {(isSeller || adm) && o.status === 'paye' && <button className="primary" disabled={busy} onClick={() => act('expedier')}>Marquer expédiée</button>}
       {(isSeller || adm) && o.status === 'expediee' && <button className="primary" disabled={busy} onClick={() => act('livree')}>Marquer livrée</button>}
     </div>
