@@ -825,3 +825,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Testé en transaction annulée : 6 anomalies fabriquées signalées, ancien mouvement ignoré, envoi en échec / bloqué / non traité signalés, producteur et anonyme refusés. Vraies données le 22/12 : 11 faits traités sur 11, 0 anomalie. Navigateur 390 px (fausses données) : conforme.
 - Conseiller de sécurité : nouvelle alerte attendue (fonction SECURITY DEFINER appelable par un connecté, contrôle du rôle à l'intérieur).
 - Limites : ne lit pas la base du CFE (s'appuie sur la réponse à l'envoi) ; pas d'alerte automatique (à consulter à l'écran) ; commissions directes non testées (aucune vente en base) ; écran non testé sur le téléphone.
+
+## Lot duly-112 (22/12/2026) — Onglets coupés à droite
+- VALIDÉ (capture du promoteur, 22/12, 20:03 + lot 111) : le contrôle CFE affiche « Aucune anomalie, 11 faits traités sur 11 » sur son téléphone.
+- CONSTAT (même capture) : onglet « Commandes » de la Boutique des partenaires coupé. CAUSE : la règle commune `.tabs` avait une largeur « au contenu » sans retour à la ligne.
+- Corrigé (design-choisi.css) : tous les onglets `.tabs` passent à la ligne et ne dépassent plus. La Boutique (« Espace partenaire ») avait le même défaut à 360 px.
+- Testé dans un navigateur à 360, 390 et 980 px avec les vraies feuilles de style et des onglets reproduits (pas l'écran avec de vraies données). NON testé sur le téléphone.

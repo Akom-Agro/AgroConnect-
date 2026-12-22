@@ -168,3 +168,5 @@ html,body{max-width:100%;overflow-x:clip}
 .content .searchrow.shopfilters select{flex:1 1 220px;width:auto;min-width:0}
 /* Onglets de la Place de marché : à la ligne au lieu d'être coupés */
 .tabs.markettabs{flex-wrap:wrap;width:auto;max-width:100%;overflow:visible}
+/* Lot 112 : aucun onglet ne dépasse de l'écran, les onglets passent à la ligne (ex. Boutique des partenaires, « Commandes » coupé). */
+.tabs{flex-wrap:wrap;width:fit-content;max-width:100%}
