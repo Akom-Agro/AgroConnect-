@@ -748,3 +748,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Écran : src/deposit.tsx (aperçu avec accord obligatoire, suivi et boutons), src/marketorders.tsx, src/cooporders.tsx. CGU : section « 6 bis » (version projet-2026-12-22, 33 points à décider).
 - Testé en transaction annulée : 30 % et 50 %, mauvais montant refusé, rejeu = deja_paye, abandon / solde non payé / kg libérés / parts des producteurs / faits CFE conformes ; fonctions de paiement non appelables par un connecté ; aucune écriture directe sur les commandes. Navigateur (390 px, fausse base) : accord obligatoire, avance affichée, boutons, pas de débordement. NON testé : paiement Notch réel de l'avance et du solde, téléphone du promoteur.
 - Limites : réclamation « produit abîmé avec photo sous 24 h » NON construite ; le CFE ne reçoit un fait qu'au paiement complet ou à la conservation de l'avance (rien pour une avance reçue ou rendue) ; remboursement API Notch toujours 403 (à faire à la main) ; deux paiements peuvent doubler les frais Notch du client ; validation juridique requise avant ouverture.
+
+
+## Lot duly-102 (22/12/2026) — Bouton « Mettre à jour »
+- VALIDÉ (promoteur, 16:52 + vérifié en base, lot 101) : avance 300 puis solde 700 en sandbox Notch Pay sur la commande e513bb7b → expédiée, livrée, reçue ; fait CFE envoyé. Annulation par le vendeur (e1af79de) : avance à rendre, remboursement API Notch toujours 403. Reste : « Marquer reversé » sur e513bb7b.
+- CONSTAT : une page restée ouverte sur le téléphone gardait l'ancienne version après un déploiement (le bouton d'avance était introuvable).
+- Ajout : src/update.tsx (bandeau « Une nouvelle version est disponible » + « Mettre à jour »). Compare les fichiers principaux (code et style) chargés avec ceux de la page d'accueil du serveur, au retour sur l'application et toutes les 5 min. Pas de rechargement sans que la personne touche le bouton.
+- Testé dans un navigateur à 390 px : même version = pas de bandeau ; nouveau code ou nouveau style = bandeau ; le toucher recharge ; pas de débordement.
+- Limite : les pages ouvertes AVANT cette mise en ligne n'ont pas encore le bandeau (fermer et rouvrir une dernière fois). Non testé sur le téléphone ; hors ligne : rien ne s'affiche.
