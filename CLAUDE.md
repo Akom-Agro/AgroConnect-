@@ -817,3 +817,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CFE (APPLIQUÉE le 22/12, migration cfe_13_agrivia_avances) après relecture de la base en ligne (identique à cfe_12, aucune liste de types dans la fonction « events »).
 - Essai sur la vraie base entièrement annulé : avance rendue ; avance + solde + reversement ; avance conservée ; payée puis remboursée ; « rendue » arrivée avant « reçue » (reprise ensuite) ; vente sans avance. Aucun journal déséquilibré, droits fermés. Vérifié après application : 0 avance, 10 faits inchangés.
 - ALLUMÉ le 22/12 à 19:51 (cfe_activer_avances(), 1 avance détenue reprise : commande groupée 0a057ef3, 18 FCFA de test) : fait order_deposit_paid « envoyé / traité » par le CFE au premier essai. cfe_config.avances_actif=true. Non encore observé en réel : un fait order_deposit_refunded.
+
+## Lot duly-111 / V4-37 (22/12/2026) — Contrôle CFE dans l'Administration
+- Demande : « Continué » (suite du 21/12 : tout fait financier doit partir automatiquement au CFE). Les déclencheurs peuvent échouer sans bloquer la commande (simple avertissement serveur) : un contrôle était nécessaire.
+- Base (APPLIQUÉE, docs/migration_v4_37_controle_cfe.sql) : fonction cfe_controle() en lecture seule, super administrateur seulement (anonyme : pas de droit d'exécution). Signale : mouvement sans fait (abonnement PRO, Boutique, marché, ventes groupées, avances, commissions directes), envoi en échec, en attente depuis plus de 10 minutes, ou reçu mais non traité. Mouvements antérieurs au 18/12/2026 ignorés. 50 lignes au plus.
+- Écran : src/cfecontrol.tsx, dans la carte « Envoi des faits financiers au CFE » (Vue plateforme).
+- Testé en transaction annulée : 6 anomalies fabriquées signalées, ancien mouvement ignoré, envoi en échec / bloqué / non traité signalés, producteur et anonyme refusés. Vraies données le 22/12 : 11 faits traités sur 11, 0 anomalie. Navigateur 390 px (fausses données) : conforme.
+- Conseiller de sécurité : nouvelle alerte attendue (fonction SECURITY DEFINER appelable par un connecté, contrôle du rôle à l'intérieur).
+- Limites : ne lit pas la base du CFE (s'appuie sur la réponse à l'envoi) ; pas d'alerte automatique (à consulter à l'écran) ; commissions directes non testées (aucune vente en base) ; écran non testé sur le téléphone.
