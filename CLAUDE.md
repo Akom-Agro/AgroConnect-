@@ -723,3 +723,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Netlify : constructions annulées par « ignore = exit 0 » dans netlify.toml (les deux projets liés à ce dépôt : dulyagrivia et steady-griffin-a8592c). Le dernier site déjà publié sur netlify.app reste en ligne tant que les projets ne sont pas supprimés. Dorelle Stevia n'est pas concerné. Remplace la mention « Netlify conservé en secours ».
 - Contrôle « Workers Builds » en échec sur toutes les branches : bloc « previews » (exigé par wrangler preview, absent) ajouté dans wrangler.jsonc.
 
+
+## Lot duly-99 / V4-30 (22/12/2026) — Notifications de commandes
+- Base (APPLIQUÉE, docs/migration_v4_30_notifications_commandes.sql) : déclencheur notify_order_change sur shop_orders, market_orders, coop_orders (payée, expédiée, livrée, reçue, litige, annulée, remboursée, reversement enregistré). Destinataires : acheteur, vendeur, producteurs engagés (part nette, vente groupée payée), super admin (reversement / litige). Aucune adresse ni téléphone dans les messages ; un échec de notification ne bloque jamais la commande. Essai à blanc (annulé) conforme.
+- Écran : point rouge sur la cloche s'il y a des notifications non lues.
+- CORRECTIF : l'écran Notifications ne filtrait pas par compte ; l'administrateur (autorisé à tout lire par la règle RLS) y voyait les notifications des autres et pouvait les marquer lues. Filtré par user_id côté écran ; la règle RLS n'est pas modifiée.
+- Limites : cloche dans l'application seulement (pas de notification push, SMS ni e-mail) ; le point se met à jour au changement d'écran ; pas de notification à la création d'une commande non payée ; écran non testé sur téléphone.
+
