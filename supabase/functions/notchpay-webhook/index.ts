@@ -1,6 +1,8 @@
 // Edge Function DulyAgrivia — notchpay-webhook (V4-1 partie 2)
 // Appelée par Notch Pay (sans JWT utilisateur) : l'authenticité repose sur la signature HMAC-SHA256 (x-notch-signature)
 // ET sur une revérification du paiement auprès de l'API Notch Pay. Idempotente : un paiement final n'est jamais rejoué.
+// Lot 113 : un paiement clos chez nous (ancienne page restée ouverte, échec puis réussite) reste vérifié ; l'argent reçu mais
+// non applicable est signalé au super administrateur au lieu d'être ignoré.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const NOTCH = 'https://api.notchpay.co';
@@ -12,6 +14,8 @@ function notchKey(): string {
   for (const n of ['NOTCHPAY_KEY', 'NOTCHPAY_SECRET_KEY']) { const v = Deno.env.get(n) || ''; if (v.startsWith('pk_')) return v; }
   return '';
 }
+// Réponses de la base signifiant : argent reçu, mais non appliqué à la commande (le super administrateur est prévenu par la base).
+const NOT_APPLIED = ['doublon_a_rembourser', 'etat_incompatible', 'montant_different', 'stock_indisponible', 'expiree_a_rembourser'];
 const ok = (b: unknown = { ok: true }, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'Content-Type': 'application/json' } });
 
 async function hmacHex(key: string, data: string) {
@@ -50,7 +54,7 @@ Deno.serve(async (req) => {
     if (m) sp = (await admin.from(PT).select('*').eq('id', m[2]).maybeSingle()).data;
     if (!sp && notchRef) sp = (await admin.from(PT).select('*').eq('provider_reference', notchRef).maybeSingle()).data;
     if (!sp) return ok({ ok: true, ignored: 'unknown_payment' });
-    if (sp.status !== 'pending') return ok({ ok: true, ignored: 'already_final' });
+    if (['successful', 'refunded'].includes(sp.status)) return ok({ ok: true, ignored: 'already_final' });
     if (type === 'payment.complete') {
       const ref = sp.provider_reference || notchRef;
       const r = await fetch(`${NOTCH}/payments/${encodeURIComponent(ref)}`, { headers: { Authorization: secret, Accept: 'application/json' } });
@@ -61,12 +65,14 @@ Deno.serve(async (req) => {
       if (!r.ok || !['complete', 'completed', 'success', 'successful'].includes(status)) return ok({ ok: true, ignored: 'not_verified' }, 202);
       if (paid && Math.abs(paid - Number(sp.amount)) > 0.5) {
         await admin.from('audit_logs').insert({ user_id: null, action: 'notchpay_amount_mismatch', table_name: PT, record_id: sp.id, details: { expected: sp.amount, got: paid } });
+        await admin.rpc('_alert_unapplied_payment', { p_table: PT.replace('_payments', '_orders'), p_order: sp.order_id, p_ref: ref, p_amount: Math.round(paid), p_reason: 'montant_different' });
         return ok({ ok: true, ignored: 'amount_mismatch' }, 202);
       }
       const { data: res, error: re } = await admin.rpc(PRPC, { p_order: sp.order_id, p_ref: ref || String(sp.id), p_amount: sp.amount });
       if (re) return ok({ error: 'update_failed' }, 500);
-      if (res === 'ok' || res === 'deja_paye') await admin.from(PT).update({ status: 'successful', updated_at: new Date().toISOString() }).eq('id', sp.id);
-      else await admin.from('audit_logs').insert({ user_id: null, action: PT === 'market_payments' ? 'market_payment_not_applied' : PT === 'coop_payments' ? 'coop_payment_not_applied' : 'shop_payment_not_applied', table_name: PT, record_id: sp.id, details: { result: res } });
+      // Dans tous ces cas l'argent est arrivé : on le note sur la ligne de paiement.
+      if (res === 'ok' || res === 'deja_paye' || NOT_APPLIED.includes(String(res))) await admin.from(PT).update({ status: 'successful', updated_at: new Date().toISOString() }).eq('id', sp.id);
+      else await admin.from('audit_logs').insert({ user_id: null, action: 'payment_not_applied', table_name: PT, record_id: sp.id, details: { result: res } });
       return ok();
     }
     if (['payment.failed', 'payment.canceled', 'payment.expired'].includes(type)) {
@@ -75,7 +81,9 @@ Deno.serve(async (req) => {
     }
     return ok({ ok: true, ignored: type });
   }
-  if (['successful', 'refunded', 'failed', 'cancelled'].includes(intent.status)) return ok({ ok: true, ignored: 'already_final' });
+  if (['successful', 'refunded'].includes(intent.status)) return ok({ ok: true, ignored: 'already_final' });
+  const closed = ['failed', 'cancelled'].includes(intent.status);
+  if (closed && type !== 'payment.complete') return ok({ ok: true, ignored: 'already_final' });
 
   if (type === 'payment.complete') {
     // Revérification auprès de Notch Pay : on ne se fie pas au seul contenu du message.
@@ -90,6 +98,8 @@ Deno.serve(async (req) => {
       await admin.from('audit_logs').insert({ user_id: null, action: 'notchpay_amount_mismatch', table_name: 'payment_intents', record_id: intent.id, details: { expected: intent.amount, got: paid } });
       return ok({ ok: true, ignored: 'amount_mismatch' }, 202);
     }
+    // Une demande PRO close ne peut pas être rouverte (règle en base) : on prévient le super administrateur.
+    if (closed) { await admin.rpc('_alert_unapplied_payment', { p_table: 'payment_intents', p_order: intent.id, p_ref: ref, p_amount: Math.round(Number(intent.amount)), p_reason: 'demande_close' }); return ok(); }
     const { error } = await admin.from('payment_intents').update({ status: 'successful' }).eq('id', intent.id).eq('status', 'pending');
     if (error) return ok({ error: 'update_failed' }, 500);
     return ok();

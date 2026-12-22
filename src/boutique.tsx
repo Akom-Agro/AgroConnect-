@@ -8,13 +8,14 @@ import { compressImage, photoUrl } from './photos';
 import { AcceptTerms, TERMS_VERSION } from './legal';
 import { RefundPanel } from './marketorders';
 import { RefField } from './deposit';
+import { PayoutInfo } from './payout';
 
 type DB = any;
 const fcfa = (n: number | string | null | undefined) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
 const fdate = (s: string | null) => (s ? new Date(s).toLocaleDateString('fr-FR') : '');
 // Une commande non payée réserve le stock 24 h (règle appliquée par le serveur).
 const holdEnd = (s: string) => { const d = new Date(new Date(s).getTime() + 24 * 3600 * 1000); return `${d.toLocaleDateString('fr-FR')} à ${String(d.getHours()).padStart(2, '0')}h${String(d.getMinutes()).padStart(2, '0')}`; };
-const REFUND_DUE = 'Paiement reçu, mais la commande était déjà annulée et ne peut plus être reprise. DulyAgrivia doit vous rembourser.';
+const REFUND_DUE = 'Un paiement a été reçu mais n’a pas pu être appliqué à votre commande (double paiement ou commande close). DulyAgrivia est prévenu et doit vous rembourser.';
 
 export const SHOP_CATEGORIES: [string, string][] = [
   ['semences', 'Semences et plants'], ['engrais', 'Engrais'], ['phytosanitaire', 'Produits phytosanitaires'], ['veterinaire', 'Produits vétérinaires'],
@@ -282,11 +283,12 @@ function OrderCard({ o, db, role, reload }: { o: any; db: DB; role: 'buyer' | 'p
       <button className="secondary" style={{ marginTop: 6 }} disabled={busy || lit.trim().length < 10} onClick={() => act('litige', lit)}>Signaler un litige</button>
     </div>}
     {role === 'admin' && <div style={{ marginTop: 8, display: 'grid', gap: 6 }}>
+      {o.payout_status === 'a_verser' && <PayoutInfo db={db} kind="shop" o={o} />}
       {['cree', 'a_verser'].some(s => s === o.status || s === o.payout_status) && <RefField label={o.status === 'cree' ? 'Référence du paiement reçu' : 'Référence du reversement'} value={ref} onChange={setRef} />}
       <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
         {o.status === 'cree' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le paiement de cette commande a bien été reçu ?') && act('marquer_paye', ref)}>Marquer payée (secours)</button>}
         {o.status === 'litige' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Libérer le paiement au partenaire ?') && act('liberer')}>Libérer au partenaire</button>}
-        {o.payout_status === 'a_verser' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le partenaire a bien été payé ?') && act('marquer_verse', ref)}>Marquer reversé</button>}
+        {o.payout_status === 'a_verser' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm(`Confirmer que le partenaire a bien reçu ${fcfa(o.partner_net)} ?`) && act('marquer_verse', ref)}>Marquer reversé</button>}
         {o.payment_status === 'paye' && o.payout_status !== 'verse' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Rembourser l\'acheteur ?\n\nCe bouton remet le stock et ferme la commande. Il ne rend pas encore l\'argent : ensuite, touchez « Rembourser via Notch Pay » sur la commande.') && act('rembourser')}>Rembourser l'acheteur</button>}
       </div>
     </div>}

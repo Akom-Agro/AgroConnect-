@@ -831,3 +831,19 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CONSTAT (même capture) : onglet « Commandes » de la Boutique des partenaires coupé. CAUSE : la règle commune `.tabs` avait une largeur « au contenu » sans retour à la ligne.
 - Corrigé (design-choisi.css) : tous les onglets `.tabs` passent à la ligne et ne dépassent plus. La Boutique (« Espace partenaire ») avait le même défaut à 360 px.
 - Testé dans un navigateur à 360, 390 et 980 px avec les vraies feuilles de style et des onglets reproduits (pas l'écran avec de vraies données). NON testé sur le téléphone.
+
+## Lot duly-113 / V4-38 à V4-40 (22/12/2026) — Revue de sécurité de l'argent et des ventes
+- Rapport : docs/REVUE_SECURITE_PAIEMENTS_LOT113.md.
+- FAILLE CRITIQUE CORRIGÉE : un producteur étranger pouvait ajouter des kilos à une vente groupée validée et capter l'argent.
+- V4-38 (APPLIQUÉE) : engagements et offres figés après validation ; photos d'annonce figées après soumission.
+- V4-39 (APPLIQUÉE) : tout paiement reçu mais non applicable (double, commande annulée, montant différent, stock revendu) notifie le super administrateur.
+- V4-40 (APPLIQUÉE) : coop_offer_participants + écran « Voir les participants » / « Retirer ».
+- Fonctions déployées : notchpay-webhook v22, notchpay-order v2, notchpay-create v26, notchpay-coop v7 (fermée, 410) ; market_pay / market_verify fermées.
+- Testé : transactions annulées en base ; 28 cas sur les fonctions avec fausse base et fausse Notch Pay ; liste des participants à 360, 390 et 980 px. NON testé : paiement Notch réel, téléphone du promoteur.
+
+## Lot duly-114 (22/12/2026) — Qui payer, combien, sur quel numéro
+- CONSTAT : avant « Marquer reversé », le super administrateur ne voyait qu'un code de producteur (ventes groupées) et aucun nom ni numéro (marché, Boutique).
+- CONSTAT (argent) : après une avance conservée, le marché et les ventes groupées affichaient le net de la commande entière au lieu du net de l'avance.
+- Ajout : src/payout.tsx (bénéficiaire, montant, téléphone, compte du partenaire ; parts par producteur avec alerte si la somme ne correspond pas) ; le montant figure dans la confirmation. Aucun changement en base : lecture avec les droits existants (vérifié : super admin lit, utilisateur ordinaire ne voit pas les profils d'autrui).
+- Testé : navigateur à 360, 390 et 980 px avec une fausse base (montants, HTML en texte brut, numéro absent, erreur de lecture, parts incohérentes). NON testé : téléphone du promoteur, vraies commandes à l'écran.
+- Limite : le numéro vient du profil (modifiable par la personne) : appeler avant d'envoyer l'argent. Le versement reste manuel.

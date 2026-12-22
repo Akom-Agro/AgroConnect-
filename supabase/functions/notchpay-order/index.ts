@@ -12,6 +12,8 @@ const KINDS = {
 } as const;
 const DONE = ['complete', 'completed', 'success', 'successful'];
 const DEAD = ['failed', 'canceled', 'cancelled', 'expired'];
+// Argent reçu mais non appliqué à la commande (le super administrateur est prévenu par la base).
+const NOT_APPLIED = ['doublon_a_rembourser', 'etat_incompatible', 'montant_different', 'stock_indisponible'];
 function notchKey(): string {
   const pub = (Deno.env.get('NOTCHPAY_PUBLIC_KEY') || '').trim();
   if (pub) return pub;
@@ -38,7 +40,7 @@ Deno.serve(async (req) => {
     const { data: o } = await admin.from(K.orders).select('id,buyer_id,status,payment_status,gross_amount,deposit_amount,created_at').eq('id', oid).maybeSingle();
     if (!o || o.buyer_id !== u.user.id) return json({ error: 'Commande introuvable' }, 404);
 
-    // Interroge Notch Pay pour un paiement en attente et l'applique s'il est terminé.
+    // Interroge Notch Pay pour un paiement (même remplacé par un plus récent) et l'applique s'il est terminé.
     const check = async (sp: any): Promise<string> => {
       const r = await fetch(`${NOTCH}/payments/${encodeURIComponent(sp.provider_reference)}`, { headers: { Authorization: secret, Accept: 'application/json' } });
       const v: any = await r.json().catch(() => ({}));
@@ -47,24 +49,38 @@ Deno.serve(async (req) => {
       const set = (status: string) => admin.from(K.payments).update({ status, updated_at: new Date().toISOString() }).eq('id', sp.id);
       if (DONE.includes(st)) {
         const paid = Number(t?.amount ?? 0);
-        if (paid && Math.abs(paid - Number(sp.amount)) > 0.5) { await admin.from('audit_logs').insert({ user_id: u.user.id, action: 'notchpay_amount_mismatch', table_name: K.payments, record_id: sp.id, details: { expected: sp.amount, got: paid } }); return 'pending'; }
+        if (paid && Math.abs(paid - Number(sp.amount)) > 0.5) {
+          await admin.from('audit_logs').insert({ user_id: u.user.id, action: 'notchpay_amount_mismatch', table_name: K.payments, record_id: sp.id, details: { expected: sp.amount, got: paid } });
+          await admin.rpc('_alert_unapplied_payment', { p_table: K.orders, p_order: oid, p_ref: sp.provider_reference, p_amount: Math.round(paid), p_reason: 'montant_different' });
+          return 'pending';
+        }
         const { data: res } = await admin.rpc(K.rpc, { p_order: oid, p_ref: sp.provider_reference, p_amount: sp.amount });
         if (res === 'ok' || res === 'deja_paye') { await set('successful'); return 'successful'; }
+        if (NOT_APPLIED.includes(String(res))) { await set('successful'); return 'refund_due'; }
         await admin.from('audit_logs').insert({ user_id: u.user.id, action: K.prefix + '_payment_not_applied', table_name: K.payments, record_id: sp.id, details: { result: res } });
         return 'pending';
       }
-      if (DEAD.includes(st)) { const s = st === 'failed' ? 'failed' : 'cancelled'; await set(s); return s; }
+      if (DEAD.includes(st) && sp.status === 'pending') { const s = st === 'failed' ? 'failed' : 'cancelled'; await set(s); return s; }
       return 'pending';
     };
-    const pendings = async () => (await admin.from(K.payments).select('*').eq('order_id', oid).eq('status', 'pending').not('provider_reference', 'is', null).order('created_at', { ascending: false }).limit(5)).data || [];
+    // Tous les paiements non soldés, y compris les anciens : leur page Notch peut encore avoir été réglée.
+    const unsettled = async () => (await admin.from(K.payments).select('*').eq('order_id', oid).in('status', ['pending', 'cancelled', 'failed']).not('provider_reference', 'is', null).order('created_at', { ascending: false }).limit(6)).data || [];
+    const checkAll = async () => {
+      let received = false, extra = false, current: string | null = null;
+      for (const sp of await unsettled()) {
+        const r = await check(sp);
+        if (r === 'successful') received = true;
+        else if (r === 'refund_due') extra = true;
+        else if (sp.status === 'pending' && !current) current = r;
+      }
+      return { received, extra, current };
+    };
 
     if (m[2] === 'verify') {
-      if (o.payment_status === 'paye') return json({ ok: true, state: 'successful' });
-      const list = await pendings();
-      if (!list.length) return json({ ok: true, state: o.payment_status === 'avance' ? 'successful' : 'none' });
-      if (!secret) return json({ error: 'Passerelle non configurée.' }, 503);
-      let state = 'pending';
-      for (const sp of list) { state = await check(sp); if (state === 'successful') break; }
+      const paidAlready = o.payment_status === 'paye';
+      if (!secret) return paidAlready ? json({ ok: true, state: 'successful' }) : json({ error: 'Passerelle non configurée.' }, 503);
+      const c = await checkAll();
+      const state = c.extra ? 'refund_due' : c.received || paidAlready ? 'successful' : c.current ?? (o.payment_status === 'avance' ? 'successful' : 'none');
       return json({ ok: true, state });
     }
 
@@ -81,7 +97,8 @@ Deno.serve(async (req) => {
     if (!(amt > 0)) return json({ error: 'Montant invalide' }, 500);
     const part = balance ? 'Solde' : dep !== null ? 'Avance' : 'Paiement';
     // Avant d'ouvrir un nouveau paiement : un ancien a peut-être déjà été réglé.
-    for (const sp of await pendings()) if (await check(sp) === 'successful') return json({ error: 'Ce paiement a déjà été reçu. Actualisez la page.' }, 409);
+    const before = await checkAll();
+    if (before.received || before.extra) return json({ error: 'Un paiement a déjà été reçu pour cette commande. Actualisez la page.' }, 409);
     await admin.from(K.payments).update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('order_id', oid).eq('status', 'pending');
     const { data: au } = await admin.auth.admin.getUserById(u.user.id);
     const em = au?.user?.email || '';

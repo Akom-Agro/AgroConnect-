@@ -3,16 +3,17 @@
 // un prix, un taux ou un montant ; les kilos sont réservés 24 h ; le paiement réel reste fermé au public tant que live_enabled=false.
 // Tous les textes saisis sont affichés en texte brut.
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefundPanel } from './marketorders';
+import { RefundPanel, PAID_NOT_APPLIED } from './marketorders';
 import { DepositBlock, DepositPreview, RefField } from './deposit';
 import { ClaimBlock, fwhen } from './claims';
+import { PayoutInfo, payoutAmounts } from './payout';
 
 type DB = any;
 const fcfa = (n: number | string | null | undefined) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
 const fdate = (s: string | null) => (s ? new Date(s).toLocaleDateString('fr-FR') : '');
 const errText = (e: any): string => String(e?.message || e || 'Erreur').replace(/^.*?:\s*/, '').slice(0, 240);
 const STATUS: Record<string, string> = { cree: 'En attente de paiement', avance_payee: 'Avance reçue — commande confirmée', paye: 'Payée — à expédier', expediee: 'Expédiée', livree: 'Livrée — à confirmer', recue: 'Reçue', litige: 'En litige', annulee: 'Annulée', remboursee: 'Remboursée' };
-const PAYOUT: Record<string, string> = { non_du: '—', a_verser: 'À reverser au vendeur', verse: 'Reversé', retenu: 'Retenu (litige)' };
+const PAYOUT: Record<string, string> = { non_du: '—', a_verser: 'À reverser aux producteurs', verse: 'Reversé', retenu: 'Retenu (litige)' };
 const box: React.CSSProperties = { padding: 9, border: '1px solid #dfe8e2', borderRadius: 10, width: '100%' };
 
 async function payFn(db: DB, action: string, orderId: string) {
@@ -96,19 +97,20 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
     if (busy) return; setBusy(true); setMsg('');
     const r = await payFn(db, 'coop_verify', o.id);
     setBusy(false);
-    if (r.data?.state === 'successful') reload(); else setMsg(r.data?.state === 'pending' ? 'Paiement pas encore confirmé. Réessayez dans un instant.' : (r.msg || 'Aucun paiement en cours pour cette commande.'));
+    if (r.data?.state === 'successful') reload(); else setMsg(r.data?.state === 'refund_due' ? PAID_NOT_APPLIED : r.data?.state === 'pending' ? 'Paiement pas encore confirmé. Réessayez dans un instant.' : (r.msg || 'Aucun paiement en cours pour cette commande.'));
   }
   const adm = role === 'admin';
   const [shares, setShares] = useState<any[]>([]);
-  useEffect(() => { if (isBuyer && !adm) return; (async () => { const { data } = await db.from('coop_order_shares').select('*').eq('order_id', o.id); setShares(data || []); })(); }, [db, o.id, isBuyer, adm]);
+  const pay = payoutAmounts(o);
+  useEffect(() => { if (isBuyer || adm) return; (async () => { const { data } = await db.from('coop_order_shares').select('*').eq('order_id', o.id); setShares(data || []); })(); }, [db, o.id, isBuyer, adm]);
   return <div className="tender" style={{ display: 'block' }}>
     <div className="row"><span className="badge green">{STATUS[o.status] || o.status}</span><small className="muted">{fdate(o.created_at)} · n° {String(o.id).slice(0, 8)}</small></div>
     <h3 style={{ margin: '8px 0 4px' }}>{fcfa(o.gross_amount)}</h3>
     <div style={{ fontSize: 13 }}>• {o.product_name} · {Number(o.qty_kg)} kg à {fcfa(o.price_per_kg)} / kg</div>
-    {(isSeller || adm) && <p className="muted">Commission DulyAgrivia {fcfa(o.commission_amount)} ({o.commission_rate} %) · net à partager entre les producteurs {fcfa(o.seller_net)} · reversement : {PAYOUT[o.payout_status] || o.payout_status}</p>}
+    {(isSeller || adm) && <p className="muted">Commission DulyAgrivia {fcfa(pay.commission)} ({o.commission_rate} %) · net à partager entre les producteurs {fcfa(pay.net)}{pay.kept ? ' (sur l’avance conservée)' : ''} · reversement : {PAYOUT[o.payout_status] || o.payout_status}</p>}
     {isBuyer && !adm && <p className="muted">Reversement aux producteurs : {PAYOUT[o.payout_status] || o.payout_status}</p>}
     {(isSeller || adm) && <p className="muted">Livraison : {o.delivery_address} · {o.delivery_phone}{o.buyer_note ? ` · note : ${o.buyer_note}` : ''}</p>}
-    {shares.length > 0 && <div className="muted" style={{ fontSize: 13 }}>Répartition entre producteurs :{shares.map(sh => <div key={sh.id}>• {sh.owner_id === userId ? 'Votre part' : (adm ? 'Producteur ' + String(sh.owner_id).slice(0, 8) : 'Un producteur')} : {Number(sh.share_kg)} kg · net {fcfa(sh.net_share)}</div>)}</div>}
+    {shares.length > 0 && <div className="muted" style={{ fontSize: 13 }}>Répartition entre producteurs :{shares.map(sh => <div key={sh.id}>• {sh.owner_id === userId ? 'Votre part' : 'Un producteur'} : {Number(sh.share_kg)} kg · net {fcfa(sh.net_share)}</div>)}</div>}
     {o.payment_reference && adm && <p className="muted">Référence de paiement : {o.payment_reference}</p>}
     {o.status === 'remboursee' && adm && <RefundPanel db={db} kind="coop" orderId={o.id} />}
     {o.status === 'remboursee' && isBuyer && !adm && <p className="muted">Commande remboursée. Le remboursement peut demander plusieurs jours ouvrés pour arriver sur votre compte Mobile Money.</p>}
@@ -132,11 +134,12 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
     </div>}
     {adm && <div style={{ marginTop: 8, display: 'grid', gap: 6 }}>
       {o.payout_status === 'a_verser' && hold !== null && <div className="notice" style={{ fontSize: 13 }}>Vous pourrez payer les producteurs après le <b>{fwhen(hold)}</b> : l’acheteur peut encore réclamer.</div>}
+      <PayoutInfo db={db} kind="coop" o={o} />
       {(o.status === 'cree' || (o.payout_status === 'a_verser' && hold === null)) && <RefField label={o.status === 'cree' ? 'Référence du paiement reçu' : 'Référence du reversement'} value={ref} onChange={setRef} />}
       <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
         {o.status === 'cree' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le paiement de cette commande a bien été reçu ?') && act('marquer_paye', ref)}>Marquer payée (secours)</button>}
         {o.status === 'litige' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Libérer le paiement aux producteurs ?') && act('liberer')}>Libérer aux producteurs</button>}
-        {o.payout_status === 'a_verser' && hold === null && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que les producteurs ont bien été payés ?') && act('marquer_verse', ref)}>Marquer reversé</button>}
+        {o.payout_status === 'a_verser' && hold === null && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm(`Confirmer que chaque producteur a bien reçu sa part (total ${fcfa(pay.net)}) ?`) && act('marquer_verse', ref)}>Marquer reversé</button>}
         {o.payment_status === 'paye' && o.payout_status !== 'verse' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Rembourser l\'acheteur ?\n\nCe bouton remet le stock et ferme la commande. Il ne rend pas encore l\'argent : ensuite, touchez « Rembourser via Notch Pay » sur la commande.') && act('rembourser')}>Rembourser l'acheteur</button>}
       </div>
     </div>}
@@ -170,7 +173,7 @@ export function useCoopReturn(db: DB, onReturn: (flash: string) => void) {
     onReturn('');
     if (/^[0-9a-f-]{36}$/.test(oid)) (async () => {
       const r = await payFn(db, 'coop_verify', oid);
-      onReturn(r.data?.state === 'successful' ? 'Paiement confirmé. L’organisateur va préparer votre commande.' : 'Paiement en cours de confirmation. Touchez « Vérifier mon paiement » dans un instant.');
+      onReturn(r.data?.state === 'refund_due' ? PAID_NOT_APPLIED : r.data?.state === 'successful' ? 'Paiement confirmé. L’organisateur va préparer votre commande.' : 'Paiement en cours de confirmation. Touchez « Vérifier mon paiement » dans un instant.');
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db]);
