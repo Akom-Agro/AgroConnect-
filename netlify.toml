@@ -1,6 +1,9 @@
+# Netlify désactivé le 22/12/2026 (demande du promoteur) : le site est en ligne sur Cloudflare.
+# « ignore = exit 0 » annule toutes les constructions Netlify. Pour réactiver : supprimer cette ligne.
 [build]
   command = "npm run build"
   publish = "dist"
+  ignore = "exit 0"
 
 [[redirects]]
   from = "/*"

@@ -718,3 +718,8 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Testé en base (annulé) : montant 1 et 999 999 999 remplacés par 2 000 et 18 000 FCFA ; « France » = 4 EUR ; « Guinée Équatoriale » = local ; super admin peut choisir l'international ; sans période ou autre objet = refusé. Les demandes déjà en base avaient des montants conformes au tarif.
 - Correction du lot 95 : l'offre groupée de test (4552c981) est rattachée à l'exploitation « Chat de Bad John » (autre producteur), pas à AKOM. À purger avec son engagement.
 
+
+## Lot duly-98 (22/12/2026) — Netlify désactivé, aperçus Cloudflare
+- Netlify : constructions annulées par « ignore = exit 0 » dans netlify.toml (les deux projets liés à ce dépôt : dulyagrivia et steady-griffin-a8592c). Le dernier site déjà publié sur netlify.app reste en ligne tant que les projets ne sont pas supprimés. Dorelle Stevia n'est pas concerné. Remplace la mention « Netlify conservé en secours ».
+- Contrôle « Workers Builds » en échec sur toutes les branches : bloc « previews » (exigé par wrangler preview, absent) ajouté dans wrangler.jsonc.
+
