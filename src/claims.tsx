@@ -7,12 +7,12 @@ import { compressImage } from './photos';
 type DB = any;
 const BUCKET = 'claim-photos';
 const OPENABLE = ['expediee', 'livree', 'recue', 'litige'];
-const fwhen = (ms: number | string) => new Date(ms).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+export const fwhen = (ms: number | string) => new Date(ms).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const errText = (e: any): string => String(e?.message || e || 'Erreur').replace(/^.*?:\s*/, '').slice(0, 240);
 const box: React.CSSProperties = { padding: 9, border: '1px solid #dfe8e2', borderRadius: 10, width: '100%', fontFamily: 'inherit' };
 const STATE: Record<string, string> = { ouverte: 'en attente de décision', acceptee: 'acceptée (acheteur à rembourser)', refusee: 'refusée (paiement libéré au producteur)' };
 
-export function ClaimBlock({ db, o, kind, userId, isAdmin, reload }: { db: DB; o: any; kind: 'market' | 'coop'; userId: string; isAdmin: boolean; reload: () => void }) {
+export function ClaimBlock({ db, o, kind, userId, isAdmin, reload, onHold }: { db: DB; o: any; kind: 'market' | 'coop'; userId: string; isAdmin: boolean; reload: () => void; onHold?: (until: number | null) => void }) {
   const relevant = OPENABLE.includes(o.status) || o.status === 'remboursee';
   const [claim, setClaim] = useState<any>(undefined); // undefined : pas encore lu ; null : aucune réclamation
   const [hours, setHours] = useState(24);
@@ -35,12 +35,16 @@ export function ClaimBlock({ db, o, kind, userId, isAdmin, reload }: { db: DB; o
     return () => { off = true; };
   }, [db, kind, o.id, o.status, relevant, version]);
 
-  if (!relevant || claim === undefined) return null;
-  const buyer = o.buyer_id === userId;
-  const seller = o.seller_id === userId;
   const start = o.delivered_at || o.received_at;
   const end = start ? new Date(start).getTime() + hours * 3600000 : null;
   const inTime = end === null || Date.now() <= end;
+  // Lot 106 : tant que l'acheteur peut réclamer, le serveur refuse le reversement ; l'écran administrateur masque le bouton.
+  const holdUntil = claim === null && o.payout_status === 'a_verser' && end !== null && inTime ? end : null;
+  useEffect(() => { onHold?.(holdUntil); }, [holdUntil, onHold]);
+
+  if (!relevant || claim === undefined) return null;
+  const buyer = o.buyer_id === userId;
+  const seller = o.seller_id === userId;
   const payable = o.payment_status === 'paye' && o.payout_status !== 'verse' && OPENABLE.includes(o.status);
 
   async function send() {
@@ -78,8 +82,6 @@ export function ClaimBlock({ db, o, kind, userId, isAdmin, reload }: { db: DB; o
   </div>;
 
   if (!payable) return null;
-  if (isAdmin && !buyer && o.payout_status === 'a_verser' && end !== null && inTime)
-    return <div className="notice" style={{ fontSize: 13 }}>L’acheteur peut encore réclamer jusqu’au <b>{fwhen(end)}</b> : attendez avant de reverser.</div>;
   if (!buyer) return null;
   if (!inTime) return <div className="muted" style={{ fontSize: 13 }}>Le délai de réclamation ({hours} h après la livraison) est terminé.</div>;
 

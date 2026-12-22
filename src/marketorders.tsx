@@ -4,7 +4,7 @@
 // Tous les textes saisis sont affichés en texte brut.
 import React, { useCallback, useEffect, useState } from 'react';
 import { DepositBlock, DepositPreview, RefField } from './deposit';
-import { ClaimBlock } from './claims';
+import { ClaimBlock, fwhen } from './claims';
 
 type DB = any;
 const fcfa = (n: number | string | null | undefined) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
@@ -79,6 +79,7 @@ export function MarketOrderBox({ db, listing, userId, role, onOrdered }: { db: D
 function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buyer' | 'seller' | 'admin'; userId: string; reload: () => void }) {
   const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const [lit, setLit] = useState(''); const [ref, setRef] = useState('');
+  const [hold, setHold] = useState<number | null>(null);
   const isBuyer = o.buyer_id === userId;
   const isSeller = o.seller_id === userId;
   async function act(action: string, note?: string) {
@@ -111,7 +112,7 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
     {o.status === 'remboursee' && adm && <RefundPanel db={db} kind="market" orderId={o.id} />}
     {o.status === 'remboursee' && isBuyer && !adm && <p className="muted">Commande remboursée. Le remboursement peut demander plusieurs jours ouvrés pour arriver sur votre compte Mobile Money.</p>}
     <DepositBlock db={db} o={o} kind="market" userId={userId} isAdmin={adm} isSuper={adm} reload={reload} />
-    <ClaimBlock db={db} o={o} kind="market" userId={userId} isAdmin={adm} reload={reload} />
+    <ClaimBlock db={db} o={o} kind="market" userId={userId} isAdmin={adm} reload={reload} onHold={setHold} />
     {o.payout_reference && <p className="muted">Référence du reversement : {o.payout_reference}</p>}
     {o.dispute_note && !String(o.dispute_note).startsWith('Produit abîmé : ') && <p className="muted">Litige : {o.dispute_note}</p>}
     {msg && <div className="notice">{msg}</div>}
@@ -129,11 +130,12 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
       <button className="secondary" style={{ marginTop: 6 }} disabled={busy || lit.trim().length < 10} onClick={() => act('litige', lit)}>Signaler un litige</button>
     </div>}
     {adm && <div style={{ marginTop: 8, display: 'grid', gap: 6 }}>
-      {(o.status === 'cree' || o.payout_status === 'a_verser') && <RefField label={o.status === 'cree' ? 'Référence du paiement reçu' : 'Référence du reversement'} value={ref} onChange={setRef} />}
+      {o.payout_status === 'a_verser' && hold !== null && <div className="notice" style={{ fontSize: 13 }}>Vous pourrez payer le vendeur après le <b>{fwhen(hold)}</b> : l’acheteur peut encore réclamer.</div>}
+      {(o.status === 'cree' || (o.payout_status === 'a_verser' && hold === null)) && <RefField label={o.status === 'cree' ? 'Référence du paiement reçu' : 'Référence du reversement'} value={ref} onChange={setRef} />}
       <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
         {o.status === 'cree' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le paiement de cette commande a bien été reçu ?') && act('marquer_paye', ref)}>Marquer payée (secours)</button>}
         {o.status === 'litige' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Libérer le paiement au vendeur ?') && act('liberer')}>Libérer au vendeur</button>}
-        {o.payout_status === 'a_verser' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le vendeur a bien été payé ?') && act('marquer_verse', ref)}>Marquer reversé</button>}
+        {o.payout_status === 'a_verser' && hold === null && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le vendeur a bien été payé ?') && act('marquer_verse', ref)}>Marquer reversé</button>}
         {o.payment_status === 'paye' && o.payout_status !== 'verse' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Rembourser l\'acheteur ?\n\nCe bouton remet le stock et ferme la commande. Il ne rend pas encore l\'argent : ensuite, touchez « Rembourser via Notch Pay » sur la commande.') && act('rembourser')}>Rembourser l'acheteur</button>}
       </div>
     </div>}
