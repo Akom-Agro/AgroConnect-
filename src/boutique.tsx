@@ -12,6 +12,9 @@ import { RefField } from './deposit';
 type DB = any;
 const fcfa = (n: number | string | null | undefined) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
 const fdate = (s: string | null) => (s ? new Date(s).toLocaleDateString('fr-FR') : '');
+// Une commande non payée réserve le stock 24 h (règle appliquée par le serveur).
+const holdEnd = (s: string) => { const d = new Date(new Date(s).getTime() + 24 * 3600 * 1000); return `${d.toLocaleDateString('fr-FR')} à ${String(d.getHours()).padStart(2, '0')}h${String(d.getMinutes()).padStart(2, '0')}`; };
+const REFUND_DUE = 'Paiement reçu, mais la commande était déjà annulée et ne peut plus être reprise. DulyAgrivia doit vous rembourser.';
 
 export const SHOP_CATEGORIES: [string, string][] = [
   ['semences', 'Semences et plants'], ['engrais', 'Engrais'], ['phytosanitaire', 'Produits phytosanitaires'], ['veterinaire', 'Produits vétérinaires'],
@@ -248,11 +251,11 @@ function OrderCard({ o, db, role, reload }: { o: any; db: DB; role: 'buyer' | 'p
     if (busy) return; setBusy(true); setMsg('');
     const { data } = await db.functions.invoke('notchpay-create', { body: { action: 'shop_verify', order_id: o.id } });
     setBusy(false);
-    if (data?.state === 'successful') reload(); else setMsg(data?.state === 'pending' ? 'Paiement pas encore confirmé. Réessayez dans un instant.' : 'Aucun paiement en cours pour cette commande.');
+    if (data?.state === 'successful') reload(); else setMsg(data?.state === 'refund_due' ? REFUND_DUE : data?.state === 'pending' ? 'Paiement pas encore confirmé. Réessayez dans un instant.' : 'Aucun paiement en cours pour cette commande.');
   }
   const sell = role === 'partner' || role === 'admin';
   return <div className="tender" style={{ display: 'block' }}>
-    <div className="row"><span className="badge green">{ORDER_STATUS[o.status] || o.status}</span><small className="muted">{fdate(o.created_at)} · n° {o.id.slice(0, 8)}</small></div>
+    <div className="row"><span className="badge green">{o.status === 'annulee' && o.expired_at ? 'Annulée (non payée à temps)' : ORDER_STATUS[o.status] || o.status}</span><small className="muted">{fdate(o.created_at)} · n° {o.id.slice(0, 8)}</small></div>
     <h3 style={{ margin: '8px 0 4px' }}>{fcfa(o.gross_amount)}</h3>
     {(role !== 'buyer') && <p className="muted">Commission DulyAgrivia {fcfa(o.commission_amount)} · net partenaire {fcfa(o.partner_net)} · reversement : {PAYOUT[o.payout_status] || o.payout_status}</p>}
     {role === 'buyer' && <p className="muted">Reversement au partenaire : {PAYOUT[o.payout_status] || o.payout_status}</p>}
@@ -261,12 +264,14 @@ function OrderCard({ o, db, role, reload }: { o: any; db: DB; role: 'buyer' | 'p
     {o.payment_reference && role === 'admin' && <p className="muted">Référence de paiement : {o.payment_reference}</p>}
     {o.status === 'remboursee' && role === 'admin' && <RefundPanel db={db} kind="shop" orderId={o.id} />}
     {o.status === 'remboursee' && role === 'buyer' && <p className="muted">Commande remboursée. Le remboursement peut demander plusieurs jours ouvrés pour arriver sur votre compte Mobile Money.</p>}
+    {o.status === 'cree' && role !== 'partner' && <p className="muted">Stock réservé jusqu'au {holdEnd(o.created_at)}. Sans paiement, la commande est ensuite annulée.</p>}
+    {o.status === 'annulee' && o.expired_at && role === 'buyer' && <p className="muted">Si vous aviez déjà payé, touchez « Vérifier mon paiement ».</p>}
     {o.payout_reference && <p className="muted">Référence du reversement : {o.payout_reference}</p>}
     {o.dispute_note && <p className="muted">Litige : {o.dispute_note}</p>}
     {msg && <div className="notice">{msg}</div>}
     <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap', marginTop: 8 }}>
       {role === 'buyer' && o.status === 'cree' && <button className="primary" disabled={busy} onClick={payOnline}>Payer en ligne</button>}
-      {role === 'buyer' && o.status === 'cree' && <button className="secondary" disabled={busy} onClick={checkPay}>Vérifier mon paiement</button>}
+      {role === 'buyer' && (o.status === 'cree' || (o.status === 'annulee' && o.expired_at)) && <button className="secondary" disabled={busy} onClick={checkPay}>Vérifier mon paiement</button>}
       {role !== 'partner' && o.status === 'cree' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Annuler cette commande ?') && act('annuler')}>Annuler</button>}
       {role === 'buyer' && ['expediee', 'livree'].includes(o.status) && <button className="primary" disabled={busy} onClick={() => window.confirm('Confirmer que vous avez bien reçu la commande ? Le partenaire sera alors payé.') && act('recevoir')}>J'ai reçu la commande</button>}
       {sell && o.status === 'paye' && <button className="primary" disabled={busy} onClick={() => act('expedier')}>Marquer expédiée</button>}
@@ -467,7 +472,7 @@ export function Boutique({ db, userId, role, sector }: { db: DB; userId: string;
     setTab('commandes');
     if (/^[0-9a-f-]{36}$/.test(oid)) (async () => {
       const { data } = await db.functions.invoke('notchpay-create', { body: { action: 'shop_verify', order_id: oid } });
-      setFlash(data?.state === 'successful' ? 'Paiement confirmé. Le partenaire va préparer votre commande.' : 'Paiement en cours de confirmation. Touchez « Vérifier mon paiement » dans un instant.');
+      setFlash(data?.state === 'successful' ? 'Paiement confirmé. Le partenaire va préparer votre commande.' : data?.state === 'refund_due' ? REFUND_DUE : 'Paiement en cours de confirmation. Touchez « Vérifier mon paiement » dans un instant.');
     })();
   }, [db]);
   return <>
@@ -479,7 +484,7 @@ export function Boutique({ db, userId, role, sector }: { db: DB; userId: string;
       {canPartner && <button className={tab === 'partenaire' ? 'selected' : ''} onClick={() => setTab('partenaire')}>Espace partenaire</button>}
     </div>
     {flash && <div className="notice">{flash}</div>}
-    {tab === 'catalogue' && <Catalogue db={db} userId={userId} canBuy={canBuy} sector={sector || 'agriculture'} onOrdered={() => { setFlash('Commande enregistrée. Ouvrez « Mes commandes » et touchez « Payer en ligne » pour la régler.'); setTab('commandes'); }} />}
+    {tab === 'catalogue' && <Catalogue db={db} userId={userId} canBuy={canBuy} sector={sector || 'agriculture'} onOrdered={() => { setFlash('Commande enregistrée. Ouvrez « Mes commandes » et touchez « Payer en ligne » dans les 24 heures.'); setTab('commandes'); }} />}
     {tab === 'commandes' && canBuy && <OrderList db={db} role="buyer" userId={userId} />}
     {tab === 'partenaire' && canPartner && <PartnerSpace db={db} userId={userId} />}
   </>;
