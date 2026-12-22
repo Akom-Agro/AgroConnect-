@@ -764,3 +764,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Corrigé : recherche sur sa ligne, listes en dessous (empilées sur téléphone, côte à côte sur grand écran) ; onglets à la ligne.
 - Testé à 360, 390 et 980 px avec une fausse base : aucun débordement, aucune erreur. Non testé sur le téléphone.
 - Bouton « Mettre à jour » (lot 102) : pas encore vu sur le téléphone (aucune version plus récente depuis son installation) ; cette mise en ligne est son premier essai réel.
+
+## Lot duly-104 (22/12/2026) — Case « Référence » et commande annulée
+- VALIDÉ (capture du promoteur, 17:24) : filtres de la Boutique et onglets de la Place de marché lisibles sur son téléphone (lot 103).
+- CONSTAT (captures, 17:29) : « Marquer reversé » paraissait en panne (bouton pâle : case vide, sans titre, texte d'aide coupé) ; une commande annulée affichait « avance à payer ».
+- Corrigé : case avec titre et indication « au moins 4 caractères » (marché, ventes groupées, Boutique, solde de secours) ; commande annulée sans avance payée = « non payée, commande annulée », sans solde. Affichage seulement : aucun changement en base ni des règles serveur.
+- Testé à 390 px avec une fausse base (écran du marché) : bouton inactif puis actif après saisie, action transmise, pas de débordement, aucune erreur. Ventes groupées et Boutique : compilation seulement. Non testé sur le téléphone.
+- Bouton « Mettre à jour » (lot 102) : toujours pas observé sur le téléphone du promoteur.

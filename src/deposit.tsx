@@ -9,6 +9,15 @@ const errText = (e: any): string => String(e?.message || e || 'Erreur').replace(
 const box: React.CSSProperties = { padding: 9, border: '1px solid #dfe8e2', borderRadius: 10, width: '100%' };
 const REASON: Record<string, string> = { acheteur: 'annulée par l’acheteur avant préparation', acheteur_apres_preparation: 'abandonnée par l’acheteur après le début de la préparation', solde_non_paye: 'solde non payé dans le délai', vendeur_indisponible: 'le vendeur n’a pas pu livrer', recolte_perdue: 'récolte perdue' };
 
+// Case de référence avec un titre visible : tant qu'elle a moins de 4 caractères, le bouton voisin reste inactif.
+export function RefField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return <label style={{ display: 'grid', gap: 4, fontWeight: 600 }}>
+    <span>{label}</span>
+    <input value={value} onChange={e => onChange(e.target.value)} placeholder="Ex. n° de transaction" maxLength={120} style={box} />
+    {value.trim().length < 4 && <small className="muted" style={{ fontWeight: 400 }}>Saisissez au moins 4 caractères pour activer le bouton.</small>}
+  </label>;
+}
+
 // Aperçu sous le formulaire de commande : montant de l'avance et conditions à accepter.
 export function DepositPreview({ db, total, preorder, accepted, onAccept }: { db: DB; total: number; preorder: boolean; accepted: boolean; onAccept: (v: boolean) => void }) {
   const [cfg, setCfg] = useState<any>(null);
@@ -46,8 +55,10 @@ export function DepositBlock({ db, o, kind, userId, isAdmin, isSuper, reload }: 
     if (error) setMsg(errText(error)); else { setRef(''); reload(); }
   }
   const state: Record<string, string> = { a_payer: 'à payer', versee: 'reçue', soldee: 'solde payé', rendue: 'à rendre à l’acheteur', conservee: 'conservée pour le producteur' };
+  // Commande annulée sans avance payée : il n'y a plus rien à payer, ne pas afficher « à payer ».
+  const unpaid = o.status === 'annulee' && o.deposit_status === 'a_payer';
   return <div style={{ marginTop: 6, fontSize: 13 }}>
-    <div>Avance {Number(o.deposit_rate)} % : <b>{fcfa(o.deposit_amount)}</b> ({state[o.deposit_status] || o.deposit_status}) · solde : {fcfa(balance)}</div>
+    <div>Avance {Number(o.deposit_rate)} % : <b>{fcfa(o.deposit_amount)}</b> ({unpaid ? 'non payée, commande annulée' : state[o.deposit_status] || o.deposit_status}){!unpaid && ` · solde : ${fcfa(balance)}`}</div>
     {o.cancel_reason && <div className="muted">Motif : {REASON[o.cancel_reason] || o.cancel_reason}</div>}
     {o.deposit_status === 'conservee' && (seller) && <div className="muted">Sur l’avance conservée : commission {fcfa(o.forfeit_commission)} · net producteur {fcfa(o.forfeit_net)}</div>}
     {waiting && !o.preparation_at && <div className="muted">Préparation pas encore commencée.</div>}
@@ -64,7 +75,7 @@ export function DepositBlock({ db, o, kind, userId, isAdmin, isSuper, reload }: 
       {['avance_payee', 'paye'].includes(o.status) && seller && <button className="secondary" disabled={busy} onClick={() => run('recolte_perdue', 'Récolte perdue ? Tout sera à rendre à l’acheteur, sans pénalité.')}>Récolte perdue</button>}
     </div>
     {waiting && isSuper && <div style={{ marginTop: 8, display: 'grid', gap: 6 }}>
-      <input value={ref} onChange={e => setRef(e.target.value)} placeholder="Référence du solde reçu (secours)" maxLength={120} style={box} />
+      <RefField label="Référence du solde reçu (secours)" value={ref} onChange={setRef} />
       <button className="secondary" disabled={busy || ref.trim().length < 4} onClick={() => run('marquer_solde', 'Confirmer que le solde a bien été reçu ?', ref.trim())}>Marquer le solde payé (secours)</button>
     </div>}
   </div>;

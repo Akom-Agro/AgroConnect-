@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { compressImage, photoUrl } from './photos';
 import { AcceptTerms, TERMS_VERSION } from './legal';
 import { RefundPanel } from './marketorders';
+import { RefField } from './deposit';
 
 type DB = any;
 const fcfa = (n: number | string | null | undefined) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
@@ -276,7 +277,7 @@ function OrderCard({ o, db, role, reload }: { o: any; db: DB; role: 'buyer' | 'p
       <button className="secondary" style={{ marginTop: 6 }} disabled={busy || lit.trim().length < 10} onClick={() => act('litige', lit)}>Signaler un litige</button>
     </div>}
     {role === 'admin' && <div style={{ marginTop: 8, display: 'grid', gap: 6 }}>
-      {['cree', 'a_verser'].some(s => s === o.status || s === o.payout_status) && <input value={ref} onChange={e => setRef(e.target.value)} placeholder="Référence (paiement reçu ou reversement fait)" maxLength={120} style={{ padding: 9, border: '1px solid #dfe8e2', borderRadius: 10 }} />}
+      {['cree', 'a_verser'].some(s => s === o.status || s === o.payout_status) && <RefField label={o.status === 'cree' ? 'Référence du paiement reçu' : 'Référence du reversement'} value={ref} onChange={setRef} />}
       <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
         {o.status === 'cree' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le paiement de cette commande a bien été reçu ?') && act('marquer_paye', ref)}>Marquer payée (secours)</button>}
         {o.status === 'litige' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Libérer le paiement au partenaire ?') && act('liberer')}>Libérer au partenaire</button>}
