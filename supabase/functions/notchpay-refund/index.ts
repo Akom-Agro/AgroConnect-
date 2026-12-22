@@ -1,5 +1,5 @@
-// Edge Function DulyAgrivia — notchpay-refund (lot 94)
-// Remboursement réel d'un paiement Notch Pay (boutique ou marché). Réservée au SUPER ADMIN.
+// Edge Function DulyAgrivia — notchpay-refund (lot 94, corrigée au lot 95)
+// Remboursement réel d'un paiement Notch Pay (boutique, marché ou vente groupée). Réservée au SUPER ADMIN.
 // Notch Pay : POST /refunds avec Authorization = clé publique (pk_) ET X-Grant = clé privée (sk_). Les clés ne vivent que dans les secrets.
 // Idempotente : un seul remboursement actif (en cours ou terminé) par commande (index unique en base).
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -9,17 +9,19 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const NOTCH = 'https://api.notchpay.co';
 
 function pubKey(): string {
-  const pub = Deno.env.get('NOTCHPAY_PUBLIC_KEY') || '';
+  const pub = (Deno.env.get('NOTCHPAY_PUBLIC_KEY') || '').trim();
   if (pub) return pub;
-  for (const n of ['NOTCHPAY_KEY', 'NOTCHPAY_SECRET_KEY']) { const v = Deno.env.get(n) || ''; if (v.startsWith('pk_')) return v; }
+  for (const n of ['NOTCHPAY_KEY', 'NOTCHPAY_SECRET_KEY']) { const v = (Deno.env.get(n) || '').trim(); if (v.startsWith('pk_')) return v; }
   return '';
 }
 function privKey(): string {
-  const p = Deno.env.get('NOTCHPAY_PRIVATE_KEY') || '';
+  const p = (Deno.env.get('NOTCHPAY_PRIVATE_KEY') || '').trim();
   if (p) return p;
-  for (const n of ['NOTCHPAY_SECRET_KEY', 'NOTCHPAY_KEY']) { const v = Deno.env.get(n) || ''; if (v.startsWith('sk_')) return v; }
+  for (const n of ['NOTCHPAY_SECRET_KEY', 'NOTCHPAY_KEY']) { const v = (Deno.env.get(n) || '').trim(); if (v.startsWith('sk_')) return v; }
   return '';
 }
+// La documentation Notch place le remboursement dans data.refund ; on accepte aussi les formes plus courtes.
+const refundOf = (o: any) => o?.data?.refund || o?.refund || o?.data || o || {};
 const mapStatus = (s: string) => { const x = s.toLowerCase(); return x === 'complete' || x === 'completed' ? 'complete' : x === 'failed' ? 'failed' : x === 'processing' ? 'processing' : 'pending'; };
 
 Deno.serve(async (req) => {
@@ -47,8 +49,9 @@ Deno.serve(async (req) => {
       if (rf.provider_refund_id && ['pending', 'processing'].includes(rf.status) && pubKey()) {
         const r = await fetch(`${NOTCH}/refunds/${encodeURIComponent(rf.provider_refund_id)}`, { headers: { Authorization: pubKey(), Accept: 'application/json' } });
         const v: any = await r.json().catch(() => ({}));
-        const st = mapStatus(String((v?.refund || v)?.status || ''));
-        if (r.ok && st !== rf.status) { await admin.from('payment_refunds').update({ status: st, updated_at: new Date().toISOString() }).eq('id', rf.id); return json({ ok: true, state: st }); }
+        const raw = String(refundOf(v)?.status || '');
+        const st = mapStatus(raw);
+        if (r.ok && raw && st !== rf.status) { await admin.from('payment_refunds').update({ status: st, updated_at: new Date().toISOString() }).eq('id', rf.id); return json({ ok: true, state: st }); }
       }
       return json({ ok: true, state: rf.status, error: rf.error || null });
     }
@@ -74,12 +77,16 @@ Deno.serve(async (req) => {
       body: JSON.stringify({ payment: ref, reason: 'Remboursement de commande Duly Agrivia', metadata: { order_id: oid, kind } }) });
     const ro: any = await rs.json().catch(() => ({}));
     if (!rs.ok) {
-      const msg = `HTTP ${rs.status} — ${String(ro?.message || ro?.error || '').slice(0, 200)}`;
+      // Indice de diagnostic : on ne dit que le TYPE de clé lue, jamais sa valeur.
+      const hint = rs.status === 401 || rs.status === 403
+        ? (sk.startsWith('sk') ? 'La clé lue est bien de type privé : demandez à Notch Pay si les remboursements par API sont activés sur le compte (hello@notchpay.co).' : 'La clé lue ne commence pas par « sk » : ce n’est probablement pas la clé privée. Corrigez le secret NOTCHPAY_PRIVATE_KEY.')
+        : '';
+      const msg = `HTTP ${rs.status} ${String(ro?.message || ro?.error || ro?.status || '').slice(0, 200)}${hint ? '. ' + hint : ''}`;
       await admin.from('payment_refunds').update({ status: 'failed', error: msg, updated_at: new Date().toISOString() }).eq('id', row.id);
-      console.error('notchpay_refund_refused', rs.status, JSON.stringify(ro).slice(0, 400));
+      console.error('notchpay_refund_refused', rs.status, JSON.stringify(ro).slice(0, 400), 'private_key_prefix_ok=' + sk.startsWith('sk'));
       return json({ error: 'Notch Pay a refusé le remboursement.', detail: msg }, 502);
     }
-    const rf = ro?.refund || ro;
+    const rf = refundOf(ro);
     const st = mapStatus(String(rf?.status || 'pending'));
     await admin.from('payment_refunds').update({ status: st, provider_refund_id: rf?.id || rf?.reference || null, updated_at: new Date().toISOString() }).eq('id', row.id);
     await admin.from('audit_logs').insert({ user_id: u.user.id, action: 'notchpay_refund_requested', table_name: OT, record_id: oid, details: { reference: ref, status: st } });
