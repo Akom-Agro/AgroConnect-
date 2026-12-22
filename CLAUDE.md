@@ -816,4 +816,4 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 ## Lot duly-110 (22/12/2026) — CFE : avances acceptées
 - CFE (APPLIQUÉE le 22/12, migration cfe_13_agrivia_avances) après relecture de la base en ligne (identique à cfe_12, aucune liste de types dans la fonction « events »).
 - Essai sur la vraie base entièrement annulé : avance rendue ; avance + solde + reversement ; avance conservée ; payée puis remboursée ; « rendue » arrivée avant « reçue » (reprise ensuite) ; vente sans avance. Aucun journal déséquilibré, droits fermés. Vérifié après application : 0 avance, 10 faits inchangés.
-- Reste : allumer sur AgroConnect (select public.cfe_activer_avances();). NON FAIT le 22/12 à 19:45 : le connecteur Supabase, reconnecté, ne montrait aucun projet (accès au projet AgroConnect refusé). Le promoteur peut lancer la ligne dans Supabase > SQL Editor.
+- ALLUMÉ le 22/12 à 19:51 (cfe_activer_avances(), 1 avance détenue reprise : commande groupée 0a057ef3, 18 FCFA de test) : fait order_deposit_paid « envoyé / traité » par le CFE au premier essai. cfe_config.avances_actif=true. Non encore observé en réel : un fait order_deposit_refunded.
