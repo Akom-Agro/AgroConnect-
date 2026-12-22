@@ -1,5 +1,5 @@
 -- CFE — migration cfe_13 : DULYAGRIVIA — avances sur commandes (reçue, rendue, imputée sur la vente).
--- À APPLIQUER SUR LE PROJET corson-finance-engine (pas sur AgroConnect). Additive. Idempotente. NON APPLIQUÉE au 22/12/2026.
+-- Projet corson-finance-engine (pas AgroConnect). Additive. Idempotente. APPLIQUÉE le 22/12/2026 (~19:38).
 -- AVANT application, relire sur la base en ligne : cfe_traiter_evenement, _cfe_compte, _cfe_boutique_paye, _cfe_boutique_rembourse,
 -- la contrainte comptes_code_check, les contraintes de evenements_recus.type et la liste des types acceptés par la fonction « events ».
 -- Si une version plus récente existe, y reporter ces ajouts. Puis essai à blanc en transaction annulée.
