@@ -26,6 +26,7 @@ import { Boutique, AdminShop, ShopShowcase } from './boutique';
 import { LegalCenter } from './legal';
 import { MarketOrderBox, MarketOrders, useMarketReturn } from './marketorders';
 import { ListenButton, PageReader, DictateButton } from './speak';
+import { UpdateBanner } from './update';
 import { MIN_PHOTOS, MAX_PHOTOS, photoUrl, uploadListingPhotos, loadPhotosByListing, compressImage } from './photos';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -1030,4 +1031,4 @@ class ErrorBoundary extends React.Component<{children:React.ReactNode},{err:stri
  static getDerivedStateFromError(e:any){return {err:String(e?.message||e)}}
  render(){if(this.state.err)return <div style={{padding:20,fontFamily:'sans-serif'}}><h2>Une erreur est survenue</h2><p>Rechargez la page. Si le problème continue, envoyez une capture de ce message :</p><pre style={{whiteSpace:'pre-wrap',background:'#fee',padding:10,borderRadius:8}}>{this.state.err}</pre><button onClick={()=>{location.href='/'}}>Retour à l’accueil</button></div>;return this.props.children}
 }
-createRoot(document.getElementById('root')!).render(<ErrorBoundary><AppImagesProvider db={supabase}><App/></AppImagesProvider><HelpChat db={supabase}/></ErrorBoundary>);
+createRoot(document.getElementById('root')!).render(<ErrorBoundary><AppImagesProvider db={supabase}><App/></AppImagesProvider><HelpChat db={supabase}/><UpdateBanner/></ErrorBoundary>);

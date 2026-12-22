@@ -157,3 +157,7 @@ html,body{max-width:100%;overflow-x:clip}
 
 /* Nombre de notifications non lues sur la cloche */
 .topbar .iconbtn .bellcount{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;box-sizing:border-box;padding:0 4px;border-radius:10px;border:2px solid #fff;background:#dc2626;color:#fff;font-size:11px;font-weight:700;line-height:16px;text-align:center}
+
+/* Bandeau de mise à jour (src/update.tsx) */
+.updatebar{position:fixed;top:8px;left:8px;right:8px;z-index:10000;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:0 auto;padding:10px 12px;border-radius:14px;background:#111827;color:#fff;font-size:14px;font-weight:500;box-shadow:0 8px 24px rgba(17,24,39,.28)}
+.updatebar button{flex:0 0 auto;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:#16A34A;color:#fff;font-weight:600;cursor:pointer}
