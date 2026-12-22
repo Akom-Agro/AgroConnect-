@@ -75,7 +75,7 @@ export function ClaimBlock({ db, o, kind, userId, isAdmin, reload, onHold }: { d
       <b>Réclamation avec photo</b> du {fwhen(claim.created_at)} : {STATE[claim.status] || claim.status}<br />{claim.description}
     </div>
     {claim.status === 'ouverte' && seller && <div className="muted">Le reversement est retenu jusqu’à la décision de DulyAgrivia.</div>}
-    {claim.status === 'ouverte' && isAdmin && <div className="muted">Pour décider : « Libérer au vendeur » refuse la réclamation ; « Rembourser l’acheteur » l’accepte.</div>}
+    {claim.status === 'ouverte' && isAdmin && <div className="muted">Pour décider : « {kind === 'coop' ? 'Libérer aux producteurs' : 'Libérer au vendeur'} » refuse la réclamation ; « Rembourser l’acheteur » l’accepte.</div>}
     {url ? <img src={url} alt="Photo de la réclamation" style={{ display: 'block', width: '100%', maxWidth: 420, borderRadius: 10, marginTop: 6 }} />
       : <button className="secondary" style={{ marginTop: 6 }} onClick={showPhoto}>Voir la photo</button>}
     {msg && <div className="notice">{msg}</div>}
