@@ -43,34 +43,48 @@ Deno.serve(async (req) => {
     const OT = kind === 'shop' ? 'shop_orders' : kind === 'coop' ? 'coop_orders' : 'market_orders';
 
     // ---- Suivi : interroge Notch Pay pour le remboursement existant ----
+    // Parties à rembourser : une commande avec avance a jusqu'à deux paiements distincts.
+    const cols = kind === 'shop' ? 'id,status,payment_status,gross_amount,payment_reference,payout_status' : 'id,status,payment_status,gross_amount,payment_reference,payout_status,deposit_amount,deposit_reference';
+    const { data: o } = await admin.from(OT).select(cols).eq('id', oid).maybeSingle() as { data: any };
+    if (!o) return json({ error: 'Commande introuvable' }, 404);
+    const dep = Number(o.deposit_amount || 0);
+    const parts = [
+      { ref: String(o.deposit_reference || ''), amount: dep },
+      { ref: String(o.payment_reference || ''), amount: Number(o.gross_amount) - (o.deposit_reference ? dep : 0) },
+    ].filter((p) => p.ref && p.amount > 0);
+    const remaining = async () => {
+      const { data: done } = await admin.from('payment_refunds').select('payment_reference').eq('kind', kind).eq('order_id', oid).in('status', ['pending', 'processing', 'complete']);
+      const seen = new Set((done || []).map((d: any) => d.payment_reference));
+      return parts.filter((p) => !seen.has(p.ref));
+    };
+
     if (body.action === 'refund_status') {
+      const left = o.status === 'remboursee' ? (await remaining()).length : 0;
       const { data: rf } = await admin.from('payment_refunds').select('*').eq('kind', kind).eq('order_id', oid).order('created_at', { ascending: false }).limit(1).maybeSingle();
-      if (!rf) return json({ ok: true, state: 'none' });
+      if (!rf) return json({ ok: true, state: 'none', remaining: left });
       if (rf.provider_refund_id && ['pending', 'processing'].includes(rf.status) && pubKey()) {
         const r = await fetch(`${NOTCH}/refunds/${encodeURIComponent(rf.provider_refund_id)}`, { headers: { Authorization: pubKey(), Accept: 'application/json' } });
         const v: any = await r.json().catch(() => ({}));
         const raw = String(refundOf(v)?.status || '');
         const st = mapStatus(raw);
-        if (r.ok && raw && st !== rf.status) { await admin.from('payment_refunds').update({ status: st, updated_at: new Date().toISOString() }).eq('id', rf.id); return json({ ok: true, state: st }); }
+        if (r.ok && raw && st !== rf.status) { await admin.from('payment_refunds').update({ status: st, updated_at: new Date().toISOString() }).eq('id', rf.id); return json({ ok: true, state: st, remaining: left }); }
       }
-      return json({ ok: true, state: rf.status, error: rf.error || null });
+      return json({ ok: true, state: rf.status, error: rf.error || null, remaining: left });
     }
 
     if (body.action !== 'refund') return json({ error: 'Action inconnue' }, 400);
-    const { data: o } = await admin.from(OT).select('id,status,payment_status,gross_amount,payment_reference,payout_status').eq('id', oid).maybeSingle();
-    if (!o) return json({ error: 'Commande introuvable' }, 404);
     // La commande doit d'abord avoir été marquée « remboursée » côté application (stock remis, fait CFE créé).
     if (o.status !== 'remboursee' || o.payment_status !== 'rembourse') return json({ error: 'Marquez d’abord la commande « remboursée » dans l’application.' }, 400);
     if (o.payout_status === 'verse') return json({ error: 'Le vendeur a déjà été payé : remboursement impossible.' }, 400);
-    const ref = String(o.payment_reference || '');
+    const todo = await remaining();
+    if (parts.length && !todo.length) return json({ ok: true, state: 'complete', already: true, remaining: 0 });
+    const ref = todo[0]?.ref || '';
     if (!/^trx\./.test(ref)) return json({ error: 'Cette commande n’a pas de référence de paiement Notch (paiement confirmé à la main) : remboursez dans Notch Pay.' }, 400);
 
     const pk = pubKey(), sk = privKey();
     if (!pk || !sk) return json({ error: 'Remboursement automatique non configuré : il manque la clé PRIVÉE Notch Pay (secret NOTCHPAY_PRIVATE_KEY). Remboursez dans Notch Pay (Business suite > Payments > Refunds).', code: 'not_configured' }, 503);
 
-    const { data: ex } = await admin.from('payment_refunds').select('id,status').eq('kind', kind).eq('order_id', oid).in('status', ['pending', 'processing', 'complete']).limit(1).maybeSingle();
-    if (ex) return json({ ok: true, state: ex.status, already: true });
-    const { data: row, error: ie } = await admin.from('payment_refunds').insert({ kind, order_id: oid, payment_reference: ref, amount: Number(o.gross_amount), created_by: u.user.id }).select('id').single();
+    const { data: row, error: ie } = await admin.from('payment_refunds').insert({ kind, order_id: oid, payment_reference: ref, amount: todo[0].amount, created_by: u.user.id }).select('id').single();
     if (ie || !row) return json({ error: 'Un remboursement est déjà en cours pour cette commande.' }, 409);
 
     const rs = await fetch(`${NOTCH}/refunds`, { method: 'POST', headers: { Authorization: pk, 'X-Grant': sk, 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -90,7 +104,7 @@ Deno.serve(async (req) => {
     const st = mapStatus(String(rf?.status || 'pending'));
     await admin.from('payment_refunds').update({ status: st, provider_refund_id: rf?.id || rf?.reference || null, updated_at: new Date().toISOString() }).eq('id', row.id);
     await admin.from('audit_logs').insert({ user_id: u.user.id, action: 'notchpay_refund_requested', table_name: OT, record_id: oid, details: { reference: ref, status: st } });
-    return json({ ok: true, state: st });
+    return json({ ok: true, state: st, remaining: todo.length - 1 });
   } catch (e) {
     console.error('notchpay_refund_exception', String((e as Error)?.message || e).slice(0, 300));
     return json({ error: 'Erreur serveur' }, 500);
