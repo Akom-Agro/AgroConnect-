@@ -101,7 +101,7 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
     {isBuyer && !adm && <p className="muted">Reversement au vendeur : {PAYOUT[o.payout_status] || o.payout_status}</p>}
     {(isSeller || adm) && <p className="muted">Livraison : {o.delivery_address} · {o.delivery_phone}{o.buyer_note ? ` · note : ${o.buyer_note}` : ''}</p>}
     {o.payment_reference && adm && <p className="muted">Référence de paiement : {o.payment_reference}</p>}
-    {o.status === 'remboursee' && adm && <div className="notice">Commande marquée remboursée. À FAIRE : rembourser le client dans Notch Pay (Business suite &gt; Payments &gt; Refunds) avec la référence de paiement ci-dessus. L'application ne rend pas l'argent toute seule.</div>}
+    {o.status === 'remboursee' && adm && <RefundPanel db={db} kind="market" orderId={o.id} />}
     {o.status === 'remboursee' && isBuyer && !adm && <p className="muted">Commande remboursée. Le remboursement peut demander plusieurs jours ouvrés pour arriver sur votre compte Mobile Money.</p>}
     {o.payout_reference && <p className="muted">Référence du reversement : {o.payout_reference}</p>}
     {o.dispute_note && <p className="muted">Litige : {o.dispute_note}</p>}
@@ -124,7 +124,7 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
         {o.status === 'cree' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le paiement de cette commande a bien été reçu ?') && act('marquer_paye', ref)}>Marquer payée (secours)</button>}
         {o.status === 'litige' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Libérer le paiement au vendeur ?') && act('liberer')}>Libérer au vendeur</button>}
         {o.payout_status === 'a_verser' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le vendeur a bien été payé ?') && act('marquer_verse', ref)}>Marquer reversé</button>}
-        {o.payment_status === 'paye' && o.payout_status !== 'verse' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Rembourser l\'acheteur ?\n\nCe bouton remet le stock et ferme la commande, mais il NE rend PAS l\'argent au client.\nVous devez ensuite rembourser le client dans Notch Pay (Business suite > Payments > Refunds) avec la référence de paiement affichée sur la commande.') && act('rembourser')}>Rembourser l'acheteur</button>}
+        {o.payment_status === 'paye' && o.payout_status !== 'verse' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Rembourser l\'acheteur ?\n\nCe bouton remet le stock et ferme la commande. Il ne rend pas encore l\'argent : ensuite, touchez « Rembourser via Notch Pay » sur la commande.') && act('rembourser')}>Rembourser l'acheteur</button>}
       </div>
     </div>}
   </div>;
@@ -161,4 +161,37 @@ export function useMarketReturn(db: DB, onReturn: (flash: string) => void) {
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db]);
+}
+
+// Remboursement réel via Notch Pay (lot 94) : affiché au super admin sur une commande « remboursée » (marché ou boutique).
+const RSTATE: Record<string, string> = { none: 'Aucun remboursement demandé à Notch Pay', pending: 'Demandé à Notch Pay (en attente)', processing: 'En cours de traitement chez Notch Pay', complete: 'Remboursé par Notch Pay (le client peut attendre jusqu’à 7 jours ouvrés)', failed: 'Refusé ou échoué' };
+export function RefundPanel({ db, kind, orderId }: { db: DB; kind: 'shop' | 'market' | 'coop'; orderId: string }) {
+  const [state, setState] = useState('…'); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
+  const call = useCallback(async (action: string) => {
+    const { data, error } = await db.functions.invoke('notchpay-refund', { body: { action, kind, order_id: orderId } });
+    let m = '';
+    if (error || !data?.ok) {
+      m = data?.error || 'Remboursement impossible pour le moment.';
+      try { const j = await (error as any)?.context?.json?.(); if (j?.error) m = j.error + (j.detail ? ' (' + j.detail + ')' : ''); } catch { /* ignore */ }
+    }
+    return { state: data?.state as string | undefined, msg: m };
+  }, [db, kind, orderId]);
+  useEffect(() => { (async () => { const r = await call('refund_status'); setState(r.state || 'none'); if (r.msg) setMsg(r.msg); })(); }, [call]);
+  async function run(action: string) {
+    if (busy) return; setBusy(true); setMsg('');
+    const r = await call(action);
+    setBusy(false);
+    if (r.state) setState(r.state);
+    if (r.msg) setMsg(r.msg);
+  }
+  const done = ['pending', 'processing', 'complete'].includes(state);
+  return <div className="notice">
+    <b>Remboursement du client :</b> {RSTATE[state] || state}
+    {msg && <div style={{ marginTop: 6 }}>{msg}</div>}
+    <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap', marginTop: 8 }}>
+      {!done && state !== '…' && <button className="primary" disabled={busy} onClick={() => window.confirm('Demander à Notch Pay de rembourser le client maintenant ?') && run('refund')}>Rembourser via Notch Pay</button>}
+      {done && state !== 'complete' && <button className="secondary" disabled={busy} onClick={() => run('refund_status')}>Actualiser l’état</button>}
+    </div>
+    <small className="muted">Les frais de Notch Pay payés par le client ne sont en général pas remboursés.</small>
+  </div>;
 }

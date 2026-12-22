@@ -44,9 +44,9 @@ Deno.serve(async (req) => {
   // ---- Boutique et marché : paiement d'une commande (référence marchande « shop-<id> » ou « market-<id> ») ----
   if (!intent) {
     let sp: any = null;
-    const m = /^(shop|market)-([0-9a-f-]{36})$/.exec(merchantRef);
-    const PT = (m && m[1] === 'market') ? 'market_payments' : 'shop_payments';
-    const PRPC = PT === 'market_payments' ? 'market_mark_paid_system' : 'shop_mark_paid_system';
+    const m = /^(shop|market|coop)-([0-9a-f-]{36})$/.exec(merchantRef);
+    const PT = (m && m[1] === 'market') ? 'market_payments' : (m && m[1] === 'coop') ? 'coop_payments' : 'shop_payments';
+    const PRPC = PT === 'market_payments' ? 'market_mark_paid_system' : PT === 'coop_payments' ? 'coop_mark_paid_system' : 'shop_mark_paid_system';
     if (m) sp = (await admin.from(PT).select('*').eq('id', m[2]).maybeSingle()).data;
     if (!sp && notchRef) sp = (await admin.from(PT).select('*').eq('provider_reference', notchRef).maybeSingle()).data;
     if (!sp) return ok({ ok: true, ignored: 'unknown_payment' });
@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
       const { data: res, error: re } = await admin.rpc(PRPC, { p_order: sp.order_id, p_ref: ref || String(sp.id), p_amount: sp.amount });
       if (re) return ok({ error: 'update_failed' }, 500);
       if (res === 'ok' || res === 'deja_paye') await admin.from(PT).update({ status: 'successful', updated_at: new Date().toISOString() }).eq('id', sp.id);
-      else await admin.from('audit_logs').insert({ user_id: null, action: PT === 'market_payments' ? 'market_payment_not_applied' : 'shop_payment_not_applied', table_name: PT, record_id: sp.id, details: { result: res } });
+      else await admin.from('audit_logs').insert({ user_id: null, action: PT === 'market_payments' ? 'market_payment_not_applied' : PT === 'coop_payments' ? 'coop_payment_not_applied' : 'shop_payment_not_applied', table_name: PT, record_id: sp.id, details: { result: res } });
       return ok();
     }
     if (['payment.failed', 'payment.canceled', 'payment.expired'].includes(type)) {
