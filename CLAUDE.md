@@ -782,3 +782,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Écran : src/claims.tsx (marché et ventes groupées), photo compressée, affichée par lien signé 15 min ; avertissement admin « attendez avant de reverser » pendant le délai (simple avis : le serveur ne bloque le reversement QUE s'il y a réclamation). Navigateur 390 px, fausse base, écran du marché : conforme. Ventes groupées : compilation seulement.
 - CGU 6 bis complétées (version projet-2026-12-22b, à valider par le juriste).
 - NON testé : envoi réel d'une photo depuis le téléphone. Limites : une photo seulement ; le remboursement de l'argent reste à faire à la main (API Notch en 403) ; le bouton de litige sans photo reste disponible ; pas de purge des photos.
+
+
+## Lot duly-106 / V4-33 (22/12/2026) — Reversement bloqué pendant le délai de réclamation
+- PR 91 (lot 105) fusionnée et en ligne le 22/12 ; réclamation avec photo pas encore essayée par le promoteur.
+- Suite au « Continué » du promoteur sur le point resté ouvert : on ne peut plus marquer « reversé » tant que l'acheteur peut réclamer (24 h après la livraison), marché et ventes groupées.
+- Base (APPLIQUÉE, docs/migration_v4_33_reversement_bloque_delai_reclamation.sql) : déclencheur b_guard_payout_claim. Non concernés : avance conservée (jamais livrée), commande avec réclamation déjà tranchée, Boutique.
+- Testé en transaction annulée : refus dans le délai (marché et groupée), accepté après le délai, après réclamation tranchée et pour une avance conservée. Navigateur 390 px (fausse base, les deux écrans) : bouton masqué avec la date, visible sinon.
+- CGU 6 bis complétées (version projet-2026-12-22c, à valider par le juriste).

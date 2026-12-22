@@ -1,5 +1,5 @@
 {
-  "version": "projet-2026-12-22b",
+  "version": "projet-2026-12-22c",
   "status": "PROJET DE RÉDACTION — à faire valider par un juriste avant toute application. Ce texte ne constitue pas un avis juridique.",
   "placeholders": "Les éléments entre crochets [ÀCOMPLÉTER] sont à renseigner par l'éditeur ; les points marqués [À DÉCIDER] sont des choix commerciaux ou juridiques non arrêtés.",
   "docs": [
@@ -91,7 +91,7 @@
             "Une commande payée en ligne n'est confirmée au producteur qu'après le paiement d'une avance. L'avance est de 30 % du montant pour un produit disponible, et de 50 % pour une commande passée avant la récolte ou d'un montant d'au moins 100 000 FCFA. Le solde est payé en ligne avant l'expédition. Une commande dont l'avance n'est pas payée sous 24 heures ne réserve plus le stock.",
             "Si l'acheteur annule avant le début de la préparation ou de la récolte, l'avance lui est rendue, hors frais du prestataire de paiement. S'il annule après ce début, ou s'il ne paie pas le solde dans les 48 heures après l'annonce « commande prête », l'avance est conservée au profit du producteur, moins la commission.",
             "Si le producteur ne peut pas livrer, ou si la récolte est perdue, toutes les sommes payées pour la commande sont rendues à l'acheteur. Le remboursement peut demander plusieurs jours ouvrés.",
-            "Si un produit arrive abîmé, l'acheteur peut envoyer une réclamation avec photo dans les 24 heures après la livraison, tant que le producteur n'a pas été payé. Le reversement est alors retenu jusqu'à la décision de DulyAgrivia : remboursement de l'acheteur ou paiement du producteur.",
+            "Si un produit arrive abîmé, l'acheteur peut envoyer une réclamation avec photo dans les 24 heures après la livraison. Le producteur n'est pas payé avant la fin de ce délai. En cas de réclamation, le reversement est retenu jusqu'à la décision de DulyAgrivia : remboursement de l'acheteur ou paiement du producteur.",
             "[À DÉCIDER PAR LE JURISTE] Qualification de la somme (arrhes ou acompte), validité de sa conservation, restitution au double, détention de fonds pour le compte de tiers et droit applicable au Cameroun."
           ]
         },
