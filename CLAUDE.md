@@ -703,3 +703,23 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Paiement boutique sandbox b18fa181 (2 500 FCFA) : confirmé ; marqué remboursé ; faits CFE paid et refunded « envoyé / traité ».
 - Remboursement API : Notch répond 403 Forbidden (4 essais). Cause NON connue (clé privée ou remboursements non activés en test). notchpay-refund redéployée : lit data.refund (format de la documentation), nettoie les espaces des clés, indique si la clé lue est de type privé (sans la montrer).
 - Offre groupée de test (en base, à PURGER) : « [TEST] Vente groupée de tomates » (id 4552c981-deb7-40cf-8332-01314a5f6fc7), organisateur et engagement = exploitation AKOM, 100 kg à 30 FCFA/kg, validée. Le paiement groupé n'est pas encore testé de bout en bout.
+
+
+## Lot duly-96 / V4-28 (22/12/2026) — PRO impossible sans paiement (2 failles fermées)
+- FAILLE 1 : sim_enabled était de nouveau à true en base (cause inconnue) et sim_confirm_payment ouverte à tout connecté → PRO gratuit possible. Corrigé : simulation coupée et réservée au super admin. Aucune référence « SIM- » en base : jamais utilisée.
+- FAILLE 2 : un utilisateur pouvait créer une demande « notchpay » avec la référence d'un paiement réel déjà utilisé puis la faire vérifier (PRO rejoué). Corrigé : RLS (pas de notchpay ni de référence côté navigateur) + référence unique.
+- Testé avec un compte producteur (annulé) : rejeu, référence libre, simulation, changement de statut, interrupteur, écriture dans les paiements boutique / marché : refusés ; demande normale acceptée. Migration : docs/migration_v4_28_securite_paiement_pro.sql.
+- À revérifier avant l'ouverture publique : sim_enabled=false ; montant des demandes manuelles encore fourni par le navigateur (à contrôler avant toute validation par l'admin).
+- Vente groupée de test : commande essayée à blanc avec le super admin (50 kg = 1 500 FCFA), paiement Notch pas encore essayé.
+
+
+## Lot duly-97 / V4-29 (22/12/2026) — Montant PRO fixé par le serveur
+- Corrige le point restant du lot 96 : le navigateur envoyait le montant d'une demande PRO manuelle (la commission de parrainage est calculée dessus). Un déclencheur (guard_payment_amount) impose désormais montant et devise d'après pricing_config et le pays du profil ; objet limité à « abonnement_pro », période obligatoire. Les fonctions serveur (Notch Pay) ne sont pas touchées.
+- Testé en base (annulé) : montant 1 et 999 999 999 remplacés par 2 000 et 18 000 FCFA ; « France » = 4 EUR ; « Guinée Équatoriale » = local ; super admin peut choisir l'international ; sans période ou autre objet = refusé. Les demandes déjà en base avaient des montants conformes au tarif.
+- Correction du lot 95 : l'offre groupée de test (4552c981) est rattachée à l'exploitation « Chat de Bad John » (autre producteur), pas à AKOM. À purger avec son engagement.
+
+
+## Lot duly-98 (22/12/2026) — Netlify désactivé, aperçus Cloudflare
+- Netlify : constructions annulées par « ignore = exit 0 » dans netlify.toml (les deux projets liés à ce dépôt : dulyagrivia et steady-griffin-a8592c). Le dernier site déjà publié sur netlify.app reste en ligne tant que les projets ne sont pas supprimés. Dorelle Stevia n'est pas concerné. Remplace la mention « Netlify conservé en secours ».
+- Contrôle « Workers Builds » en échec sur toutes les branches : bloc « previews » (exigé par wrangler preview, absent) ajouté dans wrangler.jsonc.
+
