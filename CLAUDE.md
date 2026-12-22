@@ -831,3 +831,12 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CONSTAT (même capture) : onglet « Commandes » de la Boutique des partenaires coupé. CAUSE : la règle commune `.tabs` avait une largeur « au contenu » sans retour à la ligne.
 - Corrigé (design-choisi.css) : tous les onglets `.tabs` passent à la ligne et ne dépassent plus. La Boutique (« Espace partenaire ») avait le même défaut à 360 px.
 - Testé dans un navigateur à 360, 390 et 980 px avec les vraies feuilles de style et des onglets reproduits (pas l'écran avec de vraies données). NON testé sur le téléphone.
+
+## Lot duly-113 / V4-38 à V4-40 (22/12/2026) — Revue de sécurité de l'argent et des ventes
+- Rapport : docs/REVUE_SECURITE_PAIEMENTS_LOT113.md.
+- FAILLE CRITIQUE CORRIGÉE : un producteur étranger pouvait ajouter des kilos à une vente groupée validée et capter l'argent.
+- V4-38 (APPLIQUÉE) : engagements et offres figés après validation ; photos d'annonce figées après soumission.
+- V4-39 (APPLIQUÉE) : tout paiement reçu mais non applicable (double, commande annulée, montant différent, stock revendu) notifie le super administrateur.
+- V4-40 (APPLIQUÉE) : coop_offer_participants + écran « Voir les participants » / « Retirer ».
+- Fonctions déployées : notchpay-webhook v22, notchpay-order v2, notchpay-create v26, notchpay-coop v7 (fermée, 410) ; market_pay / market_verify fermées.
+- Testé : transactions annulées en base ; 28 cas sur les fonctions avec fausse base et fausse Notch Pay ; liste des participants à 360, 390 et 980 px. NON testé : paiement Notch réel, téléphone du promoteur.

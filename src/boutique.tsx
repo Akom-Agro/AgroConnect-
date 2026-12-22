@@ -14,7 +14,7 @@ const fcfa = (n: number | string | null | undefined) => `${Number(n || 0).toLoca
 const fdate = (s: string | null) => (s ? new Date(s).toLocaleDateString('fr-FR') : '');
 // Une commande non payée réserve le stock 24 h (règle appliquée par le serveur).
 const holdEnd = (s: string) => { const d = new Date(new Date(s).getTime() + 24 * 3600 * 1000); return `${d.toLocaleDateString('fr-FR')} à ${String(d.getHours()).padStart(2, '0')}h${String(d.getMinutes()).padStart(2, '0')}`; };
-const REFUND_DUE = 'Paiement reçu, mais la commande était déjà annulée et ne peut plus être reprise. DulyAgrivia doit vous rembourser.';
+const REFUND_DUE = 'Un paiement a été reçu mais n’a pas pu être appliqué à votre commande (double paiement ou commande close). DulyAgrivia est prévenu et doit vous rembourser.';
 
 export const SHOP_CATEGORIES: [string, string][] = [
   ['semences', 'Semences et plants'], ['engrais', 'Engrais'], ['phytosanitaire', 'Produits phytosanitaires'], ['veterinaire', 'Produits vétérinaires'],

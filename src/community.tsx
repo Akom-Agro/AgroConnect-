@@ -34,6 +34,27 @@ export function Cooperative({ db, profile, sector, setToast }: { db: DB; profile
   </>;
 }
 
+// Liste des participants, réservée à l'organisateur et aux administrateurs (contrôle fait par la base).
+function Participants({ db, offerId, count, open, setToast, onChange }: { db: DB; offerId: string; count: number; open: boolean; setToast: (s: string) => void; onChange: () => void }) {
+  const [list, setList] = useState<any[] | null>(null);
+  async function show() {
+    const { data, error } = await db.rpc('coop_offer_participants', { p_offer: offerId });
+    if (error) setToast('Liste indisponible pour le moment.'); else setList((data || []) as any[]);
+  }
+  async function remove(r: any) {
+    if (!window.confirm(`Retirer l’engagement de ${r.producer_name} (${Number(r.volume_kg).toLocaleString('fr-FR')} kg) ?`)) return;
+    const { error } = await db.from('commitments').delete().eq('id', r.commitment_id);
+    setToast(error ? error.message : 'Participant retiré.'); await show(); onChange();
+  }
+  return <div style={{ marginTop: 8 }}>
+    <button className="secondary" onClick={() => (list ? setList(null) : show())}>{list ? 'Masquer les participants' : `Voir les participants (${count})`}</button>
+    {list && (list.length ? list.map(r => <div key={r.commitment_id} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--line)', padding: '6px 0' }}>
+      <span style={{ overflowWrap: 'anywhere' }}><b>{r.producer_name}</b> · {r.farm_name} · {Number(r.volume_kg).toLocaleString('fr-FR')} kg</span>
+      {open && <button className="secondary" onClick={() => remove(r)}>Retirer</button>}
+    </div>) : <p className="muted">Aucun participant.</p>)}
+  </div>;
+}
+
 // ---------- Ventes groupées ----------
 function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; profile: Prof; sector: Sector; setToast: (s: string) => void; onOrdered: () => void }) {
   const [offers, setOffers] = useState<any[]>([]);
@@ -96,7 +117,7 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
     setBusy(true);
     const { error } = await db.from('commitments').insert({ offer_id: commit.offer, farm_id: commit.farm, volume_kg: v, status: 'actif' });
     setBusy(false);
-    if (error) setToast(error.message); else { setToast('Engagement enregistré. Aucun paiement n’est effectué par l’application.'); setCommit(null); load(); }
+    if (error) setToast(error.message); else { setToast('Engagement enregistré. C’est une promesse de volume : vous ne payez rien.'); setCommit(null); load(); }
   }
   async function cancelMine(offerId: string) {
     if (!window.confirm('Retirer votre engagement sur cette offre ?')) return;
@@ -104,6 +125,7 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
     setToast(error ? error.message : 'Engagement retiré.'); load();
   }
   async function closeOffer(id: string, status: 'validé' | 'annulé') {
+    if (!window.confirm(status === 'validé' ? 'Valider l’offre ? La liste des participants sera ensuite figée. Vérifiez-la d’abord avec « Voir les participants ».' : 'Annuler cette offre ?')) return;
     const { error } = await db.from('cooperative_offers').update({ status }).eq('id', id);
     setToast(error ? error.message : status === 'validé' ? 'Offre validée.' : 'Offre annulée.'); load();
   }
@@ -129,6 +151,7 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
           {mine[o.id] > 0 && o.status === 'ouvert' && <button className="secondary" onClick={() => cancelMine(o.id)}>Retirer mon engagement</button>}
           {(ownsOffer(o) || isAdminRole(profile.role)) && o.status === 'ouvert' && <><button className="secondary" onClick={() => closeOffer(o.id, 'validé')}>Valider l’offre</button><button className="secondary" onClick={() => closeOffer(o.id, 'annulé')}>Annuler</button></>}
         </div>
+        {(ownsOffer(o) || isAdminRole(profile.role)) && o.status !== 'annulé' && <Participants db={db} offerId={o.id} count={t.n} open={o.status === 'ouvert'} setToast={setToast} onChange={load} />}
         {o.status === 'validé' && <CoopOrderBox db={db} offer={o} userId={profile.id} role={profile.role} mineOrCommitted={ownsOffer(o) || !(mine[o.id] === undefined || mine[o.id] === 0)} onOrdered={onOrdered} />}
       </div></div>;
     })}</div> : <div className="empty"><p>Aucune vente groupée pour le moment.</p></div>}

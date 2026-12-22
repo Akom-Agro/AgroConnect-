@@ -7,6 +7,7 @@ import { DepositBlock, DepositPreview, RefField } from './deposit';
 import { ClaimBlock, fwhen } from './claims';
 
 type DB = any;
+export const PAID_NOT_APPLIED = 'Un paiement a été reçu mais n’a pas pu être appliqué à votre commande (double paiement ou commande close). DulyAgrivia est prévenu et doit vous rembourser.';
 const fcfa = (n: number | string | null | undefined) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
 const fdate = (s: string | null) => (s ? new Date(s).toLocaleDateString('fr-FR') : '');
 const errText = (e: any): string => String(e?.message || e || 'Erreur').replace(/^.*?:\s*/, '').slice(0, 240);
@@ -98,7 +99,7 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
     if (busy) return; setBusy(true); setMsg('');
     const r = await payFn(db, 'market_verify', o.id);
     setBusy(false);
-    if (r.data?.state === 'successful') reload(); else setMsg(r.data?.state === 'pending' ? 'Paiement pas encore confirmé. Réessayez dans un instant.' : (r.msg || 'Aucun paiement en cours pour cette commande.'));
+    if (r.data?.state === 'successful') reload(); else setMsg(r.data?.state === 'refund_due' ? PAID_NOT_APPLIED : r.data?.state === 'pending' ? 'Paiement pas encore confirmé. Réessayez dans un instant.' : (r.msg || 'Aucun paiement en cours pour cette commande.'));
   }
   const adm = role === 'admin';
   return <div className="tender" style={{ display: 'block' }}>
@@ -169,7 +170,7 @@ export function useMarketReturn(db: DB, onReturn: (flash: string) => void) {
     onReturn('');
     if (/^[0-9a-f-]{36}$/.test(oid)) (async () => {
       const r = await payFn(db, 'market_verify', oid);
-      onReturn(r.data?.state === 'successful' ? 'Paiement confirmé. Le vendeur va préparer votre commande.' : 'Paiement en cours de confirmation. Touchez « Vérifier mon paiement » dans un instant.');
+      onReturn(r.data?.state === 'refund_due' ? PAID_NOT_APPLIED : r.data?.state === 'successful' ? 'Paiement confirmé. Le vendeur va préparer votre commande.' : 'Paiement en cours de confirmation. Touchez « Vérifier mon paiement » dans un instant.');
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db]);

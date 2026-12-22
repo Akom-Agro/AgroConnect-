@@ -3,7 +3,7 @@
 // un prix, un taux ou un montant ; les kilos sont réservés 24 h ; le paiement réel reste fermé au public tant que live_enabled=false.
 // Tous les textes saisis sont affichés en texte brut.
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefundPanel } from './marketorders';
+import { RefundPanel, PAID_NOT_APPLIED } from './marketorders';
 import { DepositBlock, DepositPreview, RefField } from './deposit';
 import { ClaimBlock, fwhen } from './claims';
 
@@ -96,7 +96,7 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
     if (busy) return; setBusy(true); setMsg('');
     const r = await payFn(db, 'coop_verify', o.id);
     setBusy(false);
-    if (r.data?.state === 'successful') reload(); else setMsg(r.data?.state === 'pending' ? 'Paiement pas encore confirmé. Réessayez dans un instant.' : (r.msg || 'Aucun paiement en cours pour cette commande.'));
+    if (r.data?.state === 'successful') reload(); else setMsg(r.data?.state === 'refund_due' ? PAID_NOT_APPLIED : r.data?.state === 'pending' ? 'Paiement pas encore confirmé. Réessayez dans un instant.' : (r.msg || 'Aucun paiement en cours pour cette commande.'));
   }
   const adm = role === 'admin';
   const [shares, setShares] = useState<any[]>([]);
@@ -170,7 +170,7 @@ export function useCoopReturn(db: DB, onReturn: (flash: string) => void) {
     onReturn('');
     if (/^[0-9a-f-]{36}$/.test(oid)) (async () => {
       const r = await payFn(db, 'coop_verify', oid);
-      onReturn(r.data?.state === 'successful' ? 'Paiement confirmé. L’organisateur va préparer votre commande.' : 'Paiement en cours de confirmation. Touchez « Vérifier mon paiement » dans un instant.');
+      onReturn(r.data?.state === 'refund_due' ? PAID_NOT_APPLIED : r.data?.state === 'successful' ? 'Paiement confirmé. L’organisateur va préparer votre commande.' : 'Paiement en cours de confirmation. Touchez « Vérifier mon paiement » dans un instant.');
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db]);
