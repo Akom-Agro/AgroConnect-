@@ -91,7 +91,7 @@ function App(){
  const [recovery,setRecovery]=useState(false);
  // Navigation mémorisée : sur Android, l'appli Appareil photo peut recharger la page ; on revient alors au même écran et au même champ.
  const savedNav=useMemo<any>(()=>{try{const raw=sessionStorage.getItem('duly_nav');return raw?JSON.parse(raw):{}}catch{return {}}},[]);
- const [screen,setScreen]=useState<Screen>(()=>(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('paiement')==='boutique'?'boutique':new URLSearchParams(window.location.search).get('paiement')==='marche'?'market':(typeof savedNav.screen==='string'?savedNav.screen:'home')) as Screen);
+ const [screen,setScreen]=useState<Screen>(()=>(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('paiement')==='boutique'?'boutique':new URLSearchParams(window.location.search).get('paiement')==='marche'?'market':new URLSearchParams(window.location.search).get('paiement')==='groupee'?'coop':(typeof savedNav.screen==='string'?savedNav.screen:'home')) as Screen);
  const [sector,setSector]=useState<Sector>(savedNav.sector==='elevage'?'elevage':'agriculture');
  const [selectedField,setSelectedField]=useState<string|null>(typeof savedNav.field==='string'?savedNav.field:null);
  const [selectedHerd,setSelectedHerd]=useState<string|null>(typeof savedNav.herd==='string'?savedNav.herd:null);

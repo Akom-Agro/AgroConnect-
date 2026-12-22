@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { CoopOrderBox, CoopOrders, useCoopReturn } from './cooporders';
 
 type DB = any;
 type Sector = 'agriculture' | 'elevage';
@@ -16,19 +17,24 @@ export function Community({ db, profile, sector, setToast }: { db: DB; profile: 
 }
 
 export function Cooperative({ db, profile, sector, setToast }: { db: DB; profile: Prof; sector: Sector; setToast: (s: string) => void }) {
-  const [tab, setTab] = useState<'offres' | 'echanges'>('offres');
+  const [tab, setTab] = useState<'offres' | 'echanges' | 'cmd'>('offres');
+  const [flash, setFlash] = useState('');
+  useCoopReturn(db, (f) => { setTab('cmd'); setFlash(f); });
   return <>
     <div className="pageintro"><div><span className="eyebrow">ENTRAIDE</span><h1>Coopérative</h1><p>Regroupez vos volumes pour vendre ensemble, et échangez conseils et questions avec les autres producteurs.</p></div></div>
     <div className="toolstabs">
       <button className={tab === 'offres' ? 'selected' : ''} onClick={() => setTab('offres')}>Ventes groupées</button>
+      <button className={tab === 'cmd' ? 'selected' : ''} onClick={() => setTab('cmd')}>Commandes groupées</button>
       <button className={tab === 'echanges' ? 'selected' : ''} onClick={() => setTab('echanges')}>Échanges</button>
     </div>
-    {tab === 'offres' ? <CoopOffers db={db} profile={profile} sector={sector} setToast={setToast} /> : <CoopPosts db={db} profile={profile} sector={sector} setToast={setToast} />}
+    {tab === 'offres' ? <CoopOffers db={db} profile={profile} sector={sector} setToast={setToast} onOrdered={() => { setFlash('Commande enregistrée. Réglez-la ici avec « Payer en ligne ».'); setTab('cmd'); }} />
+      : tab === 'cmd' ? <CoopOrders db={db} userId={profile.id} isAdmin={isAdminRole(profile.role)} flash={flash} />
+      : <CoopPosts db={db} profile={profile} sector={sector} setToast={setToast} />}
   </>;
 }
 
 // ---------- Ventes groupées ----------
-function CoopOffers({ db, profile, sector, setToast }: { db: DB; profile: Prof; sector: Sector; setToast: (s: string) => void }) {
+function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; profile: Prof; sector: Sector; setToast: (s: string) => void; onOrdered: () => void }) {
   const [offers, setOffers] = useState<any[]>([]);
   const [totals, setTotals] = useState<Record<string, { kg: number; n: number }>>({});
   const [farms, setFarms] = useState<any[]>([]);
@@ -122,9 +128,10 @@ function CoopOffers({ db, profile, sector, setToast }: { db: DB; profile: Prof; 
           {mine[o.id] > 0 && o.status === 'ouvert' && <button className="secondary" onClick={() => cancelMine(o.id)}>Retirer mon engagement</button>}
           {(ownsOffer(o) || isAdminRole(profile.role)) && o.status === 'ouvert' && <><button className="secondary" onClick={() => closeOffer(o.id, 'validé')}>Valider l’offre</button><button className="secondary" onClick={() => closeOffer(o.id, 'annulé')}>Annuler</button></>}
         </div>
+        {o.status === 'validé' && <CoopOrderBox db={db} offer={o} userId={profile.id} role={profile.role} mineOrCommitted={ownsOffer(o) || !(mine[o.id] === undefined || mine[o.id] === 0)} onOrdered={onOrdered} />}
       </div></div>;
     })}</div> : <div className="empty"><p>Aucune vente groupée pour le moment.</p></div>}
-    <p className="muted">Aucune transaction financière n’est effectuée par l’application : un engagement est une promesse de volume entre producteurs.</p>
+    <p className="muted">Un engagement est une promesse de volume entre producteurs. Quand l’offre est validée, un acheteur peut la payer en ligne (onglet « Commandes groupées ») ; l’argent est ensuite partagé entre les producteurs engagés, après réception.</p>
 
     {open && <div className="modal"><form className="modalcard" onSubmit={create}><div className="sectionhead"><h2>Créer une offre groupée</h2><button type="button" onClick={() => setOpen(false)}>✕</button></div>
       <label>Exploitation<select required value={f.farm} onChange={e => setF({ ...f, farm: e.target.value })}><option value="">Choisir…</option>{farms.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
