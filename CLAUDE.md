@@ -956,3 +956,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Fichiers : src/offline.tsx, src/netcheck.ts, src/neterror.tsx, src/frerrors.ts, src/main.tsx, src/design-choisi.css.
 - Testé : navigateur à 360 px avec une fausse base (15 cas). NON testé : téléphone du promoteur.
 - Limite : sans réseau, le site ne s'ouvre pas s'il n'est pas déjà ouvert (pas de mode hors ligne).
+
+## Lot duly-130 (23/12/2026) — Sans réseau : jamais de « 0 » trompeur
+- VALIDÉ (promoteur, 23/12, 17:18-17:23, lot 129) : photos, images et carte s'affichent bien (politique de sécurité du contenu confirmée) ; sans réseau, le message apparaît sur l'accueil. Le bouton « Réessayer » après retour du réseau n'est pas encore signalé.
+- CONSTAT (reproduit à partir de sa capture) : après environ 7 s sans réseau, l'accueil affichait « 0 ha, 0 ferme, Créez votre premier champ ». Même défaut sur Ma ferme, Cheptel, Mes tâches (« Aucune tâche »).
+- Corrigé (src/main.tsx) : « Vos informations ne sont pas chargées. Rien n'est effacé » + bouton « Recharger mes informations » ; pas de « aucun champ / troupeau » pendant le chargement.
+- CONSTAT : le menu du bas de l'ouvrier affichait deux fois « Mes » ; il affiche « Tâches » et « Champs ».
+- Testé : navigateur à 360 px avec une fausse base (accueil, Ma ferme, cheptel, ouvrier ; réseau coupé puis rétabli ; comptes vides). NON testé : téléphone.
+- Limite : les autres listes (marché, appels d'offres, notifications…) s'appuient sur le bandeau.
