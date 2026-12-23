@@ -132,7 +132,7 @@ export function HelpChat({ db }: { db: any }) {
       <div className="helpbody">
         {msgs.length === 0 && <div className="helpmsg bot">
           <p>Bonjour ! Je réponds aux questions sur le compte, la ferme, la vente, les paiements et la sécurité. Écrivez votre question ou touchez une suggestion.</p>
-          {!entries.length && <p className="helpsmall">L'aide n'est pas disponible pour le moment. Écrivez-nous dans « Votre avis ».</p>}
+          {!entries.length && <p className="helpsmall">L'aide n'est pas disponible pour le moment. Réessayez dans un moment, ou écrivez à DulyAgrivia dans « Messages ».</p>}
           <div className="helpchips">{chips.map(c => <button type="button" key={c.id} onClick={() => ask(c.question)}>{c.question}</button>)}</div>
         </div>}
         {msgs.map((m, i) => <div key={i} className={'helpmsg ' + m.who}>

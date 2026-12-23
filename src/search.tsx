@@ -107,7 +107,7 @@ const ENTRIES: Entry[] = [
   { label: 'Diagnostic IA (photo d’une plante)', where: 'Diagnostic IA', words: 'photo maladie plante feuille analyse intelligence docteur agrodoctor', screen: 'ai', sector: 'agriculture', top: true, who: c => !buyer(c) },
   { label: 'Diagnostic IA (photo d’un animal)', where: 'Diagnostic IA', words: 'photo maladie animal analyse intelligence docteur vetodoctor', screen: 'ai', sector: 'elevage', who: full },
   { label: 'Fiches maladies', where: 'Fiches maladies', words: 'maladie ravageur insecte symptome traitement mildiou chenille', screen: 'diseases', top: true, who: full },
-  { label: 'Communauté : questions et réponses', where: 'Communauté', words: 'question reponse forum echanger discuter probleme experience', screen: 'community', who: full },
+  { label: 'Communauté : questions et réponses', where: 'Messages › Communauté', words: 'question reponse forum echanger discuter probleme experience', screen: 'community', who: full },
   { label: 'Financement', where: 'Financement', words: 'argent credit pret subvention programme appui aide', screen: 'financement', who: full },
 
   // Compte
@@ -119,7 +119,8 @@ const ENTRIES: Entry[] = [
   { label: 'Mes données personnelles', where: 'Profil › Mes données', words: 'donnees telecharger supprimer compte vie privee', screen: 'profile', steps: [{ on: 'profile', mark: 'Mes données personnelles' }] },
   { label: 'Devenir membre du comité technique', where: 'Profil › Comité technique', words: 'candidature comite vote membre agronome veterinaire', screen: 'profile', steps: [{ on: 'profile', mark: 'Comité technique' }], who: producer },
   { label: 'Abonnement PRO', where: 'Passer à PRO', words: 'pro abonnement payer premium parrainage', screen: 'pro', who: c => producer(c) || superAdmin(c) },
-  { label: 'Donner mon avis', where: 'Votre avis', words: 'avis suggestion reclamation probleme application', screen: 'avis' },
+  { label: 'Donner mon avis', where: 'Messages › Votre avis', words: 'avis suggestion reclamation probleme application message', screen: 'avis', who: c => !worker(c) },
+  { label: 'Donner mon avis', where: 'Votre avis', words: 'avis suggestion reclamation probleme application', screen: 'avis', who: c => worker(c) },
   { label: 'Conditions et mentions', where: 'Conditions et mentions', words: 'conditions vente remboursement confidentialite legal juridique regles', screen: 'legal' },
 
   // Comité technique

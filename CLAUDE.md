@@ -1086,3 +1086,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Écran (src/prospects.tsx, menu Plus / barre latérale) : ajouter, chercher, statut, relance, produits en vente rapprochés, message préparé (WhatsApp, e-mail, copie). La plateforme n'envoie rien : le promoteur envoie lui-même.
 - Testé : droits en transaction annulée ; navigateur à 320, 360 et 980 px avec une fausse base. NON testé : téléphone, vrai envoi WhatsApp.
 - Limites : pas de recherche automatique d'entreprises ; la relance s'affiche dans le carnet seulement (pas de notification).
+
+## Lot duly-145 / V4-63 (23/12/2026) — Messages, Communauté et Votre avis réunis
+- DEMANDE promoteur (23/12, 23:22, capture du menu « Plus ») : trois entrées qui se ressemblent, n'en garder qu'une pour les trois.
+- Écran : une seule entrée « Messages » (menu Plus et barre latérale) avec les onglets « Privés », « Communauté », « Votre avis » et une phrase qui dit qui lit. Acheteur : Privés et Votre avis. Ouvrier : « Votre avis » seul (pas de messagerie). Rien n'est supprimé : mêmes écrans, mêmes données, notifications et recherche inchangées.
+- Administration : sur un avis reçu, bouton « Répondre » qui ouvre la conversation privée avec la personne (pas pour un ouvrier, exclu de la messagerie).
+- Aide : 4 réponses mises à jour (docs/migration_v4_63_aide_messages.sql).
+- Administration (écran de gestion) reste à part : ce n'est pas un outil d'échange. Coopérative > « Échanges » montre toujours le même fil que « Communauté » (raccourci laissé).
+- Testé : navigateur à 320, 360 et 980 px avec une fausse base (producteur, acheteur, ouvrier, super admin, 172 contrôles) ; essai messagerie (lot 143) repassé. NON testé : téléphone du promoteur.
