@@ -3,7 +3,7 @@
 // un prix, un taux ou un montant ; les kilos sont réservés 24 h ; le paiement réel reste fermé au public tant que live_enabled=false.
 // Tous les textes saisis sont affichés en texte brut.
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefundPanel, PAID_NOT_APPLIED } from './marketorders';
+import { RefundPanel, PAID_NOT_APPLIED, orderPhones } from './marketorders';
 import { DepositBlock, DepositPreview, RefField } from './deposit';
 import { ClaimBlock, fwhen } from './claims';
 import { PayoutInfo, payoutAmounts } from './payout';
@@ -62,7 +62,7 @@ export function CoopOrderBox({ db, offer, userId, role, mineOrCommitted, onOrder
     <p className="muted" style={{ margin: 0 }}>Prix : <b>{fcfa(ppk)}</b> / kg{left !== null ? ` · ${left} kg disponible(s)` : ''}</p>
     <label style={{ fontSize: 12 }}>Quantité (kg)<input type="number" min={1} max={1000000} step={1} value={qty} onChange={e => setQty(e.target.value)} style={box} /></label>
     <label style={{ fontSize: 12 }}>Adresse de livraison<input value={addr} onChange={e => setAddr(e.target.value)} placeholder="Ville, quartier, repère" maxLength={300} style={box} /></label>
-    <label style={{ fontSize: 12 }}>Téléphone de livraison<input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Ex. 6XX XX XX XX" maxLength={30} inputMode="tel" autoComplete="tel" style={box} /></label>
+    <label style={{ fontSize: 12 }}>Téléphone de livraison (vu seulement par DulyAgrivia)<input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Ex. 6XX XX XX XX" maxLength={30} inputMode="tel" autoComplete="tel" style={box} /></label>
     <label style={{ fontSize: 12 }}>Note pour l’organisateur (facultatif)<input value={note} onChange={e => setNote(e.target.value)} placeholder="Ex. livrer le matin" maxLength={500} style={box} /></label>
     <p style={{ margin: 0 }}>Total à payer : <b>{fcfa(total)}</b> <small className="muted">(frais du prestataire de paiement en plus, à votre charge)</small></p>
     <DepositPreview db={db} total={total} preorder={preorder} accepted={accept} onAccept={setAccept} />
@@ -75,7 +75,7 @@ export function CoopOrderBox({ db, offer, userId, role, mineOrCommitted, onOrder
   </form>;
 }
 
-function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buyer' | 'seller' | 'admin'; userId: string; reload: () => void }) {
+function OrderCard({ o, db, role, userId, reload, phone }: { o: any; db: DB; role: 'buyer' | 'seller' | 'admin'; userId: string; reload: () => void; phone?: string }) {
   const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const [lit, setLit] = useState(''); const [ref, setRef] = useState('');
   const [hold, setHold] = useState<number | null>(null);
@@ -109,7 +109,8 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
     <div style={{ fontSize: 13 }}>• {o.product_name} · {Number(o.qty_kg)} kg à {fcfa(o.price_per_kg)} / kg</div>
     {(isSeller || adm) && <p className="muted">Commission DulyAgrivia {fcfa(pay.commission)} ({o.commission_rate} %) · net à partager entre les producteurs {fcfa(pay.net)}{pay.kept ? ' (sur l’avance conservée)' : ''} · reversement : {PAYOUT[o.payout_status] || o.payout_status}</p>}
     {isBuyer && !adm && <p className="muted">Reversement aux producteurs : {PAYOUT[o.payout_status] || o.payout_status}</p>}
-    {(isSeller || adm) && <p className="muted">Livraison : {o.delivery_address} · {o.delivery_phone}{o.buyer_note ? ` · note : ${o.buyer_note}` : ''}</p>}
+    {(isSeller || adm) && <p className="muted">Livraison : {o.delivery_address}{o.buyer_note ? ` · note : ${o.buyer_note}` : ''}{!adm && ' · téléphone : passez par DulyAgrivia'}</p>}
+    {(o.buyer_id === userId || adm) && phone && <p className="muted">Téléphone de livraison (vu par DulyAgrivia seulement) : {phone}</p>}
     {shares.length > 0 && <div className="muted" style={{ fontSize: 13 }}>Répartition entre producteurs :{shares.map(sh => <div key={sh.id}>• {sh.owner_id === userId ? 'Votre part' : 'Un producteur'} : {Number(sh.share_kg)} kg · net {fcfa(sh.net_share)}</div>)}</div>}
     {o.payment_reference && adm && <p className="muted">Référence de paiement : {o.payment_reference}</p>}
     {o.status === 'remboursee' && adm && <RefundPanel db={db} kind="coop" orderId={o.id} />}
@@ -149,9 +150,11 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
 // Liste « Commandes groupées » : achats, ventes de l'organisateur, parts du producteur et (administrateur) toutes les commandes.
 export function CoopOrders({ db, userId, isAdmin, flash }: { db: DB; userId: string; isAdmin: boolean; flash?: string }) {
   const [rows, setRows] = useState<any[]>([]); const [loading, setLoading] = useState(true);
+  const [phones, setPhones] = useState<Record<string, string>>({});
   const load = useCallback(async () => {
     const { data } = await db.from('coop_orders').select('*').order('created_at', { ascending: false }).limit(100);
     setRows(data || []); setLoading(false);
+    setPhones(await orderPhones(db, 'coop', (data || []).map((o: any) => o.id)));
   }, [db]);
   useEffect(() => { load(); }, [load]);
   if (loading) return <div className="loading">Chargement…</div>;
@@ -159,7 +162,7 @@ export function CoopOrders({ db, userId, isAdmin, flash }: { db: DB; userId: str
     {flash && <div className="notice">{flash}</div>}
     {!isAdmin && <p className="muted">Vous vendez ? Une commande apparaît ici après son paiement (avance ou total). L’adresse et le numéro de l’acheteur ne sont pas montrés avant.</p>}
     {!rows.length ? <div className="empty"><p>Aucune commande groupée pour le moment. Ouvrez une vente groupée validée et touchez « Acheter cette vente groupée ».</p></div>
-      : <div className="tenderlist">{rows.map(o => <OrderCard key={o.id} o={o} db={db} userId={userId} role={isAdmin ? 'admin' : (o.seller_id === userId ? 'seller' : 'buyer')} reload={load} />)}</div>}
+      : <div className="tenderlist">{rows.map(o => <OrderCard key={o.id} o={o} db={db} userId={userId} role={isAdmin ? 'admin' : (o.seller_id === userId ? 'seller' : 'buyer')} reload={load} phone={phones[o.id]} />)}</div>}
   </>;
 }
 

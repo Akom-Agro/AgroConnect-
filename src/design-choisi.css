@@ -316,3 +316,9 @@ body:has(.netbar) .content{padding-bottom:180px}
 .modalcard label.checkline input{width:22px;height:22px;min-height:0;flex:0 0 22px;margin:0;padding:0}
 /* La liste des propositions prend toute la largeur de la carte sur téléphone (sans la marge de l'image). */
 @media(max-width:600px){.tender .tendermain>.notifications{margin-left:-56px}}
+/* Accord garanti sur appel d'offres (lot 142) */
+.tenderdeal input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;min-height:46px;margin-top:5px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:15px}
+.tenderdeal .deal-steps{margin:6px 0;padding-left:18px;color:#374151;line-height:1.5}
+.tenderdeal .deal-steps li{margin:4px 0}
+.afteraccept label.deal-accept{display:flex;flex-direction:row;gap:8px;align-items:center}
+.deal-accept input{width:22px;height:22px;flex:0 0 auto}

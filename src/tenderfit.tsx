@@ -50,7 +50,7 @@ export function harvestOf(sector: string, target: any, forecasts: Forecast[]): s
   return sector === 'agriculture' && target.planting_date && cycle > 0 ? addDays(target.planting_date, cycle) : null;
 }
 
-export type ReplyValues = { target: string; volume: number; date: string | null; note: string | null };
+export type ReplyValues = { target: string; volume: number; price: number; date: string | null; note: string | null };
 
 export function ReplyForm({ tender, sector, label, fields, herds, forecasts, fmt, onClose, onSend, onAddField }: {
   tender: Period & { crop_id: string | null; livestock_type_id: string | null; volume_kg: number };
@@ -63,6 +63,7 @@ export function ReplyForm({ tender, sector, label, fields, herds, forecasts, fmt
   const targets = agri ? fields.filter(f => f.crop_id === tender.crop_id) : herds.filter(h => h.livestock_type_id === tender.livestock_type_id);
   const [target, setTarget] = useState('');
   const [volume, setVolume] = useState('');
+  const [price, setPrice] = useState('');
   const [date, setDate] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -85,11 +86,13 @@ export function ReplyForm({ tender, sector, label, fields, herds, forecasts, fmt
     const v = Number(volume);
     if (!chosen) { setError(`Choisissez un ${what}.`); return; }
     if (!(v > 0) || !Number.isFinite(v)) { setError('La quantité doit être positive.'); return; }
+    const p = Number(price);
+    if (!Number.isInteger(p) || p < 1 || p > 10000000) { setError('Indiquez votre prix au kilo en FCFA, sans virgule.'); return; }
     if (max && !date) { setError('Indiquez la date de récolte estimée.'); return; }
     const warn = judge(date, tender) === 'early' ? '\n\nAttention : la récolte sera prête avant la période demandée.' : '';
-    if (!window.confirm(`Envoyer cette proposition à l’acheteur ?\n\n${v.toLocaleString('fr-FR')} kg de ${label}\n${agri ? 'Champ' : 'Troupeau'} : ${chosen.name}${date ? `\nRécolte : ${fmt(date)}` : ''}${warn}`)) return;
+    if (!window.confirm(`Envoyer cette proposition à l’acheteur ?\n\n${v.toLocaleString('fr-FR')} kg de ${label}\nPrix : ${p.toLocaleString('fr-FR')} FCFA/kg (total ${(p * Math.floor(v)).toLocaleString('fr-FR')} FCFA)\n${agri ? 'Champ' : 'Troupeau'} : ${chosen.name}${date ? `\nRécolte : ${fmt(date)}` : ''}${warn}`)) return;
     setBusy(true); setError('');
-    const failed = await onSend({ target, volume: v, date: date || null, note: note.trim() || null });
+    const failed = await onSend({ target, volume: v, price: p, date: date || null, note: note.trim() || null });
     setBusy(false);
     if (failed) setError(failed);
   }
@@ -106,6 +109,8 @@ export function ReplyForm({ tender, sector, label, fields, herds, forecasts, fmt
         {fieldTooLate && <p>Vous ne pouvez pas répondre avec ce {what} : la récolte arrive après la date limite. Si la date est fausse, corrigez la prévision sur la page du {what}.</p>}
       </div>}
       <label>Quantité proposée (kg)<input type="number" min="1" step="any" required value={volume} onChange={e => setVolume(e.target.value)} /></label>
+      <label>Votre prix (FCFA par kilo)<input type="number" inputMode="numeric" min="1" max="10000000" step="1" required value={price} onChange={e => { setPrice(e.target.value); setError(''); }} /></label>
+      {Number(price) > 0 && Number(volume) > 0 && <p className="muted">Total : {(Math.round(Number(price)) * Math.floor(Number(volume))).toLocaleString('fr-FR')} FCFA. L’acheteur paie une avance avant que vous engagiez des frais.</p>}
       <label>Date de récolte estimée<input type="date" required={!!max} value={date} onChange={e => { setDate(e.target.value); setError(''); }} /></label>
       {date && date !== computed && <p><FitBadge date={date} tender={tender} /></p>}
       <label>Commentaire (facultatif)<textarea maxLength={1500} value={note} onChange={e => setNote(e.target.value)} /></label>

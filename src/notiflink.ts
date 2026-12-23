@@ -8,7 +8,8 @@ const ORDER = /^(?:Commande (?:du )?)?(boutique|marché|vente groupée) n° ([0-
 // Titres reçus par le super administrateur ou par le vendeur ; tous les autres concernent l'acheteur.
 const ADMIN_TITLES = ['Reversement à effectuer', 'Litige à traiter', "Argent à rendre à l'acheteur"];
 const SELLER_TITLES = ['Commande payée : à expédier', 'Réception confirmée', 'Litige signalé', 'Commande remboursée', 'Reversement enregistré'];
-const TENDER_TITLES = ['Nouvelle proposition reçue', 'Proposition acceptée', 'Proposition refusée', 'Plantation enregistrée', 'Numéro partagé', 'Mise en relation à faire'];
+const TENDER_TITLES = ['Nouvelle proposition reçue', 'Proposition acceptée', 'Proposition refusée', 'Plantation enregistrée', 'Numéro partagé', 'Mise en relation à faire',
+  "Accord confirmé : attendez l'avance", "Prix indiqué : confirmez l'accord", 'Accord annulé : avance non payée'];
 const WORKER_TASK_TITLES = ['Nouvelle tâche', 'Tâche modifiée', 'Tâche annulée', "Tâche à faire aujourd'hui"];
 const FIELD_WORK_TITLES = ['Attendez avant de récolter', 'Délai après traitement terminé', 'Travail à refaire'];
 

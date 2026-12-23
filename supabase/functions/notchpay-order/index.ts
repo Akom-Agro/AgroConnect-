@@ -1,5 +1,6 @@
-// Edge Function DulyAgrivia — notchpay-order (lot 101)
-// Paiement des commandes du marché et des ventes groupées : avance, puis solde. Montants lus en base, jamais envoyés par le navigateur.
+// Edge Function DulyAgrivia — notchpay-order (lot 101, complété au lot 142)
+// Paiement des commandes du marché et des ventes groupées : avance, complément (accord d'appel d'offres), puis solde.
+// Montants lus en base, jamais envoyés par le navigateur.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
@@ -37,7 +38,7 @@ Deno.serve(async (req) => {
     const K = KINDS[m[1] as 'market' | 'coop'];
     const oid = String(body.order_id || '');
     if (!/^[0-9a-f-]{36}$/.test(oid)) return json({ error: 'Commande invalide' }, 400);
-    const { data: o } = await admin.from(K.orders).select('id,buyer_id,status,payment_status,gross_amount,deposit_amount,created_at').eq('id', oid).maybeSingle();
+    const { data: o } = await admin.from(K.orders).select('id,buyer_id,status,payment_status,gross_amount,deposit_amount,created_at' + (m[1] === 'market' ? ',origin,first_due_at,second_amount,second_paid_at,ready_at' : '')).eq('id', oid).maybeSingle() as { data: any };
     if (!o || o.buyer_id !== u.user.id) return json({ error: 'Commande introuvable' }, 404);
 
     // Interroge Notch Pay pour un paiement (même remplacé par un plus récent) et l'applique s'il est terminé.
@@ -91,11 +92,15 @@ Deno.serve(async (req) => {
     const first = o.status === 'cree' && o.payment_status === 'a_payer';
     const balance = o.status === 'avance_payee' && o.payment_status === 'avance';
     if (!first && !balance) return json({ error: 'Cette commande ne peut plus être payée.' }, 400);
-    if (first && Date.now() - new Date(o.created_at).getTime() > 24 * 3600 * 1000) return json({ error: 'Cette commande a plus de 24 h : le stock n’est plus réservé. Passez une nouvelle commande.' }, 400);
+    const tender = o.origin === 'appel_offres';
+    if (first && tender && Date.now() > new Date(o.first_due_at).getTime()) return json({ error: 'Le délai pour payer l’avance est dépassé : l’accord est annulé.' }, 400);
+    if (first && !tender && Date.now() - new Date(o.created_at).getTime() > 24 * 3600 * 1000) return json({ error: 'Cette commande a plus de 24 h : le stock n’est plus réservé. Passez une nouvelle commande.' }, 400);
     const dep = o.deposit_amount === null ? null : Number(o.deposit_amount);
-    const amt = balance ? Number(o.gross_amount) - Number(dep) : (dep ?? Number(o.gross_amount));
+    // Accord d'appel d'offres : tant que la récolte n'est pas prête, on demande d'abord le complément d'avance.
+    const topup = balance && tender && o.second_amount !== null && !o.second_paid_at && !o.ready_at;
+    const amt = topup ? Number(o.second_amount) : balance ? Number(o.gross_amount) - Number(dep) : (dep ?? Number(o.gross_amount));
     if (!(amt > 0)) return json({ error: 'Montant invalide' }, 500);
-    const part = balance ? 'Solde' : dep !== null ? 'Avance' : 'Paiement';
+    const part = topup ? 'Complément d’avance' : balance ? 'Solde' : dep !== null ? 'Avance' : 'Paiement';
     // Avant d'ouvrir un nouveau paiement : un ancien a peut-être déjà été réglé.
     const before = await checkAll();
     if (before.received || before.extra) return json({ error: 'Un paiement a déjà été reçu pour cette commande. Actualisez la page.' }, 409);

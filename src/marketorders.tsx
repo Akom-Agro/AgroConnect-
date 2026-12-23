@@ -65,7 +65,7 @@ export function MarketOrderBox({ db, listing, userId, role, onOrdered }: { db: D
     <p className="muted" style={{ margin: 0 }}>Prix : <b>{fcfa(unitPrice)}</b> / {unit}{left !== null ? ` · ${left} disponible(s)` : ''}</p>
     <label style={{ fontSize: 12 }}>Quantité ({unit})<input type="number" min={1} max={100000} step={1} value={qty} onChange={e => setQty(e.target.value)} style={box} /></label>
     <label style={{ fontSize: 12 }}>Adresse de livraison<input value={addr} onChange={e => setAddr(e.target.value)} placeholder="Ville, quartier, repère" maxLength={300} style={box} /></label>
-    <label style={{ fontSize: 12 }}>Téléphone de livraison<input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Ex. 6XX XX XX XX" maxLength={30} inputMode="tel" autoComplete="tel" style={box} /></label>
+    <label style={{ fontSize: 12 }}>Téléphone de livraison (vu seulement par DulyAgrivia)<input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Ex. 6XX XX XX XX" maxLength={30} inputMode="tel" autoComplete="tel" style={box} /></label>
     <label style={{ fontSize: 12 }}>Note pour le vendeur (facultatif)<input value={note} onChange={e => setNote(e.target.value)} placeholder="Ex. livrer le matin" maxLength={500} style={box} /></label>
     <p style={{ margin: 0 }}>Total à payer : <b>{fcfa(total)}</b> <small className="muted">(frais du prestataire de paiement en plus, à votre charge)</small></p>
     <DepositPreview db={db} total={total} preorder={preorder} accepted={accept} onAccept={setAccept} />
@@ -78,7 +78,10 @@ export function MarketOrderBox({ db, listing, userId, role, onOrdered }: { db: D
   </form>;
 }
 
-function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buyer' | 'seller' | 'admin'; userId: string; reload: () => void }) {
+// Jour au Cameroun (UTC+1).
+const todayDouala = () => new Date(Date.now() + 3600 * 1000).toISOString().slice(0, 10);
+
+function OrderCard({ o, db, role, userId, reload, phone }: { o: any; db: DB; role: 'buyer' | 'seller' | 'admin'; userId: string; reload: () => void; phone?: string }) {
   const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const [lit, setLit] = useState(''); const [ref, setRef] = useState('');
   const [hold, setHold] = useState<number | null>(null);
@@ -104,13 +107,27 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
   }
   const adm = role === 'admin';
   const pay = payoutAmounts(o);
+  // Accord d'appel d'offres : avance, complément avant la récolte, puis solde.
+  const tender = o.origin === 'appel_offres';
+  const topup = tender && o.status === 'avance_payee' && !!o.second_amount && !o.second_paid_at && !o.ready_at;
+  const topupLate = topup && !!o.second_due_date && todayDouala() > o.second_due_date;
+  async function stopUnpaid() {
+    if (busy || !window.confirm(`Annuler l’accord et garder l’avance de ${fcfa(o.deposit_amount)} (moins la commission) ?\n\nL’acheteur n’a pas payé le complément à temps.`)) return;
+    setBusy(true); setMsg('');
+    const { error } = await db.rpc('tender_deal_stop_unpaid', { p_order: o.id });
+    setBusy(false);
+    if (error) setMsg(errText(error)); else reload();
+  }
   return <div className="tender" data-order={String(o.id).slice(0, 8)} style={{ display: 'block' }}>
-    <div className="row"><span className="badge green">{STATUS[o.status] || o.status}</span><small className="muted">{fdate(o.created_at)} · n° {String(o.id).slice(0, 8)}</small></div>
+    <div className="row"><span className="badge green">{STATUS[o.status] || o.status}</span>{tender && <span className="badge">APPEL D’OFFRES</span>}<small className="muted">{fdate(o.created_at)} · n° {String(o.id).slice(0, 8)}</small></div>
     <h3 style={{ margin: '8px 0 4px' }}>{fcfa(o.gross_amount)}</h3>
     <div style={{ fontSize: 13 }}>• {o.product_name} × {o.qty} {o.sale_unit} à {fcfa(o.unit_price)}</div>
     {(isSeller || adm) && <p className="muted">Commission DulyAgrivia {fcfa(pay.commission)} ({o.commission_rate} %) · net vendeur {fcfa(pay.net)}{pay.kept ? ' (sur l’avance conservée)' : ''} · reversement : {PAYOUT[o.payout_status] || o.payout_status}</p>}
     {isBuyer && !adm && <p className="muted">Reversement au vendeur : {PAYOUT[o.payout_status] || o.payout_status}</p>}
-    {(isSeller || adm) && <p className="muted">Livraison : {o.delivery_address} · {o.delivery_phone}{o.buyer_note ? ` · note : ${o.buyer_note}` : ''}</p>}
+    {tender && o.harvest_date && <p className="muted">Récolte prévue le {fdate(o.harvest_date)}.</p>}
+    {tender && o.status === 'cree' && <p className="muted">Avance à payer avant le <b>{fwhen(new Date(o.first_due_at).getTime())}</b>, sinon l’accord est annulé.{isSeller && !adm ? ' N’engagez pas de frais avant.' : ''}</p>}
+    {(isSeller || adm) && <p className="muted">Livraison : {o.delivery_address}{o.buyer_note ? ` · note : ${o.buyer_note}` : ''}{!adm && ' · téléphone : passez par DulyAgrivia'}</p>}
+    {(isBuyer || adm) && phone && <p className="muted">Téléphone de livraison (vu par DulyAgrivia seulement) : {phone}</p>}
     {o.payment_reference && adm && <p className="muted">Référence de paiement : {o.payment_reference}</p>}
     {o.status === 'remboursee' && adm && <RefundPanel db={db} kind="market" orderId={o.id} />}
     {o.status === 'remboursee' && isBuyer && !adm && <p className="muted">Commande remboursée. Le remboursement peut demander plusieurs jours ouvrés pour arriver sur votre compte Mobile Money.</p>}
@@ -121,9 +138,10 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
     {msg && <div className="notice">{msg}</div>}
     <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap', marginTop: 8 }}>
       {isBuyer && o.status === 'cree' && <button className="primary" disabled={busy} onClick={payOnline}>{o.deposit_amount ? `Payer l’avance (${fcfa(o.deposit_amount)})` : 'Payer en ligne'}</button>}
-      {isBuyer && o.status === 'avance_payee' && <button className="primary" disabled={busy} onClick={payOnline}>Payer le solde ({fcfa(o.gross_amount - o.deposit_amount)})</button>}
+      {isBuyer && o.status === 'avance_payee' && <button className="primary" disabled={busy} onClick={payOnline}>{topup ? `Payer le complément (${fcfa(o.second_amount)})` : `Payer le solde (${fcfa(o.gross_amount - o.deposit_amount)})`}</button>}
+      {(isSeller || adm) && topupLate && <button className="secondary" disabled={busy} onClick={stopUnpaid}>Complément non payé : annuler et garder l’avance</button>}
       {isBuyer && ['cree', 'avance_payee'].includes(o.status) && <button className="secondary" disabled={busy} onClick={checkPay}>Vérifier mon paiement</button>}
-      {(isBuyer || adm) && o.status === 'cree' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Annuler cette commande ?') && act('annuler')}>Annuler</button>}
+      {(isBuyer || adm) && o.status === 'cree' && <button className="secondary" disabled={busy} onClick={() => window.confirm(tender ? 'Annuler cet accord ?' : 'Annuler cette commande ?') && act('annuler')}>Annuler</button>}
       {(isBuyer || adm) && ['expediee', 'livree'].includes(o.status) && <button className="primary" disabled={busy} onClick={() => window.confirm('Confirmer que vous avez bien reçu la commande ? Le vendeur sera alors payé.\n\nSi un produit est abîmé, vous avez 24 h après la livraison pour envoyer une photo.') && act('recevoir')}>J'ai reçu la commande</button>}
       {(isSeller || adm) && o.status === 'paye' && <button className="primary" disabled={busy} onClick={() => act('expedier')}>Marquer expédiée</button>}
       {(isSeller || adm) && o.status === 'expediee' && <button className="primary" disabled={busy} onClick={() => act('livree')}>Marquer livrée</button>}
@@ -146,12 +164,23 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
   </div>;
 }
 
+// Numéros de livraison : la base ne les montre qu'à l'acheteur et à DulyAgrivia (jamais au vendeur).
+export async function orderPhones(db: DB, kind: 'market' | 'coop', ids: string[]): Promise<Record<string, string>> {
+  if (!ids.length) return {};
+  const { data } = await db.from('order_contacts').select('order_id,phone').eq('kind', kind).in('order_id', ids);
+  const by: Record<string, string> = {};
+  (data || []).forEach((x: any) => { by[x.order_id] = x.phone; });
+  return by;
+}
+
 // Liste « Mes commandes du marché » : achats, ventes et (administrateur) toutes les commandes.
 export function MarketOrders({ db, userId, isAdmin, flash }: { db: DB; userId: string; isAdmin: boolean; flash?: string }) {
   const [rows, setRows] = useState<any[]>([]); const [loading, setLoading] = useState(true);
+  const [phones, setPhones] = useState<Record<string, string>>({});
   const load = useCallback(async () => {
     const { data } = await db.from('market_orders').select('*').order('created_at', { ascending: false }).limit(100);
     setRows(data || []); setLoading(false);
+    setPhones(await orderPhones(db, 'market', (data || []).map((o: any) => o.id)));
   }, [db]);
   useEffect(() => { load(); }, [load]);
   if (loading) return <div className="loading">Chargement…</div>;
@@ -159,7 +188,7 @@ export function MarketOrders({ db, userId, isAdmin, flash }: { db: DB; userId: s
     {flash && <div className="notice">{flash}</div>}
     {!isAdmin && <p className="muted">Vous vendez ? Une commande apparaît ici après son paiement (avance ou total). L’adresse et le numéro de l’acheteur ne sont pas montrés avant.</p>}
     {!rows.length ? <div className="empty"><p>Aucune commande du marché pour le moment. Ouvrez une offre et touchez « Commander et payer en ligne ».</p></div>
-      : <div className="tenderlist">{rows.map(o => <OrderCard key={o.id} o={o} db={db} userId={userId} role={isAdmin ? 'admin' : (o.seller_id === userId ? 'seller' : 'buyer')} reload={load} />)}</div>}
+      : <div className="tenderlist">{rows.map(o => <OrderCard key={o.id} o={o} db={db} userId={userId} role={isAdmin ? 'admin' : (o.seller_id === userId ? 'seller' : 'buyer')} reload={load} phone={phones[o.id]} />)}</div>}
   </>;
 }
 
