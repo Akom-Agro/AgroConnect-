@@ -59,6 +59,7 @@ const ENTRIES: Entry[] = [
 
   // Vendre et acheter
   { label: 'Voir les offres du marché', where: 'Place de marché › Marché', words: 'acheter marche produits sacs cageots prix offres legumes', screen: 'market', top: true, who: c => !worker(c) },
+  { label: 'Filtrer les offres du marché', where: 'Place de marché › Marché › Filtrer les offres', words: 'filtre chercher zone region ville quantite date statut trier acheter', screen: 'market', steps: [{ on: 'market', mark: 'Filtrer les offres' }], who: c => !worker(c) },
   { label: 'Publier une offre (vendre mes produits)', where: 'Place de marché › Marché › Publier une offre', words: 'vendre vente mettre publier sac sacs produits annonce photo ma recolte', screen: 'market', steps: [{ on: 'market', mark: 'Publier une offre' }], top: true, who: seller },
   { label: 'Vendre au marché (réservé aux comptes PRO)', where: 'Passer à PRO', words: 'vendre vente publier offre annonce sac sacs', screen: 'pro', who: c => producer(c) && !c.isPro },
   { label: 'Mes commandes du marché', where: 'Place de marché › Marché › Mes commandes', words: 'commande avance solde payer livraison reclamation abime recu expedier', screen: 'market', steps: [{ on: 'market', tab: 'Mes commandes' }], who: c => !worker(c) },
