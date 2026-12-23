@@ -256,3 +256,5 @@ body:has(.netbar) .content{padding-bottom:180px}
 .adminlist>div>label.taskassign select{width:100%;min-height:44px}
 /* lot 133 : « Aucune proposition reçue » ne touche plus le bord du cadre */
 .notifications>small{display:block;padding:12px 14px;line-height:1.5}
+/* lot 134 : retard d’une tâche */
+.latetag{display:inline-block;margin:4px 0 0;color:#b91c1c;font-weight:700;font-size:13px}
