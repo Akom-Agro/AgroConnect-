@@ -284,3 +284,13 @@ body:has(.netbar) .content{padding-bottom:180px}
 .zone{margin:0 0 4px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 /* Les fenêtres de saisie passent au-dessus de la barre du bas : sinon elle cachait le bouton d'enregistrement. */
 .modal{z-index:45}
+
+/* Lot 139 : réponses aux appels d'offres */
+.badge.fit{display:inline-block;white-space:normal;max-width:100%}
+.badge.bad{background:#fde2dc;color:#a1301a}
+.fitbox{margin:0 0 12px}
+.fitbox p{margin:0 0 6px}
+.fitbox p:last-child{margin:0}
+.notif .badge.fit{margin:2px 0 4px}
+.modalcard textarea{width:100%;box-sizing:border-box}
+@media(max-width:600px){.tender .notif .notificon{display:none}.tender .notif .quick .secondary{min-width:120px}}

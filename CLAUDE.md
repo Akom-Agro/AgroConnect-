@@ -1031,3 +1031,13 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Corrigé : la barre du bas recouvrait le bas de toutes les fenêtres de saisie ; erreur du serveur cachée derrière la fenêtre de publication ; lecture impossible affichée comme « aucune offre ».
 - Testé : navigateur à 320, 360 et 980 px avec une fausse base ; recherche du site. NON testé : téléphone du promoteur, vraie publication avec photos.
 - Limites : pas de filtre par distance ; les offres sans zone n'apparaissent pas quand une zone est choisie ; la quantité filtrée est la quantité annoncée.
+
+## Lot duly-139 / V4-57 (23/12/2026) — Réponses aux appels d'offres : dates comparées, motif de refus
+- « Continué » : secteur choisi dans le cahier des charges §8 et la maquette 15-16 (fonction centrale restée incomplète).
+- CONSTAT 1 : la date de récolte n'était ni calculée ni comparée ; on pouvait répondre avec un champ d'une autre culture.
+- CONSTAT 2 : l'application calculait les dates de récolte un jour trop tôt (heure locale puis UTC). Corrigé ; les prévisions automatiques déjà enregistrées ont été décalées d'un jour (les corrections faites par le producteur ne sont pas touchées).
+- Règle (choix de l'ingénieur, modifiable) : réponse BLOQUÉE si la récolte (d'après le champ ou annoncée) arrive après la date limite + tolérance ; SIGNALÉE si elle est prête avant la période.
+- Base (APPLIQUÉE, docs/migration_v4_57_reponses_appels_offres.sql) : culture / espèce contrôlée, `field_harvest_date` posée par le serveur, `refusal_reason` (acheteur seulement, 300 caractères), motif repris dans la notification, date « Au » jamais avant « Du ». Testé en transaction annulée.
+- Écrans (src/tenderfit.tsx) : date calculée et verdict avant l'envoi, confirmation, erreur visible dans la fenêtre ; acheteur : compatibilité, date d'après le champ, commentaire, confirmation avant d'accepter, motif facultatif au refus, avertissement au-delà de 6 mois.
+- Testé : navigateur à 320, 360 et 980 px avec une fausse base. NON testé : téléphone du promoteur.
+- Limites : pour l'élevage, pas de date calculée sans prévision enregistrée ; les propositions déjà en base ne sont pas recontrôlées ; « plantation réelle après acceptation » (cahier §8) non construite.
