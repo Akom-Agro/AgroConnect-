@@ -1041,3 +1041,13 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Écrans (src/tenderfit.tsx) : date calculée et verdict avant l'envoi, confirmation, erreur visible dans la fenêtre ; acheteur : compatibilité, date d'après le champ, commentaire, confirmation avant d'accepter, motif facultatif au refus, avertissement au-delà de 6 mois.
 - Testé : navigateur à 320, 360 et 980 px avec une fausse base. NON testé : téléphone du promoteur.
 - Limites : pour l'élevage, pas de date calculée sans prévision enregistrée ; les propositions déjà en base ne sont pas recontrôlées ; « plantation réelle après acceptation » (cahier §8) non construite.
+
+## Lot duly-140 / V4-58 (23/12/2026) — Après acceptation d'un appel d'offres : mise en relation et suivi de plantation
+- « Continué » : secteur choisi dans le cahier des charges §8 (ce qui se passe après l'acceptation n'existait pas : aucune coordonnée, aucun suivi).
+- Règles : rien n'est partagé sans le choix de chaque personne (acheteur et producteur séparément, administrateur compris) ; numéro obligatoire pour partager ; partage retirable ; date réelle de plantation saisie une seule fois par le producteur (proposition acceptée avec un champ, entre aujourd'hui moins 2 ans et aujourd'hui), récolte estimée calculée par le serveur d'après le cycle de la culture ; la date de plantation de la fiche du champ n'est pas modifiée.
+- Base (APPLIQUÉE, docs/migration_v4_58_mise_en_relation_plantation.sql) : colonnes de partage et de plantation sur tender_responses, déclencheur tender_response_follow, fonction tender_contacts() (nom et numéro seulement, propositions acceptées et consenties), notifications « Plantation enregistrée » et « Numéro partagé ». Testé en transaction annulée (22 contrôles conformes).
+- Écrans : bloc « Mise en relation » (src/afteraccept.tsx : Appeler, WhatsApp, partager / ne plus montrer, plantation), case facultative (décochée) dans la réponse à un appel, « Mes coordonnées » sur le Profil (les ouvriers ne l'ont pas), recherche complétée, notification qui ouvre la carte.
+- Politique de confidentialité complétée (version projet-2026-12-23, à valider par le juriste).
+- Testé : navigateur à 320, 360 et 980 px avec une fausse base (144 contrôles) ; anciens essais (lots 135, 137, 138, 139) repassés ; types : 19 anciennes erreurs, aucune nouvelle. NON testé : téléphone du promoteur, vrais appels / WhatsApp.
+- Limites : pas de messagerie dans l'application ; une plantation saisie par erreur ne se corrige pas à l'écran ; élevage : mise en relation seulement, pas de suivi de plantation.
+- Lot 139 : mis en ligne après un nouvel essai manuel dans Cloudflare (jeton de construction remplacé).

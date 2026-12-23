@@ -1,5 +1,5 @@
 {
-  "version": "projet-2026-12-22d",
+  "version": "projet-2026-12-23",
   "status": "PROJET DE RÉDACTION — à faire valider par un juriste avant toute application. Ce texte ne constitue pas un avis juridique.",
   "placeholders": "Les éléments entre crochets [ÀCOMPLÉTER] sont à renseigner par l'éditeur ; les points marqués [À DÉCIDER] sont des choix commerciaux ou juridiques non arrêtés.",
   "docs": [
@@ -169,7 +169,8 @@
             "- Corson Finance Engine (CFE), moteur comptable du groupe : il reçoit des faits financiers (abonnement PRO, ventes, commissions, reversements) sans données personnelles superflues ; l'utilisateur y est représenté par un identifiant interne.",
             "- Les autorités, lorsque la loi l'exige.",
             "Nous ne vendons pas vos données.",
-            "Les faits financiers (montants, références de commande, identifiants internes du vendeur et de l'acheteur, sans leurs coordonnées) sont transmis automatiquement, par liaison signée, au moteur financier Corson Finance (CFE) pour la comptabilité. Le prestataire de paiement (Notch Pay) reçoit les informations nécessaires au paiement. [ÀCOMPLÉTER : identité juridique du CFE et lieu d'hébergement]."
+            "Les faits financiers (montants, références de commande, identifiants internes du vendeur et de l'acheteur, sans leurs coordonnées) sont transmis automatiquement, par liaison signée, au moteur financier Corson Finance (CFE) pour la comptabilité. Le prestataire de paiement (Notch Pay) reçoit les informations nécessaires au paiement. [ÀCOMPLÉTER : identité juridique du CFE et lieu d'hébergement].",
+            "Appels d'offres : après acceptation d'une proposition, l'acheteur et le producteur voient le nom et le numéro de téléphone de l'autre seulement si celui-ci a choisi de les partager. Ce choix peut être retiré à tout moment dans la plateforme ; un numéro déjà noté par l'autre personne ne peut pas être effacé de son téléphone."
           ]
         },
         {
