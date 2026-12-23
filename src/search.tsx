@@ -104,6 +104,7 @@ const ENTRIES: Entry[] = [
 
   // Compte
   { label: 'Notifications', where: 'Notifications (la cloche)', words: 'cloche message alerte nouveau', screen: 'notifications', top: true },
+  { label: 'Tout marquer comme lu', where: 'Notifications (la cloche)', words: 'cloche notification effacer lire pastille rouge chiffre', screen: 'notifications', steps: [{ on: 'notifications', mark: 'Tout marquer comme lu' }] },
   { label: 'Mon profil', where: 'Profil', words: 'compte nom telephone deconnecter sortir', screen: 'profile', top: true },
   { label: 'Changer mon mot de passe', where: 'Profil › Mot de passe', words: 'mot de passe securite code connexion', screen: 'profile', steps: [{ on: 'profile', mark: 'Changer mon mot de passe' }] },
   { label: 'Mes données personnelles', where: 'Profil › Mes données', words: 'donnees telecharger supprimer compte vie privee', screen: 'profile', steps: [{ on: 'profile', mark: 'Mes données personnelles' }] },

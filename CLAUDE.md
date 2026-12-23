@@ -920,3 +920,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Corrigé (src/community.tsx) : le prix est obligatoire à la création ; « Valider l'offre » est refusé avec un message si le prix manque ou si aucun kilo n'est engagé.
 - Testé : composant dans un navigateur à 360 px avec une fausse base. NON testé : téléphone, notification acheteur réelle (à refaire avec un prix).
 - Limite : contrôle à l'écran seulement (la base accepte toujours une offre sans prix). Offres de test à purger avant l'ouverture : 7fee57ff, 81425236 (annulées), be16edd5 (validée sans prix).
+
+## Lot duly-125 / V4-48 (23/12/2026) — Notifications plus claires (captures de 09:04)
+- VALIDÉ (capture du promoteur, 23/12) : toucher une notification ouvre la bonne commande (cadre orange, lot 115).
+- QUESTION du promoteur : le compte AKOM a 19 notifications sans rien faire. Vérifié en base : elles sont à lui (vendeur des produits [TEST], acheteur = super admin) ; un autre producteur en voit 0.
+- CORRECTION d'une note du lot 97 : l'exploitation « Chat de Bad John » (vente groupée de test 4552c981) APPARTIENT à AKOM.
+- V4-48 (APPLIQUÉE, docs/migration_v4_48_message_vendeur_reception.sql) : au vendeur, « Réception confirmée » dit maintenant que DulyAgrivia reverse l'argent et qu'il n'a rien à faire. Testé en transaction annulée. Les anciennes notifications gardent leur texte.
+- Écrans : bouton « Tout marquer comme lu » (compte connecté seulement ; ajouté à la recherche), rôle en français sur le Profil, espace entre les deux boutons « Mes données personnelles », plus de « solde » affiché sur une avance rendue ou conservée.
+- Testé : application dans un navigateur à 360 px avec une fausse base (compte producteur). NON testé : téléphone du promoteur ; affichage du solde vérifié par relecture et compilation seulement.
