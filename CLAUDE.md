@@ -980,3 +980,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CONSTAT : une tâche déjà créée ne pouvait être confiée à personne (seulement annulée). Ajout : « Confier à un ouvrier » / « Changer d’ouvrier », « Remettre la tâche » (annulée), mention « compte désactivé » (non choisissable).
 - Base (APPLIQUÉE, docs/migration_v4_51_ouvriers_desactives.sql) : farm_disabled_workers(p_farm) (exploitant ou admin seulement) ; l'ouvrier est prévenu quand une tâche annulée lui est remise. Essai annulé conforme.
 - Testé : navigateur à 320, 360 et 980 px avec une fausse base ; anciens essais alertes et recherche repassés ; types : 19 anciennes erreurs, aucune nouvelle. NON testé : téléphone du promoteur.
+
+## Lot duly-133 (23/12/2026) — Cadre « Aucune proposition » et dates du journal des tâches
+- VALIDÉ (captures du promoteur, 18:52 et 18:54, lot 132) : « Remettre la tâche » puis Dady sur Dessouchage ; carte Tomate des appels d'offres lisible.
+- CONSTAT (captures) : « Aucune proposition reçue » collé au bord de son cadre ; « Du / Au » rempli avec 24-25/12 vide le journal (ces dates filtrent la création ou la fin, pas l'échéance).
+- Corrigé : marge dans le cadre ; phrase d'explication sous « Du / Au ». Aucun changement en base.
+- Testé : navigateur à 320, 360 et 980 px avec une fausse base. NON testé : téléphone du promoteur.
+- Ouvert : pas d'écran pour changer l'échéance d'une tâche (proposé, en attente d'accord).
