@@ -1079,3 +1079,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Juridique : CGU « 6 quater » et confidentialité (version projet-2026-12-23d, à valider).
 - Testé : transactions annulées en base (droits, masquage, photos) ; navigateur à 320, 360 et 980 px avec une fausse base ; conseiller de sécurité : ajouts attendus seulement (4 tables sans règle, fonctions chat_*). NON testé : téléphone du promoteur, vraie photo.
 - Limites : pas de sonnerie ni de notification téléphone pour les messages (cloche et compteur dans l'application) ; rafraîchissement toutes les 15 à 20 s ; le masquage ne lit pas le contenu des photos.
+
+## Lot duly-144 / V4-62 (23/12/2026) — Carnet des acheteurs à démarcher
+- DEMANDE promoteur (23/12, 22:25) : but premier de la plateforme = trouver des clients, partenaires et industries et les mettre en relation avec les producteurs.
+- Base (APPLIQUÉE, docs/migration_v4_62_carnet_acheteurs.sql) : table buyer_prospects, RLS super administrateur seulement ; 5 fiches de départ issues de la presse, « à vérifier », sans aucun numéro ni e-mail inventé.
+- Écran (src/prospects.tsx, menu Plus / barre latérale) : ajouter, chercher, statut, relance, produits en vente rapprochés, message préparé (WhatsApp, e-mail, copie). La plateforme n'envoie rien : le promoteur envoie lui-même.
+- Testé : droits en transaction annulée ; navigateur à 320, 360 et 980 px avec une fausse base. NON testé : téléphone, vrai envoi WhatsApp.
+- Limites : pas de recherche automatique d'entreprises ; la relance s'affiche dans le carnet seulement (pas de notification).

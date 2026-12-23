@@ -129,6 +129,7 @@ const ENTRIES: Entry[] = [
   { label: 'Comité : créer ou retirer un membre', where: 'Comité technique › Membres', words: 'comite membre compte mot de passe', screen: 'committee', steps: [{ on: 'committee', tab: 'Membres' }], who: admin },
 
   // Administration
+  { label: 'Acheteurs à démarcher (entreprises)', where: 'Acheteurs à démarcher', words: 'acheteur client entreprise industrie demarcher prospect carnet vendre relancer contact whatsapp', screen: 'prospects', top: true, who: superAdmin },
   { label: 'Administration', where: 'Administration', words: 'admin gestion plateforme', screen: 'admin', top: true, who: admin },
   adminBlock('Gérer les comptes', 'Gérer les comptes', 'compte utilisateur desactiver supprimer mot de passe perdu', superAdmin),
   adminBlock('Créer un compte producteur', 'Créer un compte Producteur', 'creer compte producteur inscrire'),

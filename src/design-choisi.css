@@ -359,3 +359,16 @@ body:has(.netbar) .content{padding-bottom:180px}
 .bottomnav button{position:relative}
 .navdot{position:absolute;top:6px;right:calc(50% - 16px);width:10px;height:10px;border-radius:50%;background:#dc2626}
 .tender .chatlink,.notif .chatlink,.adminlist .chatlink{min-height:44px}
+
+/* Carnet des acheteurs (lot 144) */
+.prospects .chatform h2{margin:4px 0;font-size:18px}
+.prospects .chatform label{display:block;font-size:13px;font-weight:700;color:#374151;min-width:0}
+.prospects .chatform input:not([type=checkbox]),.prospects .chatform select,.prospects .chatfile input,.prospects .chatfile select{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:16px}
+.prospects .chatform .checkline{display:flex;gap:10px;align-items:center}
+.prospects .chatform .secondary{min-height:46px}
+.prospects .prospect{align-self:stretch;gap:5px;cursor:auto}
+.prospectmatch{color:#15803d;font-weight:700}
+.prospectact{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.prospectact>*{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.prospectmsg{border-top:1px solid var(--line);padding-top:8px}
+.prospectmsg p{white-space:pre-wrap;font-size:14px;line-height:1.5;margin:0 0 8px}
