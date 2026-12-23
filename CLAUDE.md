@@ -987,3 +987,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Corrigé : marge dans le cadre ; phrase d'explication sous « Du / Au ». Aucun changement en base.
 - Testé : navigateur à 320, 360 et 980 px avec une fausse base. NON testé : téléphone du promoteur.
 - Ouvert : pas d'écran pour changer l'échéance d'une tâche (proposé, en attente d'accord).
+
+## Lot duly-134 / V4-52 (23/12/2026) — La date d'une tâche ne se change pas ; retard visible
+- RÈGLE du promoteur (19:08) : la tâche se fait le jour prévu ; un retard peut se compter en heures, pas en jours ; on ne change pas la date (cela fausserait le suivi). NE PAS construire de bouton « Changer la date ».
+- Base (APPLIQUÉE, docs/migration_v4_52_date_tache_verrouillee.sql) : la date prévue est refusée en modification (exploitant, ouvrier, admin) ; l'heure de fin est posée par le serveur et ne se modifie pas. Testé en transaction annulée.
+- Écrans (src/late.ts) : « En retard de N jour(s) » / « Faite avec N jour(s) de retard » dans le journal du champ, l'accueil et « Mes tâches » de l'ouvrier.
+- Limites : une tâche peut encore être annulée puis recréée avec une autre date (l'annulation reste au journal) ; pas de rappel à l'ouvrier le jour même (proposé, en attente d'accord).
+- PR 119 (lot 133) fusionnée et en ligne.
+
