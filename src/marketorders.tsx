@@ -46,7 +46,7 @@ export function MarketOrderBox({ db, listing, userId, role, onOrdered }: { db: D
     if (!open) return;
     (async () => { const { data } = await db.rpc('market_units_left', { p_listing: listing.id }); setLeft(typeof data === 'number' ? data : null); })();
   }, [open, db, listing.id]);
-  if (!eligible) return mine ? null : <p className="muted" style={{ fontSize: 12 }}>Paiement en ligne indisponible pour cette offre (contactez le vendeur).</p>;
+  if (!eligible) return mine ? null : <p className="muted" style={{ fontSize: 12 }}>Paiement en ligne indisponible pour cette offre.</p>;
   async function submit(e: React.FormEvent) {
     e.preventDefault(); if (busy) return; setMsg('');
     if (!(n >= 1)) { setMsg('Quantité invalide.'); return; }
@@ -157,6 +157,7 @@ export function MarketOrders({ db, userId, isAdmin, flash }: { db: DB; userId: s
   if (loading) return <div className="loading">Chargement…</div>;
   return <>
     {flash && <div className="notice">{flash}</div>}
+    {!isAdmin && <p className="muted">Vous vendez ? Une commande apparaît ici après son paiement (avance ou total). L’adresse et le numéro de l’acheteur ne sont pas montrés avant.</p>}
     {!rows.length ? <div className="empty"><p>Aucune commande du marché pour le moment. Ouvrez une offre et touchez « Commander et payer en ligne ».</p></div>
       : <div className="tenderlist">{rows.map(o => <OrderCard key={o.id} o={o} db={db} userId={userId} role={isAdmin ? 'admin' : (o.seller_id === userId ? 'seller' : 'buyer')} reload={load} />)}</div>}
   </>;

@@ -157,6 +157,7 @@ export function CoopOrders({ db, userId, isAdmin, flash }: { db: DB; userId: str
   if (loading) return <div className="loading">Chargement…</div>;
   return <>
     {flash && <div className="notice">{flash}</div>}
+    {!isAdmin && <p className="muted">Vous vendez ? Une commande apparaît ici après son paiement (avance ou total). L’adresse et le numéro de l’acheteur ne sont pas montrés avant.</p>}
     {!rows.length ? <div className="empty"><p>Aucune commande groupée pour le moment. Ouvrez une vente groupée validée et touchez « Acheter cette vente groupée ».</p></div>
       : <div className="tenderlist">{rows.map(o => <OrderCard key={o.id} o={o} db={db} userId={userId} role={isAdmin ? 'admin' : (o.seller_id === userId ? 'seller' : 'buyer')} reload={load} />)}</div>}
   </>;

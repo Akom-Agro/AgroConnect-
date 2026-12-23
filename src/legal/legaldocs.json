@@ -1,5 +1,5 @@
 {
-  "version": "projet-2026-12-23",
+  "version": "projet-2026-12-23b",
   "status": "PROJET DE RÉDACTION — à faire valider par un juriste avant toute application. Ce texte ne constitue pas un avis juridique.",
   "placeholders": "Les éléments entre crochets [ÀCOMPLÉTER] sont à renseigner par l'éditeur ; les points marqués [À DÉCIDER] sont des choix commerciaux ou juridiques non arrêtés.",
   "docs": [
@@ -82,7 +82,9 @@
           "h": "6. Marché, appels d'offres et ventes entre utilisateurs",
           "p": [
             "Pour les ventes entre un producteur et un acheteur, DulyAgrivia met en relation les parties et enregistre la vente. Sauf mention contraire sur la transaction, le contrat de vente est conclu directement entre le vendeur et l'acheteur, qui conviennent entre eux du prix, de la livraison et du paiement.",
-            "Lorsque le paiement est fait directement au vendeur, une commission est due à DulyAgrivia selon la politique de commission en vigueur (voir le document « Politique de commission »). Lorsque le paiement passe par la plateforme, les règles de la boutique et des ventes sur la plateforme s'appliquent."
+            "Lorsque le paiement est fait directement au vendeur, une commission est due à DulyAgrivia selon la politique de commission en vigueur (voir le document « Politique de commission »). Lorsque le paiement passe par la plateforme, les règles de la boutique et des ventes sur la plateforme s'appliquent.",
+            "Mise en relation : les coordonnées ne sont pas communiquées entre acheteur et vendeur avant le paiement d'une avance ou du total. Après l'acceptation d'une proposition sur un appel d'offres, DulyAgrivia fait le lien. Les numéros, adresses e-mail et liens de messagerie écrits dans les annonces sont masqués automatiquement.",
+            "Il est interdit de conclure hors de la plateforme une affaire commencée sur celle-ci pour éviter la commission. Le compte concerné peut être suspendu. [À DÉCIDER : durée de cette interdiction et pénalité éventuelle]."
           ]
         },
         {
@@ -170,7 +172,7 @@
             "- Les autorités, lorsque la loi l'exige.",
             "Nous ne vendons pas vos données.",
             "Les faits financiers (montants, références de commande, identifiants internes du vendeur et de l'acheteur, sans leurs coordonnées) sont transmis automatiquement, par liaison signée, au moteur financier Corson Finance (CFE) pour la comptabilité. Le prestataire de paiement (Notch Pay) reçoit les informations nécessaires au paiement. [ÀCOMPLÉTER : identité juridique du CFE et lieu d'hébergement].",
-            "Appels d'offres : après acceptation d'une proposition, l'acheteur et le producteur voient le nom et le numéro de téléphone de l'autre seulement si celui-ci a choisi de les partager. Ce choix peut être retiré à tout moment dans la plateforme ; un numéro déjà noté par l'autre personne ne peut pas être effacé de son téléphone."
+            "Appels d'offres : les numéros de téléphone ne sont pas échangés entre l'acheteur et le producteur. Après l'acceptation d'une proposition, l'administration de DulyAgrivia (modérateur) voit leur nom et leur numéro pour faire la mise en relation. Pour une commande payée en ligne, le vendeur voit l'adresse et le numéro de livraison seulement après le paiement de l'avance ou du total."
           ]
         },
         {
