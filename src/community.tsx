@@ -112,10 +112,10 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
   async function create(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
-    const target = Number(f.target), price = f.price ? Number(f.price) : null;
+    const target = Number(f.target), price = Number(f.price);
     if (!f.farm || !f.item) { setToast('Choisissez une exploitation et un produit.'); return; }
     if (!(target > 0)) { setToast('Le volume cible doit être positif.'); return; }
-    if (price !== null && !(price >= 0)) { setToast('Prix invalide.'); return; }
+    if (!(price > 0) || !Number.isFinite(price)) { window.alert('Indiquez le prix de vente en FCFA par kg (exemple : 300).'); return; }
     setBusy(true);
     const payload: any = { farm_id: f.farm, target_volume_kg: target, price_per_kg: price, harvest_date: f.date || null, payment_terms: f.terms.trim() || null, description: f.desc.trim() || null, status: 'ouvert' };
     if (sector === 'agriculture') payload.crop_id = f.item; else payload.livestock_type_id = f.item;
@@ -140,9 +140,15 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
     setToast(error ? error.message : 'Engagement retiré.'); load();
   }
   async function closeOffer(id: string, status: 'validé' | 'annulé') {
+    // La validation est définitive : sans prix ou sans kilos, l'offre ne pourrait jamais être achetée.
+    if (status === 'validé') {
+      const offer = offers.find(x => x.id === id);
+      if (!(Number(offer?.price_per_kg) > 0)) { window.alert('Cette offre n’a pas de prix : personne ne pourrait l’acheter.\n\nTouchez « Annuler », puis créez une nouvelle offre avec un prix.'); return; }
+      if (!(Number(totals[id]?.kg) > 0)) { window.alert('Aucun kilo n’est encore engagé.\n\nTouchez « S’engager » avant de valider l’offre.'); return; }
+    }
     if (!window.confirm(status === 'validé' ? 'Valider l’offre ? La liste des participants sera ensuite figée. Vérifiez-la d’abord avec « Voir les participants ».' : 'Annuler cette offre ?')) return;
     const { error } = await db.from('cooperative_offers').update({ status }).eq('id', id);
-    setToast(error ? error.message : status === 'validé' ? 'Offre validée.' : 'Offre annulée.'); load();
+    setToast(error ? error.message : status === 'validé' ? 'Offre validée : les acheteurs sont prévenus.' : 'Offre annulée.'); load();
   }
   const ownsOffer = (o: any) => farms.some(x => x.id === o.farm_id);
 
@@ -184,7 +190,7 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
       <label>Exploitation<select required value={f.farm} onChange={e => setF({ ...f, farm: e.target.value })}><option value="">Choisir…</option>{farms.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
       <label>{sector === 'agriculture' ? 'Culture' : 'Espèce'}<select required value={f.item} onChange={e => setF({ ...f, item: e.target.value })}><option value="">Choisir…</option>{items.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
       <label>Volume cible (kg)<input type="number" min="1" required value={f.target} onChange={e => setF({ ...f, target: e.target.value })} /></label>
-      <label>Prix proposé (FCFA/kg)<input type="number" min="0" step="any" value={f.price} onChange={e => setF({ ...f, price: e.target.value })} /></label>
+      <label>Prix de vente en FCFA par kg (obligatoire)<input type="number" min="1" step="any" required value={f.price} onChange={e => setF({ ...f, price: e.target.value })} /></label>
       <label>Date souhaitée<input type="date" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
       <label>Conditions<input maxLength={300} value={f.terms} onChange={e => setF({ ...f, terms: e.target.value })} /></label>
       <label>Description du produit (qualité, variété, conditionnement…)<textarea maxLength={1500} rows={3} value={f.desc} onChange={e => setF({ ...f, desc: e.target.value })} /></label>
