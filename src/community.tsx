@@ -19,7 +19,7 @@ export function Community({ db, profile, sector, setToast }: { db: DB; profile: 
 }
 
 export function Cooperative({ db, profile, sector, setToast }: { db: DB; profile: Prof; sector: Sector; setToast: (s: string) => void }) {
-  const [tab, setTab] = useState<'offres' | 'echanges' | 'cmd'>(() => (peekFocus('coop') ? 'cmd' : 'offres'));
+  const [tab, setTab] = useState<'offres' | 'echanges' | 'cmd'>(() => (peekFocus('coop')?.tab === 'cmd' ? 'cmd' : 'offres'));
   const [flash, setFlash] = useState('');
   useCoopReturn(db, (f) => { setTab('cmd'); setFlash(f); });
   // Acheteur (particulier ou entreprise) : il achète les ventes groupées ; pas d'engagement ni d'échanges entre producteurs.
@@ -160,7 +160,7 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
       const price = Number(o.price_per_kg) > 0 ? `${Number(o.price_per_kg).toLocaleString('fr-FR')} FCFA/kg` : '';
       const badge = buyer && o.status === 'validé' ? (soldOut ? 'TOUT VENDU' : 'À VENDRE') : buyer && o.status === 'ouvert' ? 'EN PRÉPARATION' : o.status === 'ouvert' ? 'OUVERTE' : o.status.toUpperCase();
       const green = buyer ? o.status === 'validé' && !soldOut : o.status === 'ouvert';
-      return <div className="tender" key={o.id}><div className="cropicon"><ArtPic name={o.crops?.name || o.livestock_types?.name} livestock={!o.crops?.name && !!o.livestock_types?.name} /></div><div className="tendermain">
+      return <div className="tender" key={o.id} data-order={String(o.id).slice(0, 8)}><div className="cropicon"><ArtPic name={o.crops?.name || o.livestock_types?.name} livestock={!o.crops?.name && !!o.livestock_types?.name} /></div><div className="tendermain">
         <span className={'badge ' + (green ? 'green' : '')}>{badge}</span>{o.is_demo && <span className="badge"> DÉMO</span>}
         <h3>{label}{buyer && o.status === 'validé' ? '' : ` • objectif ${target.toLocaleString('fr-FR')} kg`}</h3>
         <p>{price ? `${price} • ` : ''}{o.payment_terms || 'Conditions à préciser'}{o.harvest_date ? ` • récolte ${fmt(o.harvest_date)}` : ''}</p>{o.description && <p>{o.description}</p>}

@@ -1,7 +1,7 @@
 // Ouvrir la page concernée par une notification (lot 115).
 // Liste blanche d'écrans internes : aucune adresse n'est lue dans le texte, seul le numéro court de commande
-// (8 caractères hexadécimaux, au début du message écrit par le serveur) sert à retrouver la carte.
-export type NotifTarget = { screen: string; tab?: string; ref?: string };
+// (8 caractères hexadécimaux écrits par le serveur dans le message) sert à retrouver la carte.
+export type NotifTarget = { screen: string; tab?: string; ref?: string; sector?: 'agriculture' | 'elevage' };
 
 const plain = (s: string) => String(s || '').replace(/’/g, "'");
 const ORDER = /^(?:Commande (?:du )?)?(boutique|marché|vente groupée) n° ([0-9a-f]{8})/i;
@@ -16,6 +16,10 @@ export function notifTarget(n: { title: string; body: string | null }, isAdmin: 
   if (title === 'Candidature acceptée') return { screen: 'committee' };
   if (title === 'Candidature non retenue') return { screen: 'profile' };
   if (TENDER_TITLES.includes(title)) return { screen: 'tenders' };
+  if (title.startsWith('Nouvelle vente groupée à acheter')) {
+    const r = /Réf\. ([0-9a-f]{8})\.$/.exec(String(n.body || ''));
+    return { screen: 'coop', tab: 'offres', ref: r?.[1], sector: title.endsWith('(élevage)') ? 'elevage' : 'agriculture' };
+  }
   const unapplied = title.startsWith('Argent reçu non appliqué');
   const m = ORDER.exec(String(n.body || ''));
   if (!m) return unapplied && isAdmin ? { screen: 'admin' } : null;
