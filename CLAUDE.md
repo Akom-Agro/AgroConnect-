@@ -871,3 +871,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Conseiller de sécurité : nouvelle alerte attendue (fonction SECURITY DEFINER appelable sans compte, ne renvoie que des totaux).
 - Vitrine : carte « À VENDRE » (kilos, prix, « Créer un compte pour acheter ») ; épuisées ou sans prix = masquées. Sur téléphone, les boutons des cartes passent sous le texte (design-choisi.css).
 - Testé : navigateur à 360, 390 et 980 px avec une fausse base. NON testé : téléphone du promoteur. L'offre [TEST] 4552c981 reste en base (à purger avant l'ouverture) : aucune vente réelle n'apparaît donc pour l'instant.
+
+## Lot duly-118 (23/12/2026) — En-tête de la page visiteur
+- VALIDÉ (capture du promoteur, 23/12, 05:54, lot 117) : sans compte, l'offre [TEST] n'apparaît pas dans « Ventes groupées ».
+- CONSTAT (même capture) : « Se connecter » recouvrait la fin de « DulyAgrivia » (reproduit à 320 et 360 px).
+- Corrigé : boutons « Connexion » et « S’inscrire » ; si le texte est agrandi ou l'écran très étroit, ils passent sous le nom. Message vide : « Aucune vente groupée pour le moment. »
+- Testé : navigateur à 320, 360 (texte normal, +15 %, +30 %), 390 et 980 px. NON testé : téléphone du promoteur.
