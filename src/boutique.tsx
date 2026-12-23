@@ -103,6 +103,17 @@ function DirectoryCard({ p, db, action, actionText, phone }: { p: any; db: DB; a
   </div>;
 }
 
+// Ne garde que les produits d'un partenaire validé : un partenaire refusé ou suspendu ne peut plus vendre
+// (le serveur refuse la commande). En cas d'erreur de lecture, la liste reste inchangée.
+async function onlyValidPartners(db: DB, list: any[]): Promise<any[]> {
+  try {
+    const { data, error } = await db.rpc('shop_valid_partners');
+    if (error || !Array.isArray(data)) return list;
+    const ok = new Set(data.map((x: any) => String(typeof x === 'string' ? x : x?.shop_valid_partners)));
+    return list.filter(p => ok.has(String(p.partner_id)));
+  } catch { return list; }
+}
+
 // Vitrine publique (visiteurs non connectés) : mêmes produits que la boutique, achat réservé aux inscrits.
 export function ShopShowcase({ db, sector, onSignup }: { db: DB; sector: string; onSignup: () => void }) {
   const [shop, setShop] = useState<any[]>([]); const [dir, setDir] = useState<any[]>([]); const [loading, setLoading] = useState(true);
@@ -112,7 +123,7 @@ export function ShopShowcase({ db, sector, onSignup }: { db: DB; sector: string;
         db.from('shop_products').select('*').eq('status', 'publie').order('created_at', { ascending: false }).limit(24),
         db.from('input_products').select('*').eq('active', true).eq('sector', sector).order('created_at', { ascending: false }).limit(24),
       ]);
-      setShop(a.data || []); setDir(b.data || []);
+      setShop(await onlyValidPartners(db, a.data || [])); setDir(b.data || []);
     } catch { /* affichage vide */ }
     setLoading(false);
   })(); }, [db, sector]);
@@ -140,7 +151,7 @@ function Catalogue({ db, userId, canBuy, sector, onOrdered }: { db: DB; userId: 
 
   useEffect(() => { (async () => {
     const { data } = await db.from('shop_products').select('*').eq('status', 'publie').order('created_at', { ascending: false }).limit(300);
-    setRows(data || []);
+    setRows(await onlyValidPartners(db, data || []));
     const { data: d2 } = await db.from('input_products').select('*').eq('active', true).eq('sector', sector).order('created_at', { ascending: false }).limit(200);
     setDir(d2 || []); setLoading(false);
     try { const { data: c } = await db.from('input_product_contacts').select('product_id,phone').limit(500); const m: Record<string, string> = {}; for (const r of (c || []) as any[]) m[r.product_id] = r.phone; setContacts(m); } catch { /* contacts indisponibles */ }
