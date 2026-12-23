@@ -913,3 +913,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 ## Lot duly-123 (23/12/2026) — Recherche : exemple lisible
 - VALIDÉ (capture du promoteur, 23/12, 07:49) : la barre de recherche du lot 122 (PR 108, fusionnée) s'ouvre sur son téléphone avec « Dicter » et « Les plus utilisés ». La saisie et la dictée ne sont pas encore observées.
 - CONSTAT (même capture) : l'exemple dans la case était coupé. Corrigé : « Ex. : vendre » ; la ligne « Accueil » n'est plus répétée deux fois.
+
+## Lot duly-124 (23/12/2026) — Vente groupée : pas de validation sans prix ni kilos
+- VALIDÉ (captures du promoteur, 07:57-08:01 ; lots 122-123, PR 108-109) : recherche « engrais » → message « Touchez d'abord votre champ » → champ → onglet Calculateurs. Dictée non observée.
+- CONSTAT (essai du lot 121, vérifié en base) : l'offre be16edd5 a été validée SANS prix ; aucun acheteur prévenu, aucun achat possible, et la validation est définitive. L'écran ne le signalait pas assez.
+- Corrigé (src/community.tsx) : le prix est obligatoire à la création ; « Valider l'offre » est refusé avec un message si le prix manque ou si aucun kilo n'est engagé.
+- Testé : composant dans un navigateur à 360 px avec une fausse base. NON testé : téléphone, notification acheteur réelle (à refaire avec un prix).
+- Limite : contrôle à l'écran seulement (la base accepte toujours une offre sans prix). Offres de test à purger avant l'ouverture : 7fee57ff, 81425236 (annulées), be16edd5 (validée sans prix).
