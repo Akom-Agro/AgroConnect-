@@ -209,3 +209,6 @@ button.notif:last-child{border-bottom:0}
 .searchHint span{flex:1}
 .searchHint button{min-width:44px;min-height:44px;border:0;border-radius:10px;background:#374151;color:#fff;font-size:1.1rem;cursor:pointer}
 .searchbox button.ghost{width:100%;min-height:50px;margin:0;border:1px solid #15803D;border-radius:12px;background:#F0FDF4;color:#14532D;font:inherit;font-size:1.05rem;font-weight:600;cursor:pointer}
+
+/* Onglets de la Coopérative : à la ligne, aucun ne sort de l’écran. */
+.toolstabs.wrap{flex-wrap:wrap;overflow:visible}

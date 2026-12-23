@@ -935,3 +935,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Corrigé (src/community.tsx) : la validation affiche kilos, prix au kg et total à relire ; aperçu du total à la création ; bouton « Retirer de la vente » sur une offre validée (organisateur ou admin ; statut « annulé », déjà autorisé par le serveur). Ajouté à la recherche.
 - Testé : composant dans un navigateur à 360 px avec une fausse base (refus = aucune écriture ; retrait = statut annulé). NON testé : téléphone du promoteur, retrait réel.
 - Limite : les commandes déjà passées sur une offre retirée restent à traiter à la main ; l'offre 3926ac91 reste en ligne tant que le promoteur ne la retire pas.
+
+## Lot duly-127 (23/12/2026) — Offre annulée lisible, onglet « Échanges » visible
+- VALIDÉ (capture du promoteur, 15:10 + vérifié en base ; lot 126) : « Retirer de la vente » fonctionne ; l'offre 3926ac91 est « annulé », aucune commande.
+- CONSTAT (même capture) : l'offre annulée affichait « 0 kg engagés » et « dont vous : 2 000 kg » (le serveur ne calcule pas le total des offres annulées) ; l'onglet « Échanges » sortait de l'écran.
+- Corrigé : une offre annulée affiche seulement « Offre annulée : elle n'est plus en vente. » ; les onglets de la Coopérative passent à la ligne. Aucun changement en base.
+- Testé : composant dans un navigateur à 320, 360, 390 et 980 px avec une fausse base. NON testé : téléphone du promoteur.
+- L'offre be16edd5 (Banane douce, sans prix) reste « validé » : à retirer avec le même bouton.
