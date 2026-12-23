@@ -30,7 +30,7 @@ const P: Record<string,string> = {
 // Correspondance entre les anciens emojis de la navigation et les icônes.
 const MAP: Record<string,string> = {
   '⌂':'home','🌱':'sprout','🛒':'cart','↗':'tender','📍':'pin','🐄':'cow','💰':'coin','💬':'chat','🩺':'med','🗣':'chat',
-  '🤝':'group','📦':'box','✦':'spark','👥':'group','💵':'cash','★':'star','⚖':'scale','🛡':'shield','✓':'check','◔':'bell','◯':'user','☰':'menu',
+  '🤝':'group','📦':'box','✦':'spark','👥':'group','💵':'cash','★':'star','⚖':'scale','🛡':'shield','✓':'check','◔':'bell','✉':'chat','🏢':'group','◯':'user','☰':'menu',
 };
 
 export function Ico({k,size=22}:{k:string;size?:number}){

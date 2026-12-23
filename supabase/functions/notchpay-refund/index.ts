@@ -43,13 +43,15 @@ Deno.serve(async (req) => {
     const OT = kind === 'shop' ? 'shop_orders' : kind === 'coop' ? 'coop_orders' : 'market_orders';
 
     // ---- Suivi : interroge Notch Pay pour le remboursement existant ----
-    // Parties à rembourser : une commande avec avance a jusqu'à deux paiements distincts.
-    const cols = kind === 'shop' ? 'id,status,payment_status,gross_amount,payment_reference,payout_status' : 'id,status,payment_status,gross_amount,payment_reference,payout_status,deposit_amount,deposit_reference';
+    // Parties à rembourser : avance, complément (accord d'appel d'offres) et solde sont des paiements distincts.
+    const base = 'id,status,payment_status,gross_amount,payment_reference,payout_status';
+    const cols = kind === 'shop' ? base : base + ',deposit_amount,deposit_reference' + (kind === 'market' ? ',second_amount,second_reference' : '');
     const { data: o } = await admin.from(OT).select(cols).eq('id', oid).maybeSingle() as { data: any };
     if (!o) return json({ error: 'Commande introuvable' }, 404);
     const dep = Number(o.deposit_amount || 0);
     const parts = [
-      { ref: String(o.deposit_reference || ''), amount: dep },
+      { ref: String(o.deposit_reference || ''), amount: dep - (o.second_reference ? Number(o.second_amount || 0) : 0) },
+      { ref: String(o.second_reference || ''), amount: Number(o.second_amount || 0) },
       { ref: String(o.payment_reference || ''), amount: Number(o.gross_amount) - (o.deposit_reference ? dep : 0) },
     ].filter((p) => p.ref && p.amount > 0);
     const remaining = async () => {

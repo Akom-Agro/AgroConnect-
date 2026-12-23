@@ -47,6 +47,10 @@ export function DepositBlock({ db, o, kind, userId, isAdmin, isSuper, reload }: 
   const waiting = o.status === 'avance_payee';
   const late = waiting && o.balance_due_at && new Date(o.balance_due_at).getTime() < Date.now();
   const balance = Number(o.gross_amount) - Number(o.deposit_amount);
+  // Accord d'appel d'offres : un complément peut rester à payer avant le solde.
+  const tender = o.origin === 'appel_offres';
+  const second = tender && o.second_amount && !o.second_paid_at ? Number(o.second_amount) : 0;
+  const day = (s: string | null) => (s ? new Date(s + 'T00:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC' }) : '');
   async function run(action: string, confirmText: string, note?: string) {
     if (busy || !window.confirm(confirmText)) return;
     setBusy(true); setMsg('');
@@ -58,11 +62,11 @@ export function DepositBlock({ db, o, kind, userId, isAdmin, isSuper, reload }: 
   // Commande annulée sans avance payée : il n'y a plus rien à payer, ne pas afficher « à payer ».
   const unpaid = o.status === 'annulee' && o.deposit_status === 'a_payer';
   return <div style={{ marginTop: 6, fontSize: 13 }}>
-    <div>Avance {Number(o.deposit_rate)} % : <b>{fcfa(o.deposit_amount)}</b> ({unpaid ? 'non payée, commande annulée' : state[o.deposit_status] || o.deposit_status}){!unpaid && !['rendue', 'conservee'].includes(o.deposit_status) && ` · solde : ${fcfa(balance)}`}</div>
+    <div>Avance {Number(o.deposit_rate)} % : <b>{fcfa(o.deposit_amount)}</b> ({unpaid ? 'non payée, commande annulée' : state[o.deposit_status] || o.deposit_status}){!unpaid && !['rendue', 'conservee'].includes(o.deposit_status) && ` · ${second ? `complément : ${fcfa(second)} avant le ${day(o.second_due_date)} · ` : ''}solde : ${fcfa(balance - second)}`}</div>
     {o.cancel_reason && <div className="muted">Motif : {REASON[o.cancel_reason] || o.cancel_reason}</div>}
     {o.deposit_status === 'conservee' && (seller) && <div className="muted">Sur l’avance conservée : commission {fcfa(o.forfeit_commission)} · net producteur {fcfa(o.forfeit_net)}</div>}
     {waiting && !o.preparation_at && <div className="muted">Préparation pas encore commencée.</div>}
-    {waiting && o.preparation_at && !o.ready_at && <div className="muted">Préparation en cours depuis le {fwhen(o.preparation_at)}.</div>}
+    {waiting && o.preparation_at && !o.ready_at && <div className="muted">{tender ? 'Producteur engagé' : 'Préparation en cours'} depuis le {fwhen(o.preparation_at)}.</div>}
     {waiting && o.ready_at && <div className="notice">Commande prête. Solde à payer avant le <b>{fwhen(o.balance_due_at)}</b>{late ? ' : délai dépassé.' : '.'}</div>}
     {msg && <div className="notice">{msg}</div>}
     <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap', marginTop: 8 }}>
