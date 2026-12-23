@@ -928,3 +928,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - V4-48 (APPLIQUÉE, docs/migration_v4_48_message_vendeur_reception.sql) : au vendeur, « Réception confirmée » dit maintenant que DulyAgrivia reverse l'argent et qu'il n'a rien à faire. Testé en transaction annulée. Les anciennes notifications gardent leur texte.
 - Écrans : bouton « Tout marquer comme lu » (compte connecté seulement ; ajouté à la recherche), rôle en français sur le Profil, espace entre les deux boutons « Mes données personnelles », plus de « solde » affiché sur une avance rendue ou conservée.
 - Testé : application dans un navigateur à 360 px avec une fausse base (compte producteur). NON testé : téléphone du promoteur ; affichage du solde vérifié par relecture et compilation seulement.
+
+## Lot duly-126 (23/12/2026) — Relire le prix avant de valider ; retirer une vente groupée
+- VALIDÉ (captures du promoteur, 09:54 ; lot 121) : le compte acheteur reçoit « Nouvelle vente groupée à acheter » ; « Tout marquer comme lu » s'affiche (lot 125).
+- CONSTAT (même capture, vérifié en base) : offre de test 3926ac91 validée à 100 500 FCFA/kg (201 000 000 FCFA pour 2 000 kg), description « Test » sans crochets (donc visible des visiteurs), et aucun bouton pour la retirer après validation.
+- Corrigé (src/community.tsx) : la validation affiche kilos, prix au kg et total à relire ; aperçu du total à la création ; bouton « Retirer de la vente » sur une offre validée (organisateur ou admin ; statut « annulé », déjà autorisé par le serveur). Ajouté à la recherche.
+- Testé : composant dans un navigateur à 360 px avec une fausse base (refus = aucune écriture ; retrait = statut annulé). NON testé : téléphone du promoteur, retrait réel.
+- Limite : les commandes déjà passées sur une offre retirée restent à traiter à la main ; l'offre 3926ac91 reste en ligne tant que le promoteur ne la retire pas.
