@@ -54,6 +54,7 @@ function adminBlock(label: string, mark: string, words: string, who: Entry['who'
 const ENTRIES: Entry[] = [
   { label: 'Accueil', where: 'Accueil', words: 'debut tableau de bord retour principal', screen: 'home', top: true },
   { label: 'À faire aujourd’hui', where: 'Accueil › À faire aujourd’hui', words: 'alerte alertes urgent retard recolte tache traitement commande rappel', screen: 'home', steps: [{ on: 'home', mark: 'À faire aujourd’hui' }], top: true, who: producer },
+  { label: 'Alertes de travail (sonnerie)', where: 'Accueil › Alertes de travail', words: 'alarme sonnerie son bruit notification telephone rappel activer alerte', screen: 'home', top: true, who: worker, steps: [{ on: 'home', mark: 'Alertes de travail' }] },
   { label: 'Appels d’offres pour vous', where: 'Accueil › Appels d’offres pour vous', words: 'opportunite demande acheteur mes cultures repondre', screen: 'home', steps: [{ on: 'home', mark: 'Appels d’offres pour vous' }], who: producer },
 
   // Vendre et acheter

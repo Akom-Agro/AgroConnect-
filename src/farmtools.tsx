@@ -24,6 +24,8 @@ const catLabel: Record<string, string> = { choix_plants: 'Choix des plants', emp
 const typeLabel: Record<string, string> = { engrais: 'Engrais', pesticide: 'Pesticide', insecticide: 'Insecticide', fongicide: 'Fongicide', herbicide: 'Herbicide', irrigation: 'Irrigation', désherbage: 'Désherbage', semis: 'Semis', plantation: 'Plantation', récolte: 'Récolte', autre: 'Autre' };
 const followLabel: Record<string, string> = { a_traiter: 'À traiter', traite: 'Traité', resolu: 'Résolu' };
 const fmt = (d: string | null) => (d ? new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(d + 'T00:00:00')) : '—');
+// AAAA-MM-JJ dans n jours, à l'heure du téléphone.
+const inDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
 const SAFE_MSG = 'Nous ne disposons pas actuellement d’une recommandation validée pour ce cas précis. N’appliquez pas de dose ou de mélange sur la base de cette estimation. Consultez un ingénieur agronome, un technicien compétent ou un vétérinaire selon le cas, et respectez la notice du produit ainsi que la réglementation locale.';
 const NoRuleNotice = () => <div className="notice" role="note">⚠ {SAFE_MSG}</div>;
 const today = () => new Date().toISOString().slice(0, 10);
@@ -706,6 +708,7 @@ function TeamTab({ db, field }: { db: DB; field: any }) {
   const [msg, setMsg] = useState('');
   const [inv, setInv] = useState({ name: '', phone: '' });
   const [t, setT] = useState({ title: taskPresets[0], wt: '', prod: '', rec: '', custom: '', desc: '', assigned: '', prio: 'normal', due: '' });
+  const [recOther, setRecOther] = useState(false);
   const [wts, setWts] = useState<any[]>([]);
   const [picked, setPicked] = useState<PickedItem[]>([]);
   const { inputs, reload: reloadInputs } = useFarmInputs(db, field.farm_id);
@@ -758,11 +761,14 @@ function TeamTab({ db, field }: { db: DB; field: any }) {
     e.preventDefault(); setMsg('');
     const title = (twt ? twt.name : t.title === '__autre' ? t.custom : t.title).trim();
     if (!title) { setMsg('Indiquez le nom de la tâche.'); return; }
+    const rec = t.rec ? Number(t.rec) : null;
+    if ((recOther && !rec) || (rec !== null && !(Number.isInteger(rec) && rec >= 1 && rec <= 365))) { setMsg('Le nombre de jours doit être entre 1 et 365.'); return; }
+    if (rec && !t.due) { setMsg('Choisissez la date de la première fois (Échéance) pour une tâche répétée.'); return; }
     setBusy(true);
-    const { error } = await db.from('tasks').insert({ farm_id: field.farm_id, field_id: field.id, assigned_to: t.assigned && !t.assigned.startsWith('inv:') ? t.assigned : null, assigned_invite: t.assigned && t.assigned.startsWith('inv:') ? t.assigned.slice(4) : null, title, description: t.desc.trim() || null, priority: t.prio, due_date: t.due || null, work_type_id: twt?.id || null, items: picked, recurrence_days: t.rec ? Number(t.rec) : null });
+    const { error } = await db.from('tasks').insert({ farm_id: field.farm_id, field_id: field.id, assigned_to: t.assigned && !t.assigned.startsWith('inv:') ? t.assigned : null, assigned_invite: t.assigned && t.assigned.startsWith('inv:') ? t.assigned.slice(4) : null, title, description: t.desc.trim() || null, priority: t.prio, due_date: t.due || null, work_type_id: twt?.id || null, items: picked, recurrence_days: rec });
     setBusy(false);
     if (error) { setMsg(error.message); return; }
-    setT({ ...t, wt: '', prod: '', rec: '', custom: '', desc: '', due: '' }); setPicked([]); setMsg('Tâche créée.'); load();
+    setT({ ...t, wt: '', prod: '', rec: '', custom: '', desc: '', due: '' }); setRecOther(false); setPicked([]); setMsg('Tâche créée.'); load();
   }
   async function resetPw(w: any) {
     if (!confirm(`Générer un nouveau mot de passe pour ${nameOf(w.user_id)} ? L’ancien ne fonctionnera plus.`)) return;
@@ -786,7 +792,23 @@ function TeamTab({ db, field }: { db: DB; field: any }) {
     const { error } = await db.from('tasks').update({ validated_at: new Date().toISOString(), validated_by: u?.user?.id || null }).eq('id', id);
     setMsg(error ? error.message : ''); load();
   }
-  async function cancel(id: string) { const { error } = await db.from('tasks').update({ status: 'cancelled' }).eq('id', id); setMsg(error ? error.message : ''); load(); }
+  // Une série = la première tâche (id) et toutes celles créées ensuite (series_id).
+  const rootOf = (k: any) => k.series_id || k.id;
+  const series = (k: any) => tasks.filter(x => rootOf(x) === rootOf(k));
+  const isLast = (k: any) => series(k).every(x => x.id === k.id || String(x.due_date || '') < String(k.due_date || ''));
+  async function cancel(id: string) {
+    const k = tasks.find(x => x.id === id);
+    if (k?.recurrence_days && !confirm(isLast(k) ? 'Cette tâche se répète. L’annuler arrête aussi les suivantes. Continuer ?' : 'Annuler seulement cette date ? Les suivantes continuent.')) return;
+    const { error } = await db.from('tasks').update({ status: 'cancelled' }).eq('id', id); setMsg(error ? error.message : ''); load();
+  }
+  async function stopRepeat(k: any) {
+    if (!confirm(`Arrêter la répétition de « ${k.title} » ? Les tâches déjà créées restent.`)) return;
+    const root = rootOf(k);
+    const a = await db.from('tasks').update({ recurrence_days: null }).eq('id', root);
+    const b = await db.from('tasks').update({ recurrence_days: null }).eq('series_id', root);
+    const error = a.error || b.error;
+    setMsg(error ? error.message : '✅ Répétition arrêtée.'); load();
+  }
   // Une tâche annulée par erreur peut être remise ; une tâche en cours peut être confiée à un autre ouvrier.
   async function restore(id: string) { const { error } = await db.from('tasks').update({ status: 'pending' }).eq('id', id); setMsg(error ? error.message : '✅ Tâche remise : elle est de nouveau « À faire ».'); load(); }
   async function assign(id: string, userId: string) {
@@ -822,11 +844,14 @@ function TeamTab({ db, field }: { db: DB; field: any }) {
     <form className="tender" onSubmit={addTask}><div className="tendermain">
       <label>Travail à faire<WorkTypeSelect types={wts} value={t.wt} onChange={id => { setT({ ...t, wt: id, prod: '' }); setPicked([]); }} /></label>
       <ItemsPicker inputs={inputs} wt={twt} picked={picked} setPicked={setPicked} />
-      {(twt?.recurring_hint || twt?.product_family) && <label>À répéter tous les … jours (facultatif)<input type="number" min="1" max="365" value={t.rec} onChange={e => setT({ ...t, rec: e.target.value })} placeholder="ex. 7" /></label>}
       {!twt && <label>Ou autre tâche (texte libre)<select value={t.title} onChange={e => setT({ ...t, title: e.target.value })}>{taskPresets.map(p => <option key={p}>{p}</option>)}<option value="__autre">Autre…</option></select></label>}
       {!twt && t.title === '__autre' && <label>Nom de la tâche<input required value={t.custom} onChange={e => setT({ ...t, custom: e.target.value })} /></label>}
       <label>Assigner à<select value={t.assigned} onChange={e => setT({ ...t, assigned: e.target.value })}><option value="">— Pas encore assignée —</option>{workers.length > 0 && <optgroup label="Ouvriers inscrits">{workers.map(w => <option key={w.id} value={w.user_id} disabled={off.includes(w.user_id)}>{nameOf(w.user_id)}{off.includes(w.user_id) ? ' (compte désactivé)' : ''}</option>)}</optgroup>}{invites.filter(i => !i.used).length > 0 && <optgroup label="Invités (pas encore inscrits)">{invites.filter(i => !i.used).map(i => <option key={i.id} value={'inv:' + i.id}>{(i.full_name || i.phone || i.code) + ' — code ' + i.code}</option>)}</optgroup>}</select></label>{workers.length === 0 && invites.filter(i => !i.used).length === 0 && <p className="muted">Créez d’abord un code d’invitation ci-dessus : vous pourrez ensuite assigner la tâche à l’ouvrier, même avant son inscription.</p>}{workers.length === 0 && invites.filter(i => !i.used).length > 0 && <p className="muted">Aucun ouvrier n’est encore inscrit. La tâche assignée à un invité lui sera transmise dès qu’il s’inscrira avec son code.</p>}
       <div className="gpsrow"><label>Priorité<select value={t.prio} onChange={e => setT({ ...t, prio: e.target.value })}>{Object.entries(prioLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label><label>Échéance<input type="date" value={t.due} onChange={e => setT({ ...t, due: e.target.value })} /></label></div>
+      <div className="quickdays" role="group" aria-label="Choisir vite la date">{[0, 1, 3, 5, 7, 14].map(n => <button type="button" key={n} className={t.due === inDays(n) ? 'selected' : ''} onClick={() => setT({ ...t, due: inDays(n) })}>{n === 0 ? 'Aujourd’hui' : n === 1 ? 'Demain' : `Dans ${n} j`}</button>)}</div>
+      <label>Répéter ce travail<select value={recOther ? 'autre' : t.rec} onChange={e => { const v = e.target.value; setRecOther(v === 'autre'); setT({ ...t, rec: v === 'autre' ? '' : v }); }}><option value="">Non, une seule fois</option><option value="1">Tous les jours</option><option value="3">Tous les 3 jours</option><option value="5">Tous les 5 jours</option><option value="7">Tous les 7 jours</option><option value="14">Tous les 14 jours</option><option value="autre">Autre nombre de jours…</option></select></label>
+      {recOther && <label>Tous les combien de jours ?<input type="number" inputMode="numeric" min="1" max="365" required value={t.rec} onChange={e => setT({ ...t, rec: e.target.value })} placeholder="ex. 10" /></label>}
+      <p className="muted"><small>L’ouvrier reçoit une sonnerie le jour prévu, tant que la tâche n’est pas terminée. Une tâche répétée se recrée toute seule à 6 h.</small></p>
       <label>Consigne (facultatif)<input value={t.desc} onChange={e => setT({ ...t, desc: e.target.value })} placeholder="Ex : rangées 1 à 10, 20 g d’engrais par pied" /></label>
     </div><button className="primary wide" style={{ minHeight: 48 }} disabled={busy}>＋ Créer la tâche</button></form>
     {msg && <div className="notice">{msg}</div>}
@@ -839,7 +864,7 @@ function TeamTab({ db, field }: { db: DB; field: any }) {
       const day = (k: any) => String(k.completed_at || k.created_at || '').slice(0, 10);
       const state = (k: any) => k.validated_at ? 'validated' : k.status;
       const list = tasks.filter(k => (!fl.from || day(k) >= fl.from) && (!fl.to || day(k) <= fl.to) && (!fl.worker || k.assigned_to === fl.worker) && (!fl.status || state(k) === fl.status));
-      return list.length ? <div className="adminlist" style={{ marginTop: 8 }}>{list.map(k => <div key={k.id}><b>{k.title}<br /><small className="muted">{taskWho(k)}{k.due_date ? ` • échéance ${fmt(k.due_date)}` : ''} • {prioLabel[k.priority]}{Array.isArray(k.items) && k.items.length ? ` • ${itemsText(k.items)}` : ''}</small>{lateText(k) && <><br /><span className="latetag">{lateText(k)}</span></>}{k.completed_at && <><br /><small className="muted">Terminée le {new Date(k.completed_at).toLocaleString('fr-FR')}{k.completion_note ? ` — « ${k.completion_note} »` : ''}</small></>}{k.validated_at && <><br /><small className="muted">Validée le {new Date(k.validated_at).toLocaleString('fr-FR')}</small></>}</b><span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}><span className={'badge ' + (k.validated_at || k.status === 'completed' ? 'green' : '')}>{k.validated_at ? 'Validée ✓' : taskStatusLabel[k.status] || k.status}</span>{k.status === 'completed' && !k.validated_at && <button type="button" className="primary" onClick={() => validate(k.id)}>✓ Valider</button>}{(k.status === 'pending' || k.status === 'in_progress') && <button className="secondary" onClick={() => cancel(k.id)}>Annuler la tâche</button>}{k.status === 'cancelled' && <button type="button" className="secondary" onClick={() => restore(k.id)}>↺ Remettre la tâche</button>}</span>{(k.status === 'pending' || k.status === 'in_progress') && workers.some(w => w.user_id !== k.assigned_to && !off.includes(w.user_id)) && <label className="taskassign">{k.assigned_to ? 'Changer d’ouvrier' : 'Confier à un ouvrier'}<select value="" onChange={e => assign(k.id, e.target.value)}><option value="">Choisir…</option>{workers.filter(w => w.user_id !== k.assigned_to && !off.includes(w.user_id)).map(w => <option key={w.id} value={w.user_id}>{nameOf(w.user_id)}</option>)}</select></label>}</div>)}</div> : <div className="empty"><p>Aucune tâche pour ces critères.</p></div>;
+      return list.length ? <div className="adminlist" style={{ marginTop: 8 }}>{list.map(k => <div key={k.id}><b>{k.title}<br /><small className="muted">{taskWho(k)}{k.due_date ? ` • échéance ${fmt(k.due_date)}` : ''} • {prioLabel[k.priority]}{Array.isArray(k.items) && k.items.length ? ` • ${itemsText(k.items)}` : ''}</small>{lateText(k) && <><br /><span className="latetag">{lateText(k)}</span></>}{k.recurrence_days ? <><br /><small className="muted">🔁 Se répète tous les {k.recurrence_days} jour{k.recurrence_days > 1 ? 's' : ''}</small></> : null}{k.completed_at && <><br /><small className="muted">Terminée le {new Date(k.completed_at).toLocaleString('fr-FR')}{k.completion_note ? ` — « ${k.completion_note} »` : ''}</small></>}{k.validated_at && <><br /><small className="muted">Validée le {new Date(k.validated_at).toLocaleString('fr-FR')}</small></>}</b><span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}><span className={'badge ' + (k.validated_at || k.status === 'completed' ? 'green' : '')}>{k.validated_at ? 'Validée ✓' : taskStatusLabel[k.status] || k.status}</span>{k.status === 'completed' && !k.validated_at && <button type="button" className="primary" onClick={() => validate(k.id)}>✓ Valider</button>}{(k.status === 'pending' || k.status === 'in_progress') && <button className="secondary" onClick={() => cancel(k.id)}>Annuler la tâche</button>}{k.status === 'cancelled' && <button type="button" className="secondary" onClick={() => restore(k.id)}>↺ Remettre la tâche</button>}{k.recurrence_days ? <button type="button" className="secondary" onClick={() => stopRepeat(k)}>Arrêter la répétition</button> : null}</span>{(k.status === 'pending' || k.status === 'in_progress') && workers.some(w => w.user_id !== k.assigned_to && !off.includes(w.user_id)) && <label className="taskassign">{k.assigned_to ? 'Changer d’ouvrier' : 'Confier à un ouvrier'}<select value="" onChange={e => assign(k.id, e.target.value)}><option value="">Choisir…</option>{workers.filter(w => w.user_id !== k.assigned_to && !off.includes(w.user_id)).map(w => <option key={w.id} value={w.user_id}>{nameOf(w.user_id)}</option>)}</select></label>}</div>)}</div> : <div className="empty"><p>Aucune tâche pour ces critères.</p></div>;
     })()}
   </>;
 }

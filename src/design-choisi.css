@@ -258,3 +258,18 @@ body:has(.netbar) .content{padding-bottom:180px}
 .notifications>small{display:block;padding:12px 14px;line-height:1.5}
 /* lot 134 : retard d’une tâche */
 .latetag{display:inline-block;margin:4px 0 0;color:#b91c1c;font-weight:700;font-size:13px}
+
+/* Lot 136 : alarme de travail de l'ouvrier, choix rapides de date */
+.taskalarm{border:3px solid #b42318;background:#fff1f0;color:#111827;border-radius:14px;padding:12px 14px;margin:0 0 14px;animation:alarmpulse 1.2s ease-in-out infinite}
+.taskalarm>b{font-size:1.15rem;color:#8a1c12;display:block}
+.taskalarm ul{margin:6px 0;padding-left:18px;overflow-wrap:anywhere}
+.taskalarm li em{font-style:normal;color:#8a1c12;font-weight:600}
+.taskalarm small{display:block;line-height:1.4}
+.taskalarm-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.taskalarm-actions button{flex:1 1 180px;min-height:48px}
+@keyframes alarmpulse{50%{box-shadow:0 0 0 6px rgba(180,35,24,.18)}}
+@media (prefers-reduced-motion:reduce){.taskalarm{animation:none}}
+.alertsettings{padding:2px 0}
+.quickdays{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.quickdays button{flex:1 1 88px;min-height:42px;border:1px solid #d1d5db;background:#fff;color:#111827;border-radius:10px;font:inherit;cursor:pointer}
+.quickdays button.selected{background:#15803d;border-color:#15803d;color:#fff}
