@@ -372,3 +372,11 @@ body:has(.netbar) .content{padding-bottom:180px}
 .prospectact>*{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
 .prospectmsg{border-top:1px solid var(--line);padding-top:8px}
 .prospectmsg p{white-space:pre-wrap;font-size:14px;line-height:1.5;margin:0 0 8px}
+
+/* Lot 145 : onglets Privés / Communauté / Votre avis */
+.talktabs{margin:0 0 14px}
+.talktabs .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;gap:4px}
+.talktabs .tabs button{font-size:13px;line-height:1.3;padding:10px 4px;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.talktabs p{margin:8px 0 0;font-size:13px}
+.adminlist.avislist>div{flex-direction:column;align-items:flex-start}
+.adminlist.avislist b{flex:0 0 auto;overflow-wrap:anywhere;min-width:0;max-width:100%}

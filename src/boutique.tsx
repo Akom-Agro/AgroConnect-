@@ -91,7 +91,7 @@ function DirectoryCard({ p, db, action, actionText, phone }: { p: any; db: DB; a
       <p className="muted">📍 {p.region || 'Zone non définie'} · Prix indicatif : à confirmer avec le fournisseur (pas d'achat en ligne pour cette fiche).</p>
       {more && <div className="notice" style={{ fontSize: 12 }}>
         Cette fiche présente un fournisseur local. Pour l'acheter, contactez-le directement et confirmez le prix, la disponibilité et la livraison. Pour un achat payé en ligne, choisissez un produit « Achat en ligne » du catalogue.
-        {!action && !d && <><br /><b>Le contact de ce fournisseur n'est pas encore renseigné.</b> Écrivez-nous dans « Votre avis » pour le demander.</>}
+        {!action && !d && <><br /><b>Le contact de ce fournisseur n'est pas encore renseigné.</b> Demandez-le-nous dans « Messages » avec « Écrire à DulyAgrivia ».</>}
       </div>}
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', justifyContent: 'flex-start' }}>
         <button className="secondary" onClick={() => setMore(m => !m)} aria-expanded={more}>{more ? 'Masquer' : 'Voir le détail'}</button>
