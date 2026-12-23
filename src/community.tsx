@@ -146,9 +146,17 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
       if (!(Number(offer?.price_per_kg) > 0)) { window.alert('Cette offre n’a pas de prix : personne ne pourrait l’acheter.\n\nTouchez « Annuler », puis créez une nouvelle offre avec un prix.'); return; }
       if (!(Number(totals[id]?.kg) > 0)) { window.alert('Aucun kilo n’est encore engagé.\n\nTouchez « S’engager » avant de valider l’offre.'); return; }
     }
-    if (!window.confirm(status === 'validé' ? 'Valider l’offre ? La liste des participants sera ensuite figée. Vérifiez-la d’abord avec « Voir les participants ».' : 'Annuler cette offre ?')) return;
+    const offer = offers.find(x => x.id === id);
+    const withdraw = status === 'annulé' && offer?.status === 'validé';
+    let question = withdraw ? 'Retirer cette offre de la vente ?\n\nPersonne ne pourra plus la commander. Les commandes déjà passées restent à traiter. Cette action est définitive.' : 'Annuler cette offre ?';
+    if (status === 'validé') {
+      // Le prix n'est plus modifiable après validation : on le fait relire avec le montant total.
+      const kg = Number(totals[id]?.kg), price = Number(offer?.price_per_kg);
+      question = `Mettre en vente ${kg.toLocaleString('fr-FR')} kg à ${price.toLocaleString('fr-FR')} FCFA le kg ?\nSoit ${Math.round(kg * price).toLocaleString('fr-FR')} FCFA au total.\n\nVérifiez le prix : après validation, il ne peut plus être modifié. La liste des participants sera aussi figée.`;
+    }
+    if (!window.confirm(question)) return;
     const { error } = await db.from('cooperative_offers').update({ status }).eq('id', id);
-    setToast(error ? error.message : status === 'validé' ? 'Offre validée : les acheteurs sont prévenus.' : 'Offre annulée.'); load();
+    setToast(error ? error.message : status === 'validé' ? 'Offre validée : les acheteurs sont prévenus.' : withdraw ? 'Offre retirée de la vente.' : 'Offre annulée.'); load();
   }
   const ownsOffer = (o: any) => farms.some(x => x.id === o.farm_id);
 
@@ -178,6 +186,7 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
           {o.status === 'ouvert' && canCommit && farms.length > 0 && <button className="secondary" onClick={() => setCommit({ offer: o.id, farm: farms[0].id, volume: '' })}>S’engager</button>}
           {mine[o.id] > 0 && o.status === 'ouvert' && <button className="secondary" onClick={() => cancelMine(o.id)}>Retirer mon engagement</button>}
           {(ownsOffer(o) || isAdminRole(profile.role)) && o.status === 'ouvert' && <><button className="secondary" onClick={() => closeOffer(o.id, 'validé')}>Valider l’offre</button><button className="secondary" onClick={() => closeOffer(o.id, 'annulé')}>Annuler</button></>}
+          {(ownsOffer(o) || isAdminRole(profile.role)) && o.status === 'validé' && !o.is_demo && <button className="secondary" onClick={() => closeOffer(o.id, 'annulé')}>Retirer de la vente</button>}
         </div>
         {(ownsOffer(o) || isAdminRole(profile.role)) && o.status !== 'annulé' && <Participants db={db} offerId={o.id} count={t.n} open={o.status === 'ouvert'} setToast={setToast} onChange={load} />}
         {o.status === 'validé' && !price && <p className="muted">Prix non précisé : pas d’achat en ligne.</p>}
@@ -191,6 +200,7 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
       <label>{sector === 'agriculture' ? 'Culture' : 'Espèce'}<select required value={f.item} onChange={e => setF({ ...f, item: e.target.value })}><option value="">Choisir…</option>{items.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
       <label>Volume cible (kg)<input type="number" min="1" required value={f.target} onChange={e => setF({ ...f, target: e.target.value })} /></label>
       <label>Prix de vente en FCFA par kg (obligatoire)<input type="number" min="1" step="any" required value={f.price} onChange={e => setF({ ...f, price: e.target.value })} /></label>
+      {Number(f.target) > 0 && Number(f.price) > 0 && <p className="muted">Pour {Number(f.target).toLocaleString('fr-FR')} kg, l’acheteur paierait {Math.round(Number(f.target) * Number(f.price)).toLocaleString('fr-FR')} FCFA.</p>}
       <label>Date souhaitée<input type="date" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
       <label>Conditions<input maxLength={300} value={f.terms} onChange={e => setF({ ...f, terms: e.target.value })} /></label>
       <label>Description du produit (qualité, variété, conditionnement…)<textarea maxLength={1500} rows={3} value={f.desc} onChange={e => setF({ ...f, desc: e.target.value })} /></label>
