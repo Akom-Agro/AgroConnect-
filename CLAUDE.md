@@ -877,3 +877,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CONSTAT (même capture) : « Se connecter » recouvrait la fin de « DulyAgrivia » (reproduit à 320 et 360 px).
 - Corrigé : boutons « Connexion » et « S’inscrire » ; si le texte est agrandi ou l'écran très étroit, ils passent sous le nom. Message vide : « Aucune vente groupée pour le moment. »
 - Testé : navigateur à 320, 360 (texte normal, +15 %, +30 %), 390 et 980 px. NON testé : téléphone du promoteur.
+
+## Lot duly-119 / V4-44 (23/12/2026) — Trois défauts trouvés en contrôlant les essais d'administration
+- CONTRÔLE en base des essais du 23/12 au matin : photo « Tomate » ajoutée puis rétablie ; partenaire TEST suspendu / refusé / validé, laissé « refusé » ; un compte producteur supprimé, un autre désactivé ; suppression d'un ouvrier refusée (historique de diagnostic : normal).
+- CORRIGÉ 1 : « Paiements en attente de confirmation manuelle » était toujours vide (lecture refusée : aucun lien payment_intents → profiles). Liste des demandes manuelles (sans Notch Pay), nom du demandeur, confirmation avant validation, 5 lignes puis « Voir les … ».
+- CORRIGÉ 2 : « Rétablir » une photo ne supprimait pas le fichier du dépôt public (droit de lecture manquant). V4-44 APPLIQUÉE ; droits testés en transaction annulée (admin oui, producteur et anonyme non). Un fichier ancien reste dans app-images/slots (crop-tomate-…) : à supprimer depuis Supabase > Storage.
+- CORRIGÉ 3 : les produits d'un partenaire refusé ou suspendu restaient affichés (la commande était déjà refusée par le serveur). Fonction shop_valid_partners() (identifiants des partenaires validés).
+- À purger avant l'ouverture : les demandes PRO manuelles d'essai (payment_intents « non_configure »).
+- Testé : navigateur à 360 et 390 px avec une fausse base ; build OK. NON testé : téléphone du promoteur, suppression réelle d'un fichier après V4-44.
