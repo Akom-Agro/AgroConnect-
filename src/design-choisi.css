@@ -177,3 +177,10 @@ html,body{max-width:100%;overflow-x:clip}
 .tender.notifFocus{outline:3px solid #F59E0B;outline-offset:2px}
 button.notif{width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;text-align:left;color:inherit;font:inherit}
 button.notif:last-child{border-bottom:0}
+
+/* Lot 117 : page visiteur sur telephone, le bouton passe sous le texte au lieu de l'ecraser. */
+@media(max-width:600px){
+  .publicpage .tender{flex-wrap:wrap}
+  .publicpage .tender>.tendermain{flex:1 1 0;min-width:0}
+  .publicpage .tender>button{flex:1 1 100%;min-height:46px}
+}
