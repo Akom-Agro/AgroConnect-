@@ -184,3 +184,8 @@ button.notif:last-child{border-bottom:0}
   .publicpage .tender>.tendermain{flex:1 1 0;min-width:0}
   .publicpage .tender>button{flex:1 1 100%;min-height:46px}
 }
+
+/* Lot 118 : en-tete de la page visiteur, les boutons ne recouvrent jamais le nom. */
+.publictop{flex-wrap:wrap}
+.publictop .authbrand{flex:0 0 auto}
+.publictop>div:last-child{margin-left:auto}
