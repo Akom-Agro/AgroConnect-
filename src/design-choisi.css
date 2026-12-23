@@ -189,3 +189,23 @@ button.notif:last-child{border-bottom:0}
 .publictop{flex-wrap:wrap}
 .publictop .authbrand{flex:0 0 auto}
 .publictop>div:last-child{margin-left:auto}
+
+/* Lot 122 : recherche « Que cherchez-vous ? » */
+.searchbar{padding:10px 16px 0}
+.searchbar>button{display:flex;align-items:center;gap:10px;width:100%;max-width:520px;min-height:50px;padding:10px 16px;border:2px solid #15803D;border-radius:14px;background:#fff;color:#111827;font:inherit;font-size:1.05rem;font-weight:600;text-align:left;cursor:pointer}
+.searchpanel{position:fixed;inset:0;z-index:1000;background:rgba(17,24,39,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto}
+.searchbox{background:#fff;color:#111827;width:100%;max-width:560px;min-height:100%;padding:14px 14px 40px;box-sizing:border-box}
+.searchhead{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.searchhead input{flex:1;min-width:0;min-height:50px;padding:10px 12px;font:inherit;font-size:1.1rem;border:2px solid #15803D;border-radius:12px;box-sizing:border-box;margin:0}
+.searchclose{min-height:50px;padding:0 14px;border-radius:12px;border:1px solid #9CA3AF;background:#F3F4F6;color:#111827;font:inherit;font-weight:600;cursor:pointer}
+.searchtitle{margin:12px 0 8px;font-weight:600;font-size:1rem}
+.searchbox ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.searchbox li button{display:flex;flex-direction:column;gap:3px;width:100%;min-height:60px;padding:12px 14px;border:1px solid #D1D5DB;border-radius:12px;background:#fff;color:#111827;font:inherit;text-align:left;cursor:pointer}
+.searchbox li button b{font-size:1.1rem}
+.searchbox li button small{color:#4B5563;font-size:.92rem}
+.content [data-search-focus]{outline:4px solid #F59E0B!important;outline-offset:3px;border-radius:8px;scroll-margin-top:140px}
+.content h2{scroll-margin-top:140px}
+.searchHint{position:fixed;left:12px;right:12px;top:72px;z-index:900;display:flex;align-items:center;gap:10px;max-width:520px;margin:0 auto;padding:12px 14px;border-radius:14px;background:#111827;color:#fff;font-size:1.05rem;font-weight:600}
+.searchHint span{flex:1}
+.searchHint button{min-width:44px;min-height:44px;border:0;border-radius:10px;background:#374151;color:#fff;font-size:1.1rem;cursor:pointer}
+.searchbox button.ghost{width:100%;min-height:50px;margin:0;border:1px solid #15803D;border-radius:12px;background:#F0FDF4;color:#14532D;font:inherit;font-size:1.05rem;font-weight:600;cursor:pointer}

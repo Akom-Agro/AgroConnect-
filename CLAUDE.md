@@ -901,3 +901,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - V4-47 (APPLIQUÉE) : quand une vente groupée passe « validé » (avec prix et kilos engagés), les comptes acheteurs reçoivent une notification dans la cloche, une seule fois par offre. La toucher ouvre « Ventes groupées » (bon secteur) sur l'offre.
 - Testé : transaction annulée (1 notification, pas de doublon à la revalidation, démonstration et offre sans prix ignorées ; photos visibles seulement par leur auteur et l'admin) ; navigateur à 360 et 390 px avec une fausse base. NON testé : téléphone, suppression réelle d'une photo d'annonce.
 - Limites : cloche seulement (ni SMS ni e-mail) ; les offres déjà validées avant ce lot ne notifient personne.
+
+## Lot duly-122 (23/12/2026) — Barre de recherche « Que cherchez-vous ? »
+- VALIDÉ (lot 121 fusionné le 23/12, PR 107) ; notification acheteur à essayer par le promoteur.
+- DEMANDE promoteur (23/12, 07:22) : retrouver facilement les onglets et les boutons, surtout sur téléphone et pour une mauvaise vue.
+- Fait : src/search.tsx, barre visible sur toutes les pages (connecté), grandes lignes, bouton « Dicter ». Une ligne touchée ouvre la page, l'onglet, et entoure en orange le titre ou le bouton. La recherche ne touche jamais un bouton d'action. Pour les outils d'un champ ou d'un troupeau : message « Touchez d'abord votre champ / troupeau », puis l'onglet s'ouvre. Résultats limités aux écrans autorisés pour le rôle. Liste fixe dans le code : aucune requête, rien d'enregistré.
+- Règle : tout nouvel écran, onglet ou bouton important doit être ajouté à la liste ENTRIES de src/search.tsx.
+- Testé : navigateur (fausse base) producteur PRO et non PRO, acheteur, ouvrier, super admin, à 320, 360, 390 et 980 px ; bouton Retour. NON testé : téléphone du promoteur, vraie dictée.
+- Limites : trouve des pages et des boutons, pas une offre ou un produit précis ; absente de la vitrine publique (non connectés).
