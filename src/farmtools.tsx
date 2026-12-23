@@ -1,6 +1,6 @@
 import { DictateButton } from './speak';
 import { peekFocus } from './notiflink';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { compressImage } from './photos';
 import { shopPlans, perPass, type ShopProduct, fertilizerPlan, perPlantPlan, plantsFromSpacing, gramsPerPlant, liquidPlan, weekOf, type FertNeed, type Compound, type LiquidUnit } from './agrocalc';
 import { RuleGovernance } from './rulegov';
@@ -34,12 +34,22 @@ const DemoBadge = ({ rule }: { rule: { status: string; is_demo: boolean } }) =>
 
 // ---------- Outils d'un champ ----------
 export function FieldTools({ db, field, role, go }: { db: DB; field: any; role: string; go: (s: any) => void }) {
-  const [tab, setTab] = useState<'journal' | 'calc' | 'conseils' | 'sante' | 'cycle' | 'couts' | 'equipe'>('journal');
+  // Onglet demandé par une notification ou par l'accueil (lot 131), sinon « Travaux ».
+  const [tab, setTab] = useState<'journal' | 'calc' | 'conseils' | 'sante' | 'cycle' | 'couts' | 'equipe'>(() => {
+    const wanted = peekFocus('field')?.tab;
+    return wanted === 'cycle' || wanted === 'equipe' ? wanted : 'journal';
+  });
+  // La barre d'onglets défile sur téléphone : garder l'onglet ouvert visible (sans déplacer la page).
+  const tabBar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = tabBar.current; const on = box?.querySelector<HTMLElement>('button.selected');
+    if (box && on) box.scrollLeft += on.getBoundingClientRect().left - box.getBoundingClientRect().left - 12;
+  }, [tab]);
   const canManageTeam = role === 'producteur' || role === 'admin' || role === 'super_admin';
   const tabs: [typeof tab, string][] = [['journal', '📒 Travaux'], ['calc', '🧮 Calculateurs'], ['conseils', '🌿 Conseils'], ['sante', '🩺 Santé'], ['cycle', '🌱 Cycle et récoltes'], ...(canManageTeam ? [['couts', '💰 Coûts et stock'] as [typeof tab, string]] : []), ...(canManageTeam ? [['equipe', '👥 Équipe'] as [typeof tab, string]] : [])];
-  return <section className="section">
+  return <section className="section" data-order={String(field.id).slice(0, 8)}>
     <div className="sectionhead"><h2>Outils du champ</h2></div>
-    <div className="toolstabs">
+    <div className="toolstabs" ref={tabBar}>
       {tabs.map(([k, l]) => <button key={k} className={tab === k ? 'selected' : ''} onClick={() => setTab(k)}>{l}</button>)}
     </div>
     {tab === 'journal' && <Journal db={db} field={field} canManage={canManageTeam} />}
@@ -196,7 +206,7 @@ function Journal({ db, field, canManage = false }: { db: DB; field: any; canMana
   const [busy, setBusy] = useState(false);
   const [picked, setPicked] = useState<PickedItem[]>([]);
   const { inputs, reload: reloadInputs } = useFarmInputs(db, field.farm_id);
-  const [f, setF] = useState({ wt: '', date: today(), dose: '', unit: 'kg', area: String(field.area_ha || ''), rec: '', notes: '' });
+  const [f, setF] = useState({ wt: '', date: today(), dose: '', unit: 'kg', area: String(field.area_ha || ''), rec: '', wait: '', notes: '' });
   async function load() {
     const [t, w] = await Promise.all([
       db.from('treatments').select('*, work_types(name)').eq('field_id', field.id).order('treatment_date', { ascending: false }).limit(50),
@@ -206,22 +216,26 @@ function Journal({ db, field, canManage = false }: { db: DB; field: any; canMana
   }
   useEffect(() => { load(); }, [field.id]);
   const wt = types.find(t => t.id === f.wt);
+  const addDays = (d: string, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
   async function save(e: React.FormEvent) {
     e.preventDefault(); setMsg('');
     if (!wt) { setMsg('Choisissez le travail réalisé.'); return; }
+    const isPhyto = !!wt.product_family && wt.product_family !== 'engrais';
+    const wait = isPhyto && f.wait !== '' ? Number(f.wait) : null;
+    if (wait !== null && (!Number.isInteger(wait) || wait < 0 || wait > 365)) { setMsg('Délai avant récolte : un nombre de jours entre 0 et 365.'); return; }
     setBusy(true);
     const { error } = await db.from('treatments').insert({
       field_id: field.id, type: treatmentTypeFor(wt), work_type_id: wt.id, treatment_date: f.date,
       product: picked.length ? itemsText(picked).slice(0, 200) : null, items: picked,
       dose_value: f.dose ? Number(f.dose) : null, dose_unit: f.dose ? f.unit : null,
       area_ha: f.area ? Number(f.area) : null, recurrence_days: f.rec ? Number(f.rec) : null, notes: f.notes || null,
+      ...(wait !== null ? { pre_harvest_until: addDays(f.date, wait) } : {}),
     });
     setBusy(false);
     if (error) { setMsg(error.message); return; }
-    setPicked([]); setF({ ...f, dose: '', notes: '' }); setMsg('Travail enregistré.'); load();
+    setPicked([]); setF({ ...f, dose: '', wait: '', notes: '' }); setMsg('Travail enregistré.'); load();
   }
   const blocked = rows.filter(r => r.pre_harvest_until && r.pre_harvest_until >= today()).sort((a, b) => b.pre_harvest_until.localeCompare(a.pre_harvest_until))[0];
-  const addDays = (d: string, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
   const upcoming = rows.filter(r => r.recurrence_days).map(r => ({ r, next: addDays(r.treatment_date, r.recurrence_days) })).filter(x => x.next >= today()).sort((a, b) => a.next.localeCompare(b.next))[0];
   return <>
     {blocked && <div className="notice">⏳ Ne pas récolter avant le <b>{fmt(blocked.pre_harvest_until)}</b> (délai avant récolte du dernier traitement).</div>}
@@ -235,6 +249,7 @@ function Journal({ db, field, canManage = false }: { db: DB; field: any; canMana
         {wt && <div className="gpsrow"><label>Quantité totale utilisée (facultatif)<input type="number" min="0" step="any" value={f.dose} onChange={e => setF({ ...f, dose: e.target.value })} /></label><label>Unité<select value={f.unit} onChange={e => setF({ ...f, unit: e.target.value })}><option>kg</option><option>g</option><option>L</option><option>mL</option><option>sacs</option></select></label></div>}
         <label>Surface concernée (ha)<input type="number" min="0" step="any" value={f.area} onChange={e => setF({ ...f, area: e.target.value })} /></label>
         {(wt?.recurring_hint || wt?.product_family) && <label>À répéter tous les … jours (facultatif)<input type="number" min="1" max="365" value={f.rec} onChange={e => setF({ ...f, rec: e.target.value })} placeholder="ex. 7" /></label>}
+        {!!wt?.product_family && wt.product_family !== 'engrais' && <label>Délai avant récolte, en jours (lu sur l’étiquette, facultatif)<input type="number" inputMode="numeric" min="0" max="365" step="1" value={f.wait} onChange={e => setF({ ...f, wait: e.target.value })} placeholder="ex. 14" /></label>}
         <label>Remarque<input value={f.notes} onChange={e => setF({ ...f, notes: e.target.value })} /></label>
         <DictateButton current={f.notes} max={300} onText={t => setF({ ...f, notes: t })} />
       </div>

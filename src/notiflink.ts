@@ -9,6 +9,8 @@ const ORDER = /^(?:Commande (?:du )?)?(boutique|marché|vente groupée) n° ([0-
 const ADMIN_TITLES = ['Reversement à effectuer', 'Litige à traiter', "Argent à rendre à l'acheteur"];
 const SELLER_TITLES = ['Commande payée : à expédier', 'Réception confirmée', 'Litige signalé', 'Commande remboursée', 'Reversement enregistré'];
 const TENDER_TITLES = ['Nouvelle proposition reçue', 'Proposition acceptée', 'Proposition refusée'];
+const WORKER_TASK_TITLES = ['Nouvelle tâche', 'Tâche modifiée', 'Tâche annulée'];
+const FIELD_WORK_TITLES = ['Attendez avant de récolter', 'Délai après traitement terminé', 'Travail à refaire'];
 
 export function notifTarget(n: { title: string; body: string | null }, isAdmin: boolean): NotifTarget | null {
   const title = plain(n.title);
@@ -16,6 +18,15 @@ export function notifTarget(n: { title: string; body: string | null }, isAdmin: 
   if (title === 'Candidature acceptée') return { screen: 'committee' };
   if (title === 'Candidature non retenue') return { screen: 'profile' };
   if (TENDER_TITLES.includes(title)) return { screen: 'tenders' };
+  // Alertes du quotidien (lot 131) : « Réf. xxxxxxxx. » est ajouté par le serveur à la toute fin du message.
+  const last = /Réf\. ([0-9a-f]{8})\.$/.exec(String(n.body || ''))?.[1];
+  if (title === "Appel d'offres pour vos cultures") return { screen: 'tenders', ref: last, sector: 'agriculture' };
+  if (title === "Appel d'offres pour votre élevage") return { screen: 'tenders', ref: last, sector: 'elevage' };
+  if (WORKER_TASK_TITLES.includes(title)) return { screen: 'tasks', ref: last };
+  if (title === 'Tâche terminée à vérifier' || title === 'Tâche en retard') return last ? { screen: 'field', tab: 'equipe', ref: last, sector: 'agriculture' } : { screen: 'farm' };
+  if (title === 'Récolte proche') return { screen: 'field', tab: 'cycle', ref: last, sector: 'agriculture' };
+  if (FIELD_WORK_TITLES.includes(title)) return { screen: 'field', tab: 'journal', ref: last, sector: 'agriculture' };
+  if (title.startsWith('Abonnement PRO')) return { screen: 'pro' };
   if (title.startsWith('Nouvelle vente groupée à acheter')) {
     const r = /Réf\. ([0-9a-f]{8})\.$/.exec(String(n.body || ''));
     return { screen: 'coop', tab: 'offres', ref: r?.[1], sector: title.endsWith('(élevage)') ? 'elevage' : 'agriculture' };

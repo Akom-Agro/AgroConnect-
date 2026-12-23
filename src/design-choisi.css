@@ -226,3 +226,12 @@ button.notif:last-child{border-bottom:0}
 body:has(.offlinecard) .netbar,body:has(.splashslow) .netbar{display:none}
 /* Bandeau de panne affiché : laisser de la place pour faire défiler le contenu au-dessus. */
 body:has(.netbar) .content{padding-bottom:180px}
+
+/* Lot 131 : accueil « À faire aujourd'hui » et cartes ouvertes depuis une notification. */
+.todaylist>div{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.todaylist>div>b{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.todaylist>div>button{min-height:44px;flex:0 0 auto}
+.todaylist>div.todaywarn{border-left:4px solid #F59E0B;padding-left:10px}
+.today{margin:16px 0}
+.section.notifFocus,.fieldcard.notifFocus{outline:3px solid #F59E0B;outline-offset:2px}
+[data-order]{scroll-margin-top:80px}
