@@ -316,7 +316,7 @@ function OrderList({ db, role, userId }: { db: DB; role: 'buyer' | 'partner' | '
   }, [db, role, userId]);
   useEffect(() => { load(); }, [load]);
   if (loading) return <div className="loading">Chargement…</div>;
-  if (!rows.length) return <div className="empty"><p>{role === 'buyer' ? 'Vous n\'avez pas encore passé de commande.' : 'Aucune commande pour le moment.'}</p></div>;
+  if (!rows.length) return <div className="empty"><p>{role === 'buyer' ? 'Vous n\'avez pas encore passé de commande.' : role === 'partner' ? 'Aucune commande payée pour le moment. Une commande apparaît ici après son paiement.' : 'Aucune commande pour le moment.'}</p></div>;
   return <div className="tenderlist">{rows.map(o => <OrderCard key={o.id} o={o} db={db} role={role} reload={load} />)}</div>;
 }
 

@@ -1051,3 +1051,13 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Testé : navigateur à 320, 360 et 980 px avec une fausse base (144 contrôles) ; anciens essais (lots 135, 137, 138, 139) repassés ; types : 19 anciennes erreurs, aucune nouvelle. NON testé : téléphone du promoteur, vrais appels / WhatsApp.
 - Limites : pas de messagerie dans l'application ; une plantation saisie par erreur ne se corrige pas à l'écran ; élevage : mise en relation seulement, pas de suivi de plantation.
 - Lot 139 : mis en ligne après un nouvel essai manuel dans Cloudflare (jeton de construction remplacé).
+
+## Lot duly-141 / V4-59 (23/12/2026) — Les numéros ne sont plus échangés entre acheteur et vendeur
+- DEMANDE promoteur (23/12, 21:57) : risque que le marché se fasse hors de la plateforme ; il faut un modérateur entre acheteur et producteur.
+- DÉCISION promoteur (23/12, 22:06) : l'argent des avances reste bloqué jusqu'à la livraison. Ordre : (a) masquage des numéros, (b) avances sur appels d'offres, (c) messagerie modérée.
+- Base (APPLIQUÉE, docs/migration_v4_59_masquage_numeros.sql) : vendeur et partenaire ne voient une commande (adresse, téléphone) qu'après paiement ; partage des numéros après acceptation arrêté (`tender_contacts()` ne renvoie plus rien) ; numéros camerounais, e-mails et liens WhatsApp / Telegram masqués à l'écriture dans les annonces, appels d'offres, propositions, ventes groupées et produits ; à l'acceptation, le super administrateur reçoit « Mise en relation à faire ».
+- Écrans : bloc « Mise en relation » sans partage ; le modérateur (administrateur) voit les noms et numéros des deux parties avec Appeler / WhatsApp ; case de partage retirée de la réponse ; textes de la vitrine sur la négociation directe retirés.
+- Juridique (version projet-2026-12-23b, à valider) : confidentialité et CGU section 6 (mise en relation, interdiction de contourner la plateforme).
+- Testé : transactions annulées en base (15 textes, droits de lecture, acceptation) ; navigateur à 320, 360 et 980 px avec une fausse base. NON testé : téléphone du promoteur.
+- Limites : le masquage ne voit pas un numéro écrit en lettres, découpé de façon inhabituelle ou placé sur une photo ; les textes déjà enregistrés avant le lot ne sont pas réécrits ; l'annuaire fournisseurs et la Communauté ne sont pas masqués ; un numéro déjà vu reste connu ; tant que la messagerie et l'avance sur appels d'offres ne sont pas construites, le modérateur fait le lien par téléphone.
+
