@@ -22,12 +22,14 @@ export function Cooperative({ db, profile, sector, setToast }: { db: DB; profile
   const [tab, setTab] = useState<'offres' | 'echanges' | 'cmd'>(() => (peekFocus('coop') ? 'cmd' : 'offres'));
   const [flash, setFlash] = useState('');
   useCoopReturn(db, (f) => { setTab('cmd'); setFlash(f); });
+  // Acheteur (particulier ou entreprise) : il achète les ventes groupées ; pas d'engagement ni d'échanges entre producteurs.
+  const buyer = profile.role === 'acheteur';
   return <>
-    <div className="pageintro"><div><span className="eyebrow">ENTRAIDE</span><h1>Coopérative</h1><p>Regroupez vos volumes pour vendre ensemble, et échangez conseils et questions avec les autres producteurs.</p></div></div>
+    <div className="pageintro"><div><span className="eyebrow">{buyer ? 'ACHAT EN GROS' : 'ENTRAIDE'}</span><h1>{buyer ? 'Ventes groupées' : 'Coopérative'}</h1><p>{buyer ? 'Plusieurs producteurs réunissent leurs récoltes : vous passez une seule commande.' : 'Regroupez vos volumes pour vendre ensemble, et échangez conseils et questions avec les autres producteurs.'}</p></div></div>
     <div className="toolstabs">
-      <button className={tab === 'offres' ? 'selected' : ''} onClick={() => setTab('offres')}>Ventes groupées</button>
-      <button className={tab === 'cmd' ? 'selected' : ''} onClick={() => setTab('cmd')}>Commandes groupées</button>
-      <button className={tab === 'echanges' ? 'selected' : ''} onClick={() => setTab('echanges')}>Échanges</button>
+      <button className={tab === 'offres' ? 'selected' : ''} onClick={() => setTab('offres')}>{buyer ? 'À acheter' : 'Ventes groupées'}</button>
+      <button className={tab === 'cmd' ? 'selected' : ''} onClick={() => setTab('cmd')}>{buyer ? 'Mes commandes' : 'Commandes groupées'}</button>
+      {!buyer && <button className={tab === 'echanges' ? 'selected' : ''} onClick={() => setTab('echanges')}>Échanges</button>}
     </div>
     {tab === 'offres' ? <CoopOffers db={db} profile={profile} sector={sector} setToast={setToast} onOrdered={() => { setFlash('Commande enregistrée. Payez l’avance ici avec « Payer l’avance » (réservation 24 h).'); setTab('cmd'); }} />
       : tab === 'cmd' ? <CoopOrders db={db} userId={profile.id} isAdmin={isAdminRole(profile.role)} flash={flash} />
@@ -70,6 +72,8 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
   const [commit, setCommit] = useState<{ offer: string; farm: string; volume: string } | null>(null);
   const canCreate = isAdminRole(profile.role) || (profile.role === 'producteur' && proActive(profile));
   const canCommit = profile.role === 'producteur' || isAdminRole(profile.role);
+  const buyer = profile.role === 'acheteur';
+  const [left, setLeft] = useState<Record<string, number>>({});
 
   async function load() {
     const [o, t, fa, it] = await Promise.all([
@@ -78,7 +82,17 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
       db.from('farms').select('id,name,owner_id').eq('owner_id', profile.id).order('created_at'),
       sector === 'agriculture' ? db.from('crops').select('id,name').eq('active', true).order('name') : db.from('livestock_types').select('id,name').eq('active', true).order('name'),
     ]);
-    setOffers(((o.data || []) as any[]).filter(x => (sector === 'agriculture' ? !!x.crop_id : !!x.livestock_type_id)));
+    const list = ((o.data || []) as any[]).filter(x => (sector === 'agriculture' ? !!x.crop_id : !!x.livestock_type_id));
+    // Kilos encore à vendre sur les offres validées (calculés par la base).
+    const rest = await Promise.all(list.filter(x => x.status === 'validé').map(async x => {
+      const { data } = await db.rpc('coop_kg_left', { p_offer: x.id });
+      return [x.id, data] as const;
+    }));
+    const lm: Record<string, number> = {};
+    rest.forEach(([id, v]) => { if (v !== null && v !== undefined) lm[id] = Math.max(0, Number(v)); });
+    setLeft(lm);
+    // L'acheteur voit d'abord ce qu'il peut acheter.
+    setOffers(buyer ? [...list].sort((a, b) => Number(b.status === 'validé') - Number(a.status === 'validé')) : list);
     const tt: Record<string, { kg: number; n: number }> = {};
     ((t.data || []) as any[]).forEach(r => { tt[r.offer_id] = { kg: Number(r.committed_kg) || 0, n: Number(r.producers) || 0 }; });
     setTotals(tt);
@@ -134,29 +148,37 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
 
   if (loading) return <div className="loading">Chargement…</div>;
   return <>
-    {canCreate ? <div className="quick" style={{ margin: '12px 0' }}><button className="primary" onClick={() => setOpen(true)} disabled={!farms.length}>＋ Créer une offre groupée</button>{!farms.length && <small className="muted">Créez d’abord une exploitation dans « Ma ferme ».</small>}</div>
+    {buyer ? <p className="muted">Les offres « À VENDRE » s’achètent en ligne. Les offres « EN PRÉPARATION » ne sont pas encore à vendre.</p>
+      : canCreate ? <div className="quick" style={{ margin: '12px 0' }}><button className="primary" onClick={() => setOpen(true)} disabled={!farms.length}>＋ Créer une offre groupée</button>{!farms.length && <small className="muted">Créez d’abord une exploitation dans « Ma ferme ».</small>}</div>
       : <p className="muted">La création d’une offre groupée est réservée aux producteurs PRO. Vous pouvez vous engager sur les offres ouvertes.</p>}
     {offers.length ? <div className="tenderlist">{offers.map(o => {
       const label = o.crops?.name || o.livestock_types?.name || '—';
       const t = totals[o.id] || { kg: 0, n: 0 };
       const target = Number(o.target_volume_kg) || 0;
       const pct = target > 0 ? Math.min(100, Math.round((t.kg / target) * 100)) : 0;
+      const soldOut = o.status === 'validé' && left[o.id] !== undefined && left[o.id] < 1;
+      const price = Number(o.price_per_kg) > 0 ? `${Number(o.price_per_kg).toLocaleString('fr-FR')} FCFA/kg` : '';
+      const badge = buyer && o.status === 'validé' ? (soldOut ? 'TOUT VENDU' : 'À VENDRE') : buyer && o.status === 'ouvert' ? 'EN PRÉPARATION' : o.status === 'ouvert' ? 'OUVERTE' : o.status.toUpperCase();
+      const green = buyer ? o.status === 'validé' && !soldOut : o.status === 'ouvert';
       return <div className="tender" key={o.id}><div className="cropicon"><ArtPic name={o.crops?.name || o.livestock_types?.name} livestock={!o.crops?.name && !!o.livestock_types?.name} /></div><div className="tendermain">
-        <span className={'badge ' + (o.status === 'ouvert' ? 'green' : '')}>{o.status === 'ouvert' ? 'OUVERTE' : o.status.toUpperCase()}</span>{o.is_demo && <span className="badge"> DÉMO</span>}
-        <h3>{label} • objectif {target.toLocaleString('fr-FR')} kg</h3>
-        <p>{o.price_per_kg ? `${Number(o.price_per_kg).toLocaleString('fr-FR')} FCFA/kg • ` : ''}{o.payment_terms || 'Conditions à préciser'}{o.harvest_date ? ` • récolte ${fmt(o.harvest_date)}` : ''}</p>{o.description && <p>{o.description}</p>}
-        <div style={{ background: 'var(--line)', borderRadius: 8, height: 10, overflow: 'hidden', margin: '8px 0 4px' }}><div style={{ width: pct + '%', height: '100%', background: 'var(--green2)' }} /></div>
-        <small className="muted">{t.kg.toLocaleString('fr-FR')} kg engagés sur {target.toLocaleString('fr-FR')} kg ({pct} %) • {t.n} engagement(s){mine[o.id] ? ` • dont vous : ${mine[o.id].toLocaleString('fr-FR')} kg` : ''}</small>
+        <span className={'badge ' + (green ? 'green' : '')}>{badge}</span>{o.is_demo && <span className="badge"> DÉMO</span>}
+        <h3>{label}{buyer && o.status === 'validé' ? '' : ` • objectif ${target.toLocaleString('fr-FR')} kg`}</h3>
+        <p>{price ? `${price} • ` : ''}{o.payment_terms || 'Conditions à préciser'}{o.harvest_date ? ` • récolte ${fmt(o.harvest_date)}` : ''}</p>{o.description && <p>{o.description}</p>}
+        {buyer && o.status === 'validé' ? <p><b>{soldOut ? 'Tout est vendu.' : left[o.id] !== undefined ? `${left[o.id].toLocaleString('fr-FR')} kg disponibles` : 'Disponible à l’achat'}</b></p> : <>
+          <div style={{ background: 'var(--line)', borderRadius: 8, height: 10, overflow: 'hidden', margin: '8px 0 4px' }}><div style={{ width: pct + '%', height: '100%', background: 'var(--green2)' }} /></div>
+          <small className="muted">{t.kg.toLocaleString('fr-FR')} kg {buyer ? 'réunis' : 'engagés'} sur {target.toLocaleString('fr-FR')} kg ({pct} %) • {t.n} engagement(s){mine[o.id] ? ` • dont vous : ${mine[o.id].toLocaleString('fr-FR')} kg` : ''}</small>
+        </>}
         <div className="quick" style={{ marginTop: 8 }}>
           {o.status === 'ouvert' && canCommit && farms.length > 0 && <button className="secondary" onClick={() => setCommit({ offer: o.id, farm: farms[0].id, volume: '' })}>S’engager</button>}
           {mine[o.id] > 0 && o.status === 'ouvert' && <button className="secondary" onClick={() => cancelMine(o.id)}>Retirer mon engagement</button>}
           {(ownsOffer(o) || isAdminRole(profile.role)) && o.status === 'ouvert' && <><button className="secondary" onClick={() => closeOffer(o.id, 'validé')}>Valider l’offre</button><button className="secondary" onClick={() => closeOffer(o.id, 'annulé')}>Annuler</button></>}
         </div>
         {(ownsOffer(o) || isAdminRole(profile.role)) && o.status !== 'annulé' && <Participants db={db} offerId={o.id} count={t.n} open={o.status === 'ouvert'} setToast={setToast} onChange={load} />}
-        {o.status === 'validé' && <CoopOrderBox db={db} offer={o} userId={profile.id} role={profile.role} mineOrCommitted={ownsOffer(o) || !(mine[o.id] === undefined || mine[o.id] === 0)} onOrdered={onOrdered} />}
+        {o.status === 'validé' && !price && <p className="muted">Prix non précisé : pas d’achat en ligne.</p>}
+        {o.status === 'validé' && !soldOut && <CoopOrderBox db={db} offer={o} userId={profile.id} role={profile.role} mineOrCommitted={ownsOffer(o) || !(mine[o.id] === undefined || mine[o.id] === 0)} onOrdered={onOrdered} />}
       </div></div>;
-    })}</div> : <div className="empty"><p>Aucune vente groupée pour le moment.</p></div>}
-    <p className="muted">Un engagement est une promesse de volume entre producteurs. Quand l’offre est validée, un acheteur peut la payer en ligne (onglet « Commandes groupées ») ; l’argent est ensuite partagé entre les producteurs engagés, après réception.</p>
+    })}</div> : <div className="empty"><p>Aucune vente groupée pour le moment.{buyer ? ' Vous pouvez publier un appel d’offres pour dire ce que vous cherchez.' : ''}</p></div>}
+    <p className="muted">{buyer ? 'Votre commande se suit et se paie dans l’onglet « Mes commandes ». Les producteurs sont payés après votre réception. Pour un produit absent d’ici, publiez un appel d’offres.' : 'Un engagement est une promesse de volume entre producteurs. Quand l’offre est validée, les acheteurs et les entreprises peuvent la payer en ligne (onglet « Commandes groupées ») ; l’argent est ensuite partagé entre les producteurs engagés, après réception.'}</p>
 
     {open && <div className="modal"><form className="modalcard" onSubmit={create}><div className="sectionhead"><h2>Créer une offre groupée</h2><button type="button" onClick={() => setOpen(false)}>✕</button></div>
       <label>Exploitation<select required value={f.farm} onChange={e => setF({ ...f, farm: e.target.value })}><option value="">Choisir…</option>{farms.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
