@@ -280,13 +280,13 @@ export function AppSearch({ ctx, onGo }: { ctx: SearchContext; onGo: (screen: st
     {open && <div className="searchpanel" role="dialog" aria-modal="true" aria-label="Rechercher dans l’application" onKeyDown={ev => { if (ev.key === 'Escape') close(); }}>
       <div className="searchbox">
         <div className="searchhead">
-          <input ref={input} type="search" value={query} maxLength={60} enterKeyHint="search" aria-label="Ce que vous cherchez" placeholder="Ex. : vendre, champ, avance" onChange={ev => setQuery(ev.target.value)} onKeyDown={ev => { if (ev.key === 'Enter' && results[0]) choose(results[0]); }} />
+          <input ref={input} type="search" value={query} maxLength={60} enterKeyHint="search" aria-label="Ce que vous cherchez" placeholder="Ex. : vendre" onChange={ev => setQuery(ev.target.value)} onKeyDown={ev => { if (ev.key === 'Enter' && results[0]) choose(results[0]); }} />
           <button type="button" className="searchclose" onClick={() => close()}>Fermer</button>
         </div>
         <DictateButton onText={t => setQuery(t.slice(0, 60))} />
         <p className="searchtitle" aria-live="polite">{query.trim() ? (results.length ? 'Touchez la bonne ligne :' : 'Rien trouvé. Essayez un autre mot : vendre, acheter, champ, commande, photo.') : 'Les plus utilisés :'}</p>
         <ul>
-          {results.map(e => <li key={e.label}><button type="button" onClick={() => choose(e)}><b>{e.label}</b><small>{e.where}</small></button></li>)}
+          {results.map(e => <li key={e.label}><button type="button" onClick={() => choose(e)}><b>{e.label}</b>{e.where !== e.label && <small>{e.where}</small>}</button></li>)}
         </ul>
       </div>
     </div>}

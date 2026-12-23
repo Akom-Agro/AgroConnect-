@@ -909,3 +909,7 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Règle : tout nouvel écran, onglet ou bouton important doit être ajouté à la liste ENTRIES de src/search.tsx.
 - Testé : navigateur (fausse base) producteur PRO et non PRO, acheteur, ouvrier, super admin, à 320, 360, 390 et 980 px ; bouton Retour. NON testé : téléphone du promoteur, vraie dictée.
 - Limites : trouve des pages et des boutons, pas une offre ou un produit précis ; absente de la vitrine publique (non connectés).
+
+## Lot duly-123 (23/12/2026) — Recherche : exemple lisible
+- VALIDÉ (capture du promoteur, 23/12, 07:49) : la barre de recherche du lot 122 (PR 108, fusionnée) s'ouvre sur son téléphone avec « Dicter » et « Les plus utilisés ». La saisie et la dictée ne sont pas encore observées.
+- CONSTAT (même capture) : l'exemple dans la case était coupé. Corrigé : « Ex. : vendre » ; la ligne « Accueil » n'est plus répétée deux fois.
