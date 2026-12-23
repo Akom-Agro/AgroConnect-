@@ -50,12 +50,12 @@ export function harvestOf(sector: string, target: any, forecasts: Forecast[]): s
   return sector === 'agriculture' && target.planting_date && cycle > 0 ? addDays(target.planting_date, cycle) : null;
 }
 
-export type ReplyValues = { target: string; volume: number; date: string | null; note: string | null };
+export type ReplyValues = { target: string; volume: number; date: string | null; note: string | null; share: boolean };
 
-export function ReplyForm({ tender, sector, label, fields, herds, forecasts, fmt, onClose, onSend, onAddField }: {
+export function ReplyForm({ tender, sector, label, fields, herds, forecasts, fmt, myPhone, onClose, onSend, onAddField }: {
   tender: Period & { crop_id: string | null; livestock_type_id: string | null; volume_kg: number };
   sector: string; label: string; fields: any[]; herds: any[]; forecasts: Forecast[];
-  fmt: (d: string | null) => string; onClose: () => void;
+  fmt: (d: string | null) => string; myPhone: string; onClose: () => void;
   onSend: (v: ReplyValues) => Promise<string | null>; onAddField: () => void;
 }) {
   const agri = sector === 'agriculture';
@@ -65,6 +65,7 @@ export function ReplyForm({ tender, sector, label, fields, herds, forecasts, fmt
   const [volume, setVolume] = useState('');
   const [date, setDate] = useState('');
   const [note, setNote] = useState('');
+  const [share, setShare] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const chosen = targets.find(x => x.id === target);
@@ -89,7 +90,7 @@ export function ReplyForm({ tender, sector, label, fields, herds, forecasts, fmt
     const warn = judge(date, tender) === 'early' ? '\n\nAttention : la récolte sera prête avant la période demandée.' : '';
     if (!window.confirm(`Envoyer cette proposition à l’acheteur ?\n\n${v.toLocaleString('fr-FR')} kg de ${label}\n${agri ? 'Champ' : 'Troupeau'} : ${chosen.name}${date ? `\nRécolte : ${fmt(date)}` : ''}${warn}`)) return;
     setBusy(true); setError('');
-    const failed = await onSend({ target, volume: v, date: date || null, note: note.trim() || null });
+    const failed = await onSend({ target, volume: v, date: date || null, note: note.trim() || null, share: share && !!myPhone.trim() });
     setBusy(false);
     if (failed) setError(failed);
   }
@@ -109,6 +110,8 @@ export function ReplyForm({ tender, sector, label, fields, herds, forecasts, fmt
       <label>Date de récolte estimée<input type="date" required={!!max} value={date} onChange={e => { setDate(e.target.value); setError(''); }} /></label>
       {date && date !== computed && <p><FitBadge date={date} tender={tender} /></p>}
       <label>Commentaire (facultatif)<textarea maxLength={1500} value={note} onChange={e => setNote(e.target.value)} /></label>
+      <label className="checkline"><input type="checkbox" checked={share && !!myPhone.trim()} disabled={!myPhone.trim()} onChange={e => setShare(e.target.checked)} /><span>Si l’acheteur accepte, lui montrer mon nom et mon numéro{myPhone.trim() ? ` (${myPhone.trim()})` : ''}</span></label>
+      {!myPhone.trim() && <p className="muted">Aucun numéro sur votre compte : ajoutez-le dans « Profil ».</p>}
       {error && <p className="notice" role="alert">{error}</p>}
       <button className="primary wide" disabled={busy || blocked}>{busy ? 'Envoi…' : 'Envoyer la proposition'}</button>
     </> : <>

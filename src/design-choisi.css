@@ -294,3 +294,25 @@ body:has(.netbar) .content{padding-bottom:180px}
 .notif .badge.fit{margin:2px 0 4px}
 .modalcard textarea{width:100%;box-sizing:border-box}
 @media(max-width:600px){.tender .notif .notificon{display:none}.tender .notif .quick .secondary{min-width:120px}}
+
+/* Lot 140 : mise en relation après acceptation, et coordonnées du compte */
+.afteraccept{margin-top:10px;padding:12px;border:1px solid var(--line);border-left:4px solid #15803d;border-radius:12px;background:#f7fbf8;font-size:14px;color:#111827;text-align:left;overflow-wrap:anywhere}
+.adminlist>div>.afteraccept{flex:1 1 100%;min-width:0;margin-top:4px}
+.afteraccept .aa-title{display:block;font-size:15px}
+.afteraccept>b.aa-title,.adminlist>div>.afteraccept>b.aa-title,.afteraccept p b{font-size:15px}
+.afteraccept p,.notif .afteraccept p{margin:6px 0;font-size:14px;color:#374151;line-height:1.45}
+.afteraccept label{display:block;font-size:13px;font-weight:700;color:#374151;margin:6px 0}
+.afteraccept input[type=date]{display:block;width:100%;max-width:260px;box-sizing:border-box;min-height:46px;margin-top:5px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:15px}
+.aa-actions{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.aa-actions>*{flex:1 1 130px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;box-sizing:border-box;max-width:260px}
+.aa-plant{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.contactform{align-items:stretch;margin:12px 0}
+.contactform .tendermain{min-width:0}
+.contactform .tendermain p{font-size:13px}
+.contactform label{display:block;font-size:13px;font-weight:700;color:#374151;margin:10px 0 0}
+.contactform input{display:block;width:100%;box-sizing:border-box;min-height:46px;margin-top:5px;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:16px}
+.contactform .primary{margin-top:12px;min-height:46px}
+.modalcard label.checkline{display:flex;flex-direction:row;flex-wrap:nowrap;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4}
+.modalcard label.checkline input{width:22px;height:22px;min-height:0;flex:0 0 22px;margin:0;padding:0}
+/* La liste des propositions prend toute la largeur de la carte sur téléphone (sans la marge de l'image). */
+@media(max-width:600px){.tender .tendermain>.notifications{margin-left:-56px}}
