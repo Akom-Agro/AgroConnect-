@@ -894,3 +894,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Base (APPLIQUÉE, docs/migration_v4_45_menage_photos_intrants.sql) : lecture admin du dépôt product-labels, sans quoi la suppression d'une photo ne supprime rien. Testé en transaction annulée.
 - Testé : navigateur à 360, 390 et 980 px avec une fausse base. NON testé : téléphone du promoteur, vraie suppression d'une photo d'intrant.
 - Reste : ancien fichier app-images/slots/crop-tomate-1798003104390.jpg (lot 119).
+
+## Lot duly-121 / V4-46 et V4-47 (23/12/2026) — Photos du marché réellement supprimables ; acheteurs prévenus d'une vente groupée
+- VALIDÉ (promoteur + vérifié en base, 23/12) : « Modifier » une fiche d'intrant (lot 120) ; les 2 fiches ont un téléphone. « Fonge ici » a encore « 4000 » dans « Unité de vente » (à déplacer dans le prix).
+- V4-46 (APPLIQUÉE) : le dépôt market-images n'avait pas de droit de lecture, donc la suppression d'une photo ne supprimait rien (même défaut que les lots 119 et 120). Aucun fichier orphelin en base au 23/12.
+- V4-47 (APPLIQUÉE) : quand une vente groupée passe « validé » (avec prix et kilos engagés), les comptes acheteurs reçoivent une notification dans la cloche, une seule fois par offre. La toucher ouvre « Ventes groupées » (bon secteur) sur l'offre.
+- Testé : transaction annulée (1 notification, pas de doublon à la revalidation, démonstration et offre sans prix ignorées ; photos visibles seulement par leur auteur et l'admin) ; navigateur à 360 et 390 px avec une fausse base. NON testé : téléphone, suppression réelle d'une photo d'annonce.
+- Limites : cloche seulement (ni SMS ni e-mail) ; les offres déjà validées avant ce lot ne notifient personne.
