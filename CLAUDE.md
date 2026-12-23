@@ -1014,3 +1014,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Testé : transactions annulées en base ; navigateur à 320, 360 et 980 px avec une fausse base (son simulé, horloge simulée) ; affichage de la notification par sw.js dans Chromium ; envoi serveur jusqu'à Google avec une fausse adresse (refusée puis supprimée) ; appels sans identité refusés (401).
 - NON testé : son réel, vibration et notification sur un vrai téléphone ; premier passage réel de 06 h.
 - Limites : un téléphone en économie de batterie peut retarder les notifications ; hors ligne, rien n'arrive ; l'exploitant ne reçoit pas cette sonnerie.
+
+## Lot duly-137 (23/12/2026) — « Écouter » et « Aide » dans la barre du haut
+- PR 121 et 122 (lots 135-136) fusionnées, construction réussie. Sonnerie et notification pas encore essayées sur téléphone.
+- CONSTAT (captures du promoteur, 19:43-19:44) : barre du menu au milieu de l'écran = Chrome montrait une image figée de la page (« Aperçu » dans la barre d'adresse), explication probable ; sur le site en marche (essai navigateur), la barre reste en bas. Aucun changement de code pour cela.
+- CONSTAT (mêmes captures) : les boutons ronds « Aide » et « Écouter » recouvraient « Voir » et le texte des tâches.
+- Corrigé : connecté, les deux boutons sont dans la barre du haut (toujours visible) ; la fenêtre d'aide a son bouton ✕ ; sous 360 px, seul le logo s'affiche. La page visiteur garde le bouton « Aide » flottant.
+- Base : réponse de l'aide sur la lecture à voix haute mise à jour (docs/migration_v4_55_aide_bouton_ecouter.sql, appliquée).
+- Testé : navigateur à 320, 360, 390 et 980 px avec une fausse base (producteur, ouvrier, acheteur, super admin, visiteur). NON testé : téléphone du promoteur.

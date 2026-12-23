@@ -1,4 +1,4 @@
-/* Assistant d'aide (lot 86) : bouton flottant à gauche (le bouton « Écouter » est à droite) + fenêtre en bas de l'écran. */
+/* Assistant d'aide (lot 86) : fenêtre en bas de l'écran. Bouton flottant pour les visiteurs seulement ; connecté, il est dans la barre du haut (lot 137). */
 .helpfab{position:fixed;left:10px;bottom:92px;z-index:41;display:flex;align-items:center;gap:4px;border:0;border-radius:999px;padding:8px 13px;background:#fff;color:#15803D;border:2px solid #15803D;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
 .helpfab span{font-size:13px}
 .helppanel{position:fixed;left:8px;right:8px;bottom:140px;max-width:420px;max-height:min(70vh,520px);z-index:42;display:flex;flex-direction:column;background:#fff;border:1px solid #cfe3d6;border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.28);overflow:hidden}
@@ -27,3 +27,16 @@
   button.helpfab span,button.pagereader span{display:none}
   button.helpfab,button.pagereader{width:42px;height:42px;padding:0;justify-content:center;font-size:18px;opacity:.85;bottom:84px}
 }
+
+/* Lot 137 : une fois connecté, « Écouter » et « Aide » sont dans la barre du haut : plus aucun bouton ne flotte sur la page.
+   La page visiteur (sans barre du haut) garde le bouton « Aide » flottant. */
+.topactions .pagereader,.topactions .helpbtn{position:static;flex:0 0 40px;width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:18px;line-height:1;opacity:1;box-shadow:none;cursor:pointer}
+.topactions .pagereader span{display:none}
+.topactions .helpbtn{background:#fff;border:2px solid #15803D;color:#15803D}
+body:has(.topactions) .helpfab{display:none}
+.helphead{position:relative;padding-right:56px}
+.helpclose{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer}
+@media(min-width:900px){body:has(.topactions) .helppanel{bottom:20px}}
+@media(max-width:400px){.topbar{padding-left:10px;padding-right:10px}.topactions{gap:5px}.mobilebrand{min-width:0;gap:6px}.mobilebrand b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:359px){.topbar .mobilebrand b{display:none}}
+

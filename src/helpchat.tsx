@@ -46,6 +46,9 @@ export function isCourtesy(q: string): boolean {
   return n.length <= 60 && /\b(merci|ok|okay|d accord|daccord|parfait|super|bravo|genial|compris|entendu|cool|au revoir|bye|bonne journee|bonne soiree|a bientot)\b/.test(n);
 }
 
+// Lot 137 : une fois connecté, le bouton d'aide est dans la barre du haut ; il ouvre cette fenêtre par cet évènement.
+export const HELP_TOGGLE = 'duly-help';
+
 export function HelpChat({ db }: { db: any }) {
   const [open, setOpen] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -55,6 +58,12 @@ export function HelpChat({ db }: { db: any }) {
   const [busy, setBusy] = useState(false);
   const loaded = useRef(false);
   const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const toggle = () => setOpen(o => !o);
+    window.addEventListener(HELP_TOGGLE, toggle);
+    return () => window.removeEventListener(HELP_TOGGLE, toggle);
+  }, []);
 
   useEffect(() => {
     if (!db) return;
@@ -119,7 +128,7 @@ export function HelpChat({ db }: { db: any }) {
   return <>
     <button type="button" className="helpfab" onClick={() => setOpen(o => !o)} aria-label={open ? 'Fermer l\'aide' : 'Ouvrir l\'aide'} aria-expanded={open}>{open ? '✕' : '💬'}<span>{open ? 'Fermer' : 'Aide'}</span></button>
     {open && <div className="helppanel" role="dialog" aria-label="Assistant d'aide">
-      <div className="helphead"><b>Assistant DulyAgrivia</b><small>Réponses automatiques aux questions courantes</small></div>
+      <div className="helphead"><b>Assistant DulyAgrivia</b><small>Réponses automatiques aux questions courantes</small><button type="button" className="helpclose" aria-label="Fermer l’aide" onClick={() => setOpen(false)}>✕</button></div>
       <div className="helpbody">
         {msgs.length === 0 && <div className="helpmsg bot">
           <p>Bonjour ! Je réponds aux questions sur le compte, la ferme, la vente, les paiements et la sécurité. Écrivez votre question ou touchez une suggestion.</p>
