@@ -955,31 +955,63 @@ function AdminMonetization(){
 }
 function AdminInputProducts(){
  const [rows,setRows]=useState<any[]>([]);const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);const [msg,setMsg]=useState('');
- const [form,setForm]=useState({sector:'agriculture' as Sector,category:'',name:'',supplier_name:'',price_note:'',region:'',description:'',price_fcfa:'',sale_unit:'',phone:''});const [pfiles,setPfiles]=useState<File[]>([]);
+ const vide={sector:'agriculture' as Sector,category:'',name:'',supplier_name:'',price_note:'',region:'',description:'',price_fcfa:'',sale_unit:'',phone:''};
+ const [form,setForm]=useState(vide);const [pfiles,setPfiles]=useState<File[]>([]);
+ // Fiche en cours de modification (null = ajout) ; kept = photos conservées ; phoneRead = numéro actuel bien lu.
+ const [edit,setEdit]=useState<any>(null);const [kept,setKept]=useState<string[]>([]);const [phoneRead,setPhoneRead]=useState(true);const [fileKey,setFileKey]=useState(0);
+ const formRef=React.useRef<HTMLFormElement>(null);
+ function reset(){setEdit(null);setForm(vide);setKept([]);setPfiles([]);setPhoneRead(true);setFileKey(k=>k+1)}
+ async function startEdit(r:any){if(!supabase||busy)return;setMsg('');
+  const c=await supabase.from('input_product_contacts').select('phone').eq('product_id',r.id).maybeSingle();
+  setEdit(r);setKept(r.photo_paths||[]);setPfiles([]);setFileKey(k=>k+1);setPhoneRead(!c.error);
+  setForm({sector:r.sector,category:r.category||'',name:r.name||'',supplier_name:r.supplier_name||'',price_note:r.price_note||'',region:r.region||'',description:r.description||'',price_fcfa:r.price_fcfa==null?'':String(r.price_fcfa),sale_unit:r.sale_unit||'',phone:(c.data as any)?.phone||''});
+  setTimeout(()=>formRef.current?.scrollIntoView({behavior:'smooth',block:'start'}),50);
+ }
  async function load(){if(!supabase)return;setLoading(true);const {data}=await supabase.from('input_products').select('*').order('created_at',{ascending:false});setRows((data||[]) as any[]);setLoading(false)}
  useEffect(()=>{load()},[]);
- async function add(e:React.FormEvent){e.preventDefault();if(!supabase)return;setBusy(true);setMsg('');
+ function controle():string{
+  if(!form.category.trim()||!form.name.trim())return 'La catégorie et le nom sont obligatoires.';
+  const tel=form.phone.trim();if(tel&&!/^\+?[0-9 ().-]{6,30}$/.test(tel))return 'Téléphone invalide : 6 à 30 caractères, chiffres et espaces.';
+  if(/^[\d\s.,]+(f|fcfa)?$/i.test(form.sale_unit.trim()))return 'La case « Unité de vente » attend une unité (sac, litre…). Le prix va dans « Prix (FCFA) ».';
+  if(form.price_fcfa!==''&&!(Number(form.price_fcfa)>=0))return 'Prix invalide.';
+  if(kept.length+pfiles.length>4)return 'Quatre photos au maximum : retirez-en avant d’en ajouter.';
+  return '';
+ }
+ async function save(e:React.FormEvent){e.preventDefault();if(!supabase||busy)return;const refus=controle();if(refus){setMsg(refus);return}setBusy(true);setMsg('');
   const paths:string[]=[];
-  try{for(const f of pfiles.slice(0,4)){const blob=await compressImage(f,1280,0.82);const path=`intrants/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;const up=await supabase.storage.from('product-labels').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw new Error(up.error.message);paths.push(path)}}catch(err:any){setBusy(false);setMsg('Photo non envoyée : '+err.message);return}
-  const {price_fcfa,sale_unit,phone,...rest}=form;const ins=await supabase.from('input_products').insert({...rest,price_fcfa:price_fcfa===''?null:Number(price_fcfa),sale_unit:sale_unit.trim()||null,photo_paths:paths,active:true}).select('id').single();let error:any=ins.error;if(!error&&phone.trim()&&ins.data?.id){const c=await supabase.from('input_product_contacts').insert({product_id:ins.data.id,phone:phone.trim().slice(0,30)});if(c.error)error={message:'Fiche enregistrée, mais téléphone refusé : '+c.error.message}}setBusy(false);
-  if(error)setMsg(error.message);else{setForm({sector:'agriculture',category:'',name:'',supplier_name:'',price_note:'',region:'',description:'',price_fcfa:'',sale_unit:'',phone:''});setPfiles([]);load()}
+  try{for(const f of pfiles.slice(0,4)){const blob=await compressImage(f,1280,0.82);const path=`intrants/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;const up=await supabase.storage.from('product-labels').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw new Error(up.error.message);paths.push(path)}}catch(err:any){if(paths.length)await supabase.storage.from('product-labels').remove(paths);setBusy(false);setMsg('Photo non envoyée : '+err.message);return}
+  const {price_fcfa,sale_unit,phone,...rest}=form;const tel=phone.trim();
+  const champs={...rest,category:rest.category.trim(),name:rest.name.trim(),price_fcfa:price_fcfa===''?null:Number(price_fcfa),sale_unit:sale_unit.trim()||null,photo_paths:[...kept,...paths]};
+  const res=edit?await supabase.from('input_products').update(champs).eq('id',edit.id).select('id'):await supabase.from('input_products').insert({...champs,active:true}).select('id');
+  const id=(res.data as any[])?.[0]?.id;
+  if(res.error||!id){if(paths.length)await supabase.storage.from('product-labels').remove(paths);setBusy(false);setMsg(res.error?res.error.message:'Enregistrement refusé : rien n’a été modifié.');return}
+  let telErr='';
+  if(tel){const c=await supabase.from('input_product_contacts').upsert({product_id:id,phone:tel,updated_at:new Date().toISOString()});if(c.error)telErr=c.error.message}
+  else if(edit&&phoneRead){const c=await supabase.from('input_product_contacts').delete().eq('product_id',id);if(c.error)telErr=c.error.message}
+  const retirees=edit?((edit.photo_paths||[]) as string[]).filter(x=>!kept.includes(x)):[];
+  if(retirees.length)await supabase.storage.from('product-labels').remove(retirees);
+  const fait=edit?`Fiche « ${champs.name} » mise à jour.`:`Fiche « ${champs.name} » ajoutée.`;
+  setBusy(false);reset();setMsg(telErr?`${fait} Mais le téléphone n’a pas été enregistré : ${telErr}`:fait);load();
  }
  async function toggle(id:string,active:boolean){if(!supabase)return;await supabase.from('input_products').update({active:!active}).eq('id',id);load()}
  return <Section title="Intrants — ajout et gestion">
-  <form className="tender" onSubmit={add}><div className="tendermain" style={{display:'grid',gap:10}}>
+  <form ref={formRef} className="tender" onSubmit={save} style={{scrollMarginTop:80}}><div className="tendermain" style={{display:'grid',gridTemplateColumns:'minmax(0,1fr)',gap:10,minWidth:0}}>
+   {edit&&<div className="notice">Modification de la fiche « {edit.name} »</div>}
    <label>Secteur<select value={form.sector} onChange={e=>setForm({...form,sector:e.target.value as Sector})}><option value="agriculture">Agriculture</option><option value="elevage">Élevage</option></select></label>
    <label>Catégorie *<input required placeholder="Ex : Phytosanitaire, Semence, Engrais…" value={form.category} onChange={e=>setForm({...form,category:e.target.value})}/></label>
    <label>Nom du produit *<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label>
    <label>Caractéristiques<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Composition, usage, précautions…"/></label>
    <label>Fournisseur<input value={form.supplier_name} onChange={e=>setForm({...form,supplier_name:e.target.value})}/></label>
    <label>Téléphone du fournisseur (visible seulement des inscrits)<input type="tel" maxLength={30} value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="Ex : 6 70 00 00 00"/></label>
-   <div className="gpsrow"><label>Prix (FCFA)<input type="number" min="0" step="any" value={form.price_fcfa} onChange={e=>setForm({...form,price_fcfa:e.target.value})}/></label><label>Par (sac, litre, pièce…)<input maxLength={40} value={form.sale_unit} onChange={e=>setForm({...form,sale_unit:e.target.value})}/></label></div>
-   <label>Photos du produit (jusqu’à 4)<input type="file" accept="image/*" multiple onChange={e=>setPfiles(Array.from(e.target.files||[]).slice(0,4))}/></label>
+   <div className="gpsrow"><label>Prix (FCFA)<input type="number" min="0" step="any" value={form.price_fcfa} onChange={e=>setForm({...form,price_fcfa:e.target.value})}/></label><label>Unité de vente<input maxLength={40} placeholder="Ex : sac, litre, pièce" value={form.sale_unit} onChange={e=>setForm({...form,sale_unit:e.target.value})}/></label></div>
+   {!phoneRead&&<small className="muted">Le numéro actuel n’a pas pu être lu : il ne sera pas effacé.</small>}
+   {kept.length>0&&<div className="row" style={{flexWrap:'wrap',gap:10}}>{kept.map(ph=><div key={ph} style={{display:'grid',gap:4,justifyItems:'center'}}>{supabase&&<img alt="Photo du produit" src={supabase.storage.from('product-labels').getPublicUrl(ph).data.publicUrl} style={{width:72,height:72,objectFit:'cover',borderRadius:10}}/>}<button type="button" className="secondary" onClick={()=>setKept(kept.filter(x=>x!==ph))}>Retirer</button></div>)}</div>}
+   <label>Photos du produit (jusqu’à 4)<input key={fileKey} type="file" accept="image/*" multiple style={{maxWidth:'100%',minWidth:0}} onChange={e=>setPfiles(Array.from(e.target.files||[]).slice(0,4))}/></label>
    <label>Indication de prix<input value={form.price_note} onChange={e=>setForm({...form,price_note:e.target.value})} placeholder="Ex : à partir de 2 500 FCFA"/></label>
    <label>Zone<input value={form.region} onChange={e=>setForm({...form,region:e.target.value})}/></label>
-  </div><button className="primary" disabled={busy}>{busy?'Ajout…':'＋ Ajouter cet intrant'}</button></form>
+  </div><button className="primary" disabled={busy}>{busy?'Enregistrement…':edit?'Enregistrer les modifications':'＋ Ajouter cet intrant'}</button>{edit&&<button type="button" className="secondary" disabled={busy} onClick={()=>{reset();setMsg('')}}>Annuler</button>}</form>
   {msg&&<div className="notice">{msg}</div>}
-  {loading?<Loading/>:<div className="adminlist" style={{marginTop:12}}>{rows.map((r:any)=><div key={r.id}><b>{r.name} <span className="muted">({r.category} • {r.sector})</span></b><span className="row"><span className={'badge '+(r.active?'green':'')}>{r.active?'ACTIF':'MASQUÉ'}</span> <button className="secondary" onClick={()=>toggle(r.id,r.active)}>{r.active?'Masquer':'Réactiver'}</button></span></div>)}</div>}
+  {loading?<Loading/>:<div className="adminlist" style={{marginTop:12}}>{rows.map((r:any)=><div key={r.id}><b style={{flex:'1 1 100%',cursor:'pointer'}} onClick={()=>startEdit(r)}>{r.name} <span className="muted">({r.category} • {r.sector})</span></b><span className="row"><button className="secondary" onClick={()=>startEdit(r)}>Modifier</button> <span className={'badge '+(r.active?'green':'')}>{r.active?'ACTIF':'MASQUÉ'}</span> <button className="secondary" onClick={()=>toggle(r.id,r.active)}>{r.active?'Masquer':'Réactiver'}</button></span></div>)}</div>}
  </Section>;
 }
 function AdminMarketModeration(){

@@ -885,3 +885,12 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CORRIGÉ 3 : les produits d'un partenaire refusé ou suspendu restaient affichés (la commande était déjà refusée par le serveur). Fonction shop_valid_partners() (identifiants des partenaires validés).
 - À purger avant l'ouverture : les demandes PRO manuelles d'essai (payment_intents « non_configure »).
 - Testé : navigateur à 360 et 390 px avec une fausse base ; build OK. NON testé : téléphone du promoteur, suppression réelle d'un fichier après V4-44.
+
+## Lot duly-120 / V4-45 (23/12/2026) — Modifier une fiche d'intrant (annuaire)
+- VALIDÉ (capture du promoteur, 06:39 + journaux) : liste des demandes manuelles affichée (lot 119) ; « Rétablir » supprime bien le fichier (photo ananas 06:37-06:38).
+- Avec l'accord du promoteur (06:41) : les 42 anciennes demandes PRO manuelles d'essai sont passées « failed » (rejetées, historique conservé) ; aucun PRO ni fait CFE modifié (essai annulé avant).
+- CONSTAT (06:54) : aucune fiche d'intrant ne pouvait être modifiée (ajout et masquage seulement), alors que je lui avais demandé d'y ajouter un téléphone.
+- Ajout : bouton « Modifier » (ou toucher le nom) : le formulaire se remplit, « Enregistrer les modifications » / « Annuler » ; photos retirables ; téléphone modifiable ou effaçable ; « Unité de vente » refuse un nombre seul (« 4000 » avait été saisi à la place du prix).
+- Base (APPLIQUÉE, docs/migration_v4_45_menage_photos_intrants.sql) : lecture admin du dépôt product-labels, sans quoi la suppression d'une photo ne supprime rien. Testé en transaction annulée.
+- Testé : navigateur à 360, 390 et 980 px avec une fausse base. NON testé : téléphone du promoteur, vraie suppression d'une photo d'intrant.
+- Reste : ancien fichier app-images/slots/crop-tomate-1798003104390.jpg (lot 119).
