@@ -64,7 +64,7 @@ export function ListenButton({ text, label = 'Écouter' }: { text: string; label
   </span>;
 }
 
-// Bouton flottant : lit le contenu de l'écran affiché (zone .content).
+// Bouton de la barre du haut (lot 137) : lit le contenu de l’écran affiché (zone .content).
 export function PageReader({ screen }: { screen: string }) {
   const [on, setOn] = useState(false);
   const first = useRef(true);
