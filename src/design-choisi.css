@@ -273,3 +273,14 @@ body:has(.netbar) .content{padding-bottom:180px}
 .quickdays{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .quickdays button{flex:1 1 88px;min-height:42px;border:1px solid #d1d5db;background:#fff;color:#111827;border-radius:10px;font:inherit;cursor:pointer}
 .quickdays button.selected{background:#15803d;border-color:#15803d;color:#fff}
+
+/* ===== Lot 138 : filtres du Marché et zone de production ===== */
+.mfilters{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.mfilters .searchrow{margin:0}
+.mfilters .search{flex:1 1 100%;max-width:none;min-width:0}
+.mfilters-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.mfilters-panel label{margin-bottom:8px}
+.mfilters-result{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.zone{margin:0 0 4px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+/* Les fenêtres de saisie passent au-dessus de la barre du bas : sinon elle cachait le bouton d'enregistrement. */
+.modal{z-index:45}

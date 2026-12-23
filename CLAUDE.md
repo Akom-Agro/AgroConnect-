@@ -1022,3 +1022,12 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Corrigé : connecté, les deux boutons sont dans la barre du haut (toujours visible) ; la fenêtre d'aide a son bouton ✕ ; sous 360 px, seul le logo s'affiche. La page visiteur garde le bouton « Aide » flottant.
 - Base : réponse de l'aide sur la lecture à voix haute mise à jour (docs/migration_v4_55_aide_bouton_ecouter.sql, appliquée).
 - Testé : navigateur à 320, 360, 390 et 980 px avec une fausse base (producteur, ouvrier, acheteur, super admin, visiteur). NON testé : téléphone du promoteur.
+
+## Lot duly-138 / V4-56 (23/12/2026) — Marché : zone de production et filtres
+- « Continué » du promoteur : secteur choisi d'après le cahier des charges §7 et §14 (filtres du marché, zone de production), qui n'étaient pas faits (recherche par nom de culture seulement).
+- Base (APPLIQUÉE, docs/migration_v4_56_zone_offres_marche.sql) : market_listings.region (liste fixe) et locality (60 caractères). Saisie par le vendeur, aucune position GPS. Essai annulé conforme : région hors liste et ville trop longue refusées ; modifiable en brouillon, figée après soumission.
+- Écrans (src/marketfilters.tsx) : recherche (produit ou ville, sans tenir compte des accents), filtres zone / quantité minimale / date / statut, zone sur les cartes, la vitrine et la modération.
+- Ajout : « Modifier » une offre en brouillon ou « modification demandée » (avant, le vendeur ne pouvait qu'ajouter des photos).
+- Corrigé : la barre du bas recouvrait le bas de toutes les fenêtres de saisie ; erreur du serveur cachée derrière la fenêtre de publication ; lecture impossible affichée comme « aucune offre ».
+- Testé : navigateur à 320, 360 et 980 px avec une fausse base ; recherche du site. NON testé : téléphone du promoteur, vraie publication avec photos.
+- Limites : pas de filtre par distance ; les offres sans zone n'apparaissent pas quand une zone est choisie ; la quantité filtrée est la quantité annoncée.
