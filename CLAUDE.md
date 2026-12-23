@@ -864,3 +864,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Écran : onglet « Ventes groupées » pour l'acheteur (« À acheter » / « Mes commandes », sans engagement ni échanges), « À vendre » avec kilos disponibles, « Tout vendu », « En préparation » ; raccourci sur son accueil.
 - Testé : application entière à 360 et 390 px avec un compte acheteur simulé (commande, message de paiement, retour) ; NON testé : téléphone du promoteur, paiement réel.
 - Limites : paiement toujours réservé au super administrateur tant que live_enabled=false ; la vitrine publique (non connectés) montre seulement les offres « ouvert » ; pas de notification aux acheteurs quand une offre est mise en vente.
+
+## Lot duly-117 / V4-43 (23/12/2026) — Les visiteurs voient les ventes groupées « À vendre »
+- DÉCISION promoteur (23/12, 04:07) : oui, les personnes sans compte voient aussi les offres à vendre (statut validé).
+- Base (APPLIQUÉE, docs/migration_v4_43_vitrine_ventes_a_vendre.sql) : lecture anonyme des offres « validé » sauf démonstration et description commençant par [TEST] ; fonction coop_available_public() (kilos restants seulement). Testé en transaction annulée : offre de test cachée, offre réelle visible (96 kg), engagements et commandes illisibles, modification et commande refusées.
+- Conseiller de sécurité : nouvelle alerte attendue (fonction SECURITY DEFINER appelable sans compte, ne renvoie que des totaux).
+- Vitrine : carte « À VENDRE » (kilos, prix, « Créer un compte pour acheter ») ; épuisées ou sans prix = masquées. Sur téléphone, les boutons des cartes passent sous le texte (design-choisi.css).
+- Testé : navigateur à 360, 390 et 980 px avec une fausse base. NON testé : téléphone du promoteur. L'offre [TEST] 4552c981 reste en base (à purger avant l'ouverture) : aucune vente réelle n'apparaît donc pour l'instant.
