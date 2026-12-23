@@ -219,3 +219,8 @@ button.notif:last-child{border-bottom:0}
 /* Textes saisis par les utilisateurs : un mot très long passe à la ligne au lieu de sortir de l'écran. */
 .content,.modal,.toast{overflow-wrap:break-word}
 .content h1,.content h2,.content h3,.content p,.content li,.content small,.content b,.content .muted{overflow-wrap:anywhere}
+
+/* Démarrage sans réseau : bouton sur l'écran d'attente ; pas de bandeau en double sur l'écran « Pas de connexion » */
+.splashslow{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.splashslow button{min-height:48px;padding:10px 26px;border:0;border-radius:12px;background:#fff;color:#14532d;font-weight:700;font-size:16px}
+body:has(.offlinecard) .netbar,body:has(.splashslow) .netbar{display:none}

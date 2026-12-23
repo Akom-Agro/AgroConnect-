@@ -32,6 +32,8 @@ import { MarketOrderBox, MarketOrders, useMarketReturn } from './marketorders';
 import { ListenButton, PageReader, DictateButton } from './speak';
 import { UpdateBanner } from './update';
 import { NetworkBanner } from './neterror';
+import { Splash, OfflineScreen } from './offline';
+import { siteReachable } from './netcheck';
 import { installAntiDoubleSubmit } from './antidouble';
 import { AppSearch } from './search';
 import { MIN_PHOTOS, MAX_PHOTOS, photoUrl, uploadListingPhotos, loadPhotosByListing, compressImage } from './photos';
@@ -96,6 +98,9 @@ function App(){
  const [profile,setProfile]=useState<Profile|null>(null);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
+ // Panne au démarrage : session à renouveler sans réseau, ou profil non chargé.
+ const [bootFail,setBootFail]=useState(false);
+ const [profileFail,setProfileFail]=useState<''|'network'|'server'|'missing'>('');
  const [recovery,setRecovery]=useState(false);
  // Navigation mémorisée : sur Android, l'appli Appareil photo peut recharger la page ; on revient alors au même écran et au même champ.
  const savedNav=useMemo<any>(()=>{try{const raw=sessionStorage.getItem('duly_nav');return raw?JSON.parse(raw):{}}catch{return {}}},[]);
@@ -110,26 +115,44 @@ function App(){
 
  useEffect(()=>{
    if(!supabase){setLoading(false);return;}
-   supabase.auth.getSession().then(({data})=>{setSession(data.session); if(!data.session) setLoading(false);});
+   void readSession();
    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,s)=>{
      if(event==='PASSWORD_RECOVERY')setRecovery(true);
      setSession(s);
    });
    return ()=>subscription.unsubscribe();
  },[]);
- useEffect(()=>{ if(session?.user) loadProfile(session.user); else setProfile(null); },[session]);
+ useEffect(()=>{ if(session?.user) void loadProfile(session.user); else {setProfile(null);setProfileFail('');setError('');} },[session]);
+ async function readSession(){
+   if(!supabase)return;
+   const {data,error}=await supabase.auth.getSession();
+   // Sans réseau, le renouvellement de la session échoue : la session reste enregistrée, on propose de réessayer
+   // au lieu d'afficher la page des visiteurs comme si la personne était déconnectée.
+   if(!data.session && error?.name==='AuthRetryableFetchError'){setBootFail(true);setLoading(false);return;}
+   setBootFail(false);setSession(data.session);
+   if(!data.session) setLoading(false);
+ }
  async function loadProfile(user:User){
    if(!supabase)return;
-   const {data,error}=await supabase.from('profiles').select('*').eq('id',user.id).single();
-   if(error){setError(error.message);setLoading(false);return;}
-   setProfile(data as Profile);setLoading(false);
+   const {data,error,status}=await supabase.from('profiles').select('*').eq('id',user.id).single();
+   if(error){
+     // PGRST116 = aucune ligne : seul ce cas relève de l'administrateur.
+     setProfileFail(error.code==='PGRST116'?'missing':status===0?'network':'server');
+     setError(error.message);setLoading(false);return;
+   }
+   setProfileFail('');setError('');setProfile(data as Profile);setLoading(false);
  }
  async function signOut(){await supabase?.auth.signOut();setScreen('home');setSelectedField(null);setSelectedHerd(null);try{sessionStorage.removeItem('duly_nav')}catch{}}
  // Change de secteur : on quitte tout écran qui n'a de sens que dans l'autre secteur.
  function changeSector(s:Sector){setSector(s);setScreen(cur=>sectorOnlyScreens.includes(cur)?'home':cur)}
  if(!supabase) return <ConfigScreen/>;
  if(loading) return <Splash/>;
+ // Rechargement quand le site répond : la bibliothèque de connexion garde l'échec en mémoire pendant une minute.
+ if(bootFail && !session) return <OfflineScreen network onRetry={async()=>{if(await siteReachable())window.location.reload()}}/>;
  if(recovery) return <UpdatePassword onDone={()=>{setRecovery(false);signOut();}}/>;
+ // Profil pas encore arrivé (juste après la connexion) ou en échec à cause du réseau.
+ if(session && !profile && !profileFail) return <Splash/>;
+ if(session && !profile && profileFail!=='missing') return <OfflineScreen network={profileFail==='network'} detail={error} onRetry={()=>loadProfile(session.user)} signOut={signOut}/>;
  if(adminMode){
    if(!session) return <AdminLogin/>;
    if(!profile || !isAdminRole(profile.role)) return <AdminDenied error={error} signOut={signOut}/>;
@@ -145,7 +168,6 @@ function ForcePassword({onDone,signOut}:{onDone:()=>void;signOut:()=>void}){
  const [p1,setP1]=useState('');const [p2,setP2]=useState('');const [msg,setMsg]=useState('');const [busy,setBusy]=useState(false);
  async function save(e:React.FormEvent){e.preventDefault();setMsg('');if(p1.length<8){setMsg('Au moins 8 caractères.');return}if(p1!==p2){setMsg('Les deux mots de passe ne sont pas identiques.');return}if(!supabase)return;setBusy(true);const {error}=await supabase.auth.updateUser({password:p1,data:{must_change_password:false}});setBusy(false);if(error){setMsg(error.message);return}onDone()}
  return <div className="authpage"><div className="authcard"><div className="logoMark">D</div><h1>Choisissez votre mot de passe</h1><p className="muted">Le mot de passe provisoire que l’on vous a donné doit être remplacé par un mot de passe que vous seul connaissez. Notez-le en lieu sûr.</p><form onSubmit={save}><label>Nouveau mot de passe<PasswordInput value={p1} onChange={setP1} minLength={8} required autoComplete="new-password"/></label><label>Répéter<PasswordInput value={p2} onChange={setP2} minLength={8} required autoComplete="new-password"/></label>{msg&&<div className="notice">{msg}</div>}<button className="primary wide" disabled={busy}>{busy?'Patientez…':'Enregistrer et continuer'}</button></form><button type="button" className="linkbtn" onClick={signOut}>Se déconnecter</button></div></div>}
-function Splash(){return <div className="splash"><div className="logoMark">D</div><h1>DulyAgrivia</h1><p>L’agriculture et l’élevage connectés au marché.</p></div>}
 function ConfigScreen(){return <div className="authpage"><div className="authcard"><div className="logoMark">D</div><h1>DulyAgrivia</h1><h2>Configuration requise</h2><p>Ajoutez <b>VITE_SUPABASE_URL</b> et <b>VITE_SUPABASE_ANON_KEY</b> dans les variables d’environnement avant de lancer la version de production.</p><code>.env.local</code><div className="notice">Aucune donnée de démonstration n’est utilisée en production.</div></div></div>}
 
 function PasswordInput({value,onChange,minLength,required,autoComplete}:{value:string;onChange:(v:string)=>void;minLength?:number;required?:boolean;autoComplete?:string}){
