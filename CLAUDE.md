@@ -1061,3 +1061,21 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Testé : transactions annulées en base (15 textes, droits de lecture, acceptation) ; navigateur à 320, 360 et 980 px avec une fausse base. NON testé : téléphone du promoteur.
 - Limites : le masquage ne voit pas un numéro écrit en lettres, découpé de façon inhabituelle ou placé sur une photo ; les textes déjà enregistrés avant le lot ne sont pas réécrits ; l'annuaire fournisseurs et la Communauté ne sont pas masqués ; un numéro déjà vu reste connu ; tant que la messagerie et l'avance sur appels d'offres ne sont pas construites, le modérateur fait le lien par téléphone.
 
+
+## Lot duly-142 / V4-60 (23/12/2026) — Accord garanti sur appel d'offres ; numéro de l'acheteur réservé à DulyAgrivia
+- DEMANDE promoteur (23/12, 22:02 et 22:06) : garantie pour éviter qu'un produit se gâte au champ ; l'argent reste bloqué jusqu'à la livraison.
+- Règles : prix au kilo obligatoire dans la réponse du producteur ; après acceptation l'acheteur confirme l'accord ; avance 30 % sous 48 h puis complément 20 % au plus tard 15 jours avant la récolte (50 % d'un coup si la récolte est proche) ; solde 48 h après « commande prête » ; le numéro de l'acheteur n'est plus montré au producteur.
+- Base (APPLIQUÉE, docs/migration_v4_60_garantie_appels_offres.sql) : l'accord réutilise la commande du marché (origin « appel_offres ») ; table order_contacts ; montants calculés par le serveur ; tâche pg_cron tender-deals-tick.
+- Fonctions déployées : notchpay-order v3, notchpay-refund v10.
+- CFE : docs/cfe_migration_14_agrivia_complement.sql NON APPLIQUÉE (projet CFE non accessible). Après application : select public.cfe_activer_complements(); sur AgroConnect.
+- Testé : transactions annulées en base ; navigateur à 320, 360 et 980 px avec une fausse base. NON testé : paiement Notch réel du complément, téléphone du promoteur.
+- Limites : paiement fermé au public (live_enabled=false) ; conservation de fonds pour des tiers à valider par le juriste (zone CEMAC).
+
+## Lot duly-143 / V4-61 (23/12/2026) — Messagerie gérée par DulyAgrivia
+- DEMANDE promoteur (23/12, 22:25) : c'est lui qui met en relation ; tout passe par la plateforme.
+- Base (APPLIQUÉE, docs/migration_v4_61_messagerie.sql) : chat_threads / chat_messages / chat_reads / chat_reports, SANS aucun droit direct (tout passe par des fonctions qui vérifient le rôle) ; dépôt privé chat-photos.
+- Règles : ouvriers exclus ; vendeur d'une commande seulement après paiement ; proposition refusée = plus d'écriture ; numéros et e-mails masqués (sauf administration) ; 30 messages / 10 min ; signalement, retrait, fermeture (journalisés).
+- Écrans : src/messages.tsx (menu Plus / barre latérale, propositions, commandes payées, notifications, bandeau des non lus sur l'accueil), recherche complétée.
+- Juridique : CGU « 6 quater » et confidentialité (version projet-2026-12-23d, à valider).
+- Testé : transactions annulées en base (droits, masquage, photos) ; navigateur à 320, 360 et 980 px avec une fausse base ; conseiller de sécurité : ajouts attendus seulement (4 tables sans règle, fonctions chat_*). NON testé : téléphone du promoteur, vraie photo.
+- Limites : pas de sonnerie ni de notification téléphone pour les messages (cloche et compteur dans l'application) ; rafraîchissement toutes les 15 à 20 s ; le masquage ne lit pas le contenu des photos.

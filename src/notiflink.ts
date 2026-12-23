@@ -32,6 +32,8 @@ export function notifTarget(n: { title: string; body: string | null }, isAdmin: 
   if (title === 'Récolte proche') return { screen: 'field', tab: 'cycle', ref: last, sector: 'agriculture' };
   if (FIELD_WORK_TITLES.includes(title)) return { screen: 'field', tab: 'journal', ref: last, sector: 'agriculture' };
   if (title.startsWith('Abonnement PRO')) return { screen: 'pro' };
+  // Messagerie (lot 143) : « Réf. » désigne la conversation.
+  if (title === 'Nouveau message' || title === 'Message signalé') return { screen: 'messages', ref: last };
   if (title.startsWith('Nouvelle vente groupée à acheter')) {
     const r = /Réf\. ([0-9a-f]{8})\.$/.exec(String(n.body || ''));
     return { screen: 'coop', tab: 'offres', ref: r?.[1], sector: title.endsWith('(élevage)') ? 'elevage' : 'agriculture' };

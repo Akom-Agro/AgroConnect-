@@ -5,6 +5,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { DepositBlock, DepositPreview, RefField } from './deposit';
 import { ClaimBlock, fwhen } from './claims';
+import { ChatButton } from './messages';
 import { PayoutInfo, payoutAmounts } from './payout';
 
 type DB = any;
@@ -145,6 +146,7 @@ function OrderCard({ o, db, role, userId, reload, phone }: { o: any; db: DB; rol
       {(isBuyer || adm) && ['expediee', 'livree'].includes(o.status) && <button className="primary" disabled={busy} onClick={() => window.confirm('Confirmer que vous avez bien reçu la commande ? Le vendeur sera alors payé.\n\nSi un produit est abîmé, vous avez 24 h après la livraison pour envoyer une photo.') && act('recevoir')}>J'ai reçu la commande</button>}
       {(isSeller || adm) && o.status === 'paye' && <button className="primary" disabled={busy} onClick={() => act('expedier')}>Marquer expédiée</button>}
       {(isSeller || adm) && o.status === 'expediee' && <button className="primary" disabled={busy} onClick={() => act('livree')}>Marquer livrée</button>}
+      {(o.paid_at || o.deposit_paid_at || o.payment_status !== 'a_payer' || tender) && (o.buyer_id === userId || o.seller_id === userId || adm) && <ChatButton kind="market" refId={o.id} />}
     </div>
     {isBuyer && ['expediee', 'livree'].includes(o.status) && <div style={{ marginTop: 8 }}>
       <input aria-label="Décrivez le problème" value={lit} onChange={e => setLit(e.target.value)} placeholder="Un problème ? Décrivez-le (10 caractères minimum)" maxLength={500} style={box} />

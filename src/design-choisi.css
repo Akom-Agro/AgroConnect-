@@ -322,3 +322,40 @@ body:has(.netbar) .content{padding-bottom:180px}
 .tenderdeal .deal-steps li{margin:4px 0}
 .afteraccept label.deal-accept{display:flex;flex-direction:row;gap:8px;align-items:center}
 .deal-accept input{width:22px;height:22px;flex:0 0 auto}
+
+/* Messagerie (lot 143) */
+.chat{display:flex;flex-direction:column;gap:10px;min-width:0;align-items:stretch}
+.chat>button{align-self:flex-start;min-height:46px}
+.chat .pageintro{margin-bottom:0}
+.chathead h2{margin:4px 0;font-size:18px;overflow-wrap:anywhere}
+.chathead p{margin:2px 0 8px;overflow-wrap:anywhere}
+.chatlist{display:flex;flex-direction:column;gap:8px}
+.bubble{align-self:flex-start;max-width:88%;padding:10px 12px;border:1px solid var(--line);border-radius:14px 14px 14px 4px;background:#fff;text-align:left;overflow-wrap:anywhere;min-width:0}
+.bubble.mine{align-self:flex-end;background:#e8f6ec;border-radius:14px 14px 4px 14px}
+.bubble.staff{border-left:4px solid #15803d}
+.bubble p{margin:4px 0;white-space:pre-wrap;line-height:1.45;font-size:15px;color:#111827}
+.bubble small{display:block;color:#6b7280;font-size:12px}
+.bubble .chatwarn{color:#b45309}
+.chatphoto{display:block;max-width:100%;max-height:320px;border-radius:10px;margin-top:4px}
+.bubbleact{display:flex;flex-wrap:wrap;gap:14px;margin-top:4px}
+.bubbleact button{background:none;border:0;padding:8px 0;min-height:36px;color:#6b7280;text-decoration:underline;font:inherit;font-size:13px}
+.chatform{display:flex;flex-direction:column;gap:8px}
+.chatform textarea,.chatsearch input{width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:16px}
+.chatform textarea{resize:vertical;min-height:84px}
+.chatfile,.chatsearch label{display:block;font-size:13px;font-weight:700;color:#374151;min-width:0}
+.chatfile input{display:block;width:100%;margin-top:5px;font:inherit}
+.chatform .primary{min-height:48px}
+.chatsearch{display:flex;flex-direction:column;gap:8px}
+.chatsearch button{min-height:46px}
+.threadrow{display:flex;flex-direction:column;gap:3px;width:100%;box-sizing:border-box;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font:inherit;color:#111827;overflow-wrap:anywhere;min-width:0}
+.chat>.threadrow{align-self:stretch}
+.threadrow.unread{border-color:#15803d;border-left-width:5px}
+.threadtop{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.threadtop small,.threadlast{color:#6b7280}
+.threadlast{font-size:14px}
+.threadtags{display:flex;flex-wrap:wrap;gap:6px}
+.badge.chatwarn{background:#fef3c7;color:#92400e}
+.chatbanner{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;min-height:46px;padding:10px 14px;border:1px solid #15803d;border-radius:12px;background:#e8f6ec;color:#14532d;font:inherit;font-weight:700;text-align:left}
+.bottomnav button{position:relative}
+.navdot{position:absolute;top:6px;right:calc(50% - 16px);width:10px;height:10px;border-radius:50%;background:#dc2626}
+.tender .chatlink,.notif .chatlink,.adminlist .chatlink{min-height:44px}

@@ -1,5 +1,5 @@
 {
-  "version": "projet-2026-12-23c",
+  "version": "projet-2026-12-23d",
   "status": "PROJET DE RÉDACTION — à faire valider par un juriste avant toute application. Ce texte ne constitue pas un avis juridique.",
   "placeholders": "Les éléments entre crochets [ÀCOMPLÉTER] sont à renseigner par l'éditeur ; les points marqués [À DÉCIDER] sont des choix commerciaux ou juridiques non arrêtés.",
   "docs": [
@@ -108,6 +108,15 @@
           ]
         },
         {
+          "h": "6 quater. Messagerie et modération",
+          "p": [
+            "La messagerie de la plateforme sert aux échanges entre un acheteur, un producteur et DulyAgrivia au sujet d'une commande, d'un appel d'offres ou d'une demande d'aide. DulyAgrivia peut lire toutes les conversations pour assurer la mise en relation, la sécurité et le règlement des litiges.",
+            "Les numéros de téléphone, adresses e-mail et liens de messagerie écrits par les utilisateurs sont masqués automatiquement. Il est interdit de chercher à contourner ce masquage, d'envoyer un contenu illicite, injurieux ou trompeur, ou de proposer de traiter hors de la plateforme.",
+            "Chacun peut signaler un message. DulyAgrivia peut retirer un message, fermer une conversation et suspendre un compte. Un message retiré n'est plus affiché aux autres participants mais reste conservé comme preuve.",
+            "[À DÉCIDER PAR LE JURISTE] Information des utilisateurs sur la lecture des messages par l'exploitant et durée de conservation."
+          ]
+        },
+        {
           "h": "7. Données personnelles",
           "p": [
             "Le traitement de vos données est décrit dans la Politique de confidentialité."
@@ -160,6 +169,7 @@
             "- Transactions : abonnement PRO, paiements (référence, montant, statut ; les numéros de carte ou de compte ne passent pas par nos serveurs), ventes, commandes, commissions, reversements aux partenaires (numéro Mobile Money ou compte du partenaire, visible du partenaire et de l'administration seulement).",
             "- Partenaires vendeurs : dénomination, références d'immatriculation, coordonnées, justificatifs de produits réglementés.",
             "- Usage et sécurité : journal d'audit des opérations sensibles (qui a fait quoi et quand).",
+            "- Messagerie : texte et photos envoyés, date, auteur, signalements. Les conversations sont visibles des participants concernés et de l'administration de DulyAgrivia.",
             "- Position : le suivi « Ma position » fonctionne sur votre téléphone ; la position n'est pas envoyée à nos serveurs."
           ]
         },
@@ -194,7 +204,8 @@
         {
           "h": "6. Durées de conservation",
           "p": [
-            "Les données de compte et d'exploitation sont conservées tant que le compte est actif. Les données de paiement, de vente et de commission sont conservées [ÀCOMPLÉTER : durée légale, à confirmer] pour les obligations comptables. Le journal d'audit est conservé [ÀCOMPLÉTER]. Après suppression du compte, les données non soumises à une obligation de conservation sont effacées ou rendues anonymes."
+            "Les données de compte et d'exploitation sont conservées tant que le compte est actif. Les données de paiement, de vente et de commission sont conservées [ÀCOMPLÉTER : durée légale, à confirmer] pour les obligations comptables. Le journal d'audit est conservé [ÀCOMPLÉTER]. Après suppression du compte, les données non soumises à une obligation de conservation sont effacées ou rendues anonymes.",
+            "Les messages et leurs photos sont conservés [ÀCOMPLÉTER : durée] après la fin de l'affaire concernée, y compris les messages retirés par la modération."
           ]
         },
         {
