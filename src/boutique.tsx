@@ -4,6 +4,7 @@
 // vétérinaire exige un numéro d'homologation / d'AMM ; le paiement en ligne réel reste fermé : la confirmation du paiement est faite
 // par le super administrateur avec une référence. Tous les textes saisis sont affichés en texte brut.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { peekFocus } from './notiflink';
 import { compressImage, photoUrl } from './photos';
 import { AcceptTerms, TERMS_VERSION } from './legal';
 import { RefundPanel } from './marketorders';
@@ -33,7 +34,7 @@ const PAYOUT: Record<string, string> = { non_du: '—', a_verser: 'À reverser a
 const PRODUCT_STATUS: Record<string, string> = { brouillon: 'Brouillon', soumis: 'En validation', publie: 'Publié', refuse: 'Refusé', suspendu: 'Suspendu', archive: 'Archivé' };
 const PARTNER_STATUS: Record<string, string> = { en_attente: 'En attente de validation', valide: 'Validé', suspendu: 'Suspendu', refuse: 'Refusé' };
 
-function errText(e: any): string { return String(e?.message || e || 'Erreur').replace(/^.*?:\s*/, '').slice(0, 240); }
+function errText(e: any): string { return String(e?.message || e || 'Erreur').replace(/^(?:[A-Za-z]*Error|ERROR)\s*:\s*/, '').slice(0, 240); }
 
 // ===================== Catalogue + panier =====================
 type CartLine = { product: any; qty: number };
@@ -255,7 +256,7 @@ function OrderCard({ o, db, role, reload }: { o: any; db: DB; role: 'buyer' | 'p
     if (data?.state === 'successful') reload(); else setMsg(data?.state === 'refund_due' ? REFUND_DUE : data?.state === 'pending' ? 'Paiement pas encore confirmé. Réessayez dans un instant.' : 'Aucun paiement en cours pour cette commande.');
   }
   const sell = role === 'partner' || role === 'admin';
-  return <div className="tender" style={{ display: 'block' }}>
+  return <div className="tender" data-order={String(o.id).slice(0, 8)} style={{ display: 'block' }}>
     <div className="row"><span className="badge green">{o.status === 'annulee' && o.expired_at ? 'Annulée (non payée à temps)' : ORDER_STATUS[o.status] || o.status}</span><small className="muted">{fdate(o.created_at)} · n° {o.id.slice(0, 8)}</small></div>
     <h3 style={{ margin: '8px 0 4px' }}>{fcfa(o.gross_amount)}</h3>
     {(role !== 'buyer') && <p className="muted">Commission DulyAgrivia {fcfa(o.commission_amount)} · net partenaire {fcfa(o.partner_net)} · reversement : {PAYOUT[o.payout_status] || o.payout_status}</p>}
@@ -286,7 +287,7 @@ function OrderCard({ o, db, role, reload }: { o: any; db: DB; role: 'buyer' | 'p
       {o.payout_status === 'a_verser' && <PayoutInfo db={db} kind="shop" o={o} />}
       {['cree', 'a_verser'].some(s => s === o.status || s === o.payout_status) && <RefField label={o.status === 'cree' ? 'Référence du paiement reçu' : 'Référence du reversement'} value={ref} onChange={setRef} />}
       <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
-        {o.status === 'cree' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le paiement de cette commande a bien été reçu ?') && act('marquer_paye', ref)}>Marquer payée (secours)</button>}
+        {o.status === 'cree' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm(`Avez-vous VRAIMENT reçu ${fcfa(o.gross_amount)} pour cette commande ?\n\nÀ utiliser seulement si l’argent est arrivé sans confirmation automatique.`) && act('marquer_paye', ref)}>Marquer payée (secours)</button>}
         {o.status === 'litige' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Libérer le paiement au partenaire ?') && act('liberer')}>Libérer au partenaire</button>}
         {o.payout_status === 'a_verser' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm(`Confirmer que le partenaire a bien reçu ${fcfa(o.partner_net)} ?`) && act('marquer_verse', ref)}>Marquer reversé</button>}
         {o.payment_status === 'paye' && o.payout_status !== 'verse' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Rembourser l\'acheteur ?\n\nCe bouton remet le stock et ferme la commande. Il ne rend pas encore l\'argent : ensuite, touchez « Rembourser via Notch Pay » sur la commande.') && act('rembourser')}>Rembourser l'acheteur</button>}
@@ -413,7 +414,7 @@ function ProductForm({ db, userId, product, onClose }: { db: DB; userId: string;
 
 function PartnerSpace({ db, userId }: { db: DB; userId: string }) {
   const [partner, setPartner] = useState<any>(null); const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'produits' | 'commandes'>('produits');
+  const [tab, setTab] = useState<'produits' | 'commandes'>(() => (peekFocus('boutique')?.tab === 'partenaire' ? 'commandes' : 'produits'));
   const [products, setProducts] = useState<any[]>([]); const [form, setForm] = useState<any>(null);
   const [rules, setRules] = useState<any[]>([]);
   const load = useCallback(async () => {
@@ -463,7 +464,7 @@ function PartnerSpace({ db, userId }: { db: DB; userId: string }) {
 export function Boutique({ db, userId, role, sector }: { db: DB; userId: string; role: string; sector?: string }) {
   const canBuy = role !== 'ouvrier';
   const canPartner = role !== 'ouvrier';
-  const [tab, setTab] = useState<'catalogue' | 'commandes' | 'partenaire'>('catalogue');
+  const [tab, setTab] = useState<'catalogue' | 'commandes' | 'partenaire'>(() => { const t = peekFocus('boutique')?.tab; return t === 'commandes' || t === 'partenaire' ? t : 'catalogue'; });
   const [flash, setFlash] = useState('');
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -494,7 +495,7 @@ export function Boutique({ db, userId, role, sector }: { db: DB; userId: string;
 
 // ===================== Administration : partenaires, produits, commandes =====================
 export function AdminShop({ db }: { db: DB }) {
-  const [tab, setTab] = useState<'partenaires' | 'produits' | 'commandes'>('partenaires');
+  const [tab, setTab] = useState<'partenaires' | 'produits' | 'commandes'>(() => (peekFocus('admin')?.tab === 'commandes' ? 'commandes' : 'partenaires'));
   const [partners, setPartners] = useState<any[]>([]); const [products, setProducts] = useState<any[]>([]);
   const [note, setNote] = useState<Record<string, string>>({}); const [msg, setMsg] = useState('');
   const load = useCallback(async () => {

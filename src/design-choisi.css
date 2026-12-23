@@ -170,3 +170,10 @@ html,body{max-width:100%;overflow-x:clip}
 .tabs.markettabs{flex-wrap:wrap;width:auto;max-width:100%;overflow:visible}
 /* Lot 112 : aucun onglet ne dépasse de l'écran, les onglets passent à la ligne (ex. Boutique des partenaires, « Commandes » coupé). */
 .tabs{flex-wrap:wrap;width:fit-content;max-width:100%}
+
+/* Notification qui ouvre une page, puis repère sur la commande concernée */
+.notifopen{display:block;margin-top:4px;font-size:11px;font-weight:800;color:var(--green)}
+[data-order]{scroll-margin-top:90px}
+.tender.notifFocus{outline:3px solid #F59E0B;outline-offset:2px}
+button.notif{width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;text-align:left;color:inherit;font:inherit}
+button.notif:last-child{border-bottom:0}

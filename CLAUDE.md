@@ -847,3 +847,12 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Ajout : src/payout.tsx (bénéficiaire, montant, téléphone, compte du partenaire ; parts par producteur avec alerte si la somme ne correspond pas) ; le montant figure dans la confirmation. Aucun changement en base : lecture avec les droits existants (vérifié : super admin lit, utilisateur ordinaire ne voit pas les profils d'autrui).
 - Testé : navigateur à 360, 390 et 980 px avec une fausse base (montants, HTML en texte brut, numéro absent, erreur de lecture, parts incohérentes). NON testé : téléphone du promoteur, vraies commandes à l'écran.
 - Limite : le numéro vient du profil (modifiable par la personne) : appeler avant d'envoyer l'argent. Le versement reste manuel.
+
+## Lot duly-115 / V4-41 (23/12/2026) — Notifications qui ouvrent la page, corrections vues pendant les essais
+- VALIDÉ (essais du promoteur le 23/12, 03:07-03:25 + vérifié en base) : « À payer » avant reversement (lot 114), liste des participants (lot 113), réclamation avec photo puis « Libérer au vendeur » (commande be8a2d7f, lot 105), reversement enregistré, avance puis solde payés en sandbox (commande 0a057ef3).
+- Notification touchée = page concernée ouverte (src/notiflink.ts) : bon onglet, défilement jusqu'à la commande entourée en orange ; « Ouvrir › » sur les lignes concernées. Liste blanche d'écrans, aucun lien lu dans le texte. Liste des notifications sans bordures grises.
+- CONSTAT : « Marquer payée (secours) » utilisé sur la commande 7a1543af (aucun argent reçu) l'a passée « payée » avec « avance à payer ». Corrigé : confirmation avec le montant exact ; l'avance passe « soldée » (V4-41). La commande de test reste en l'état.
+- CONSTAT : « Reversement à effectuer » indiquait le total (1 000) au lieu du montant à envoyer (930). Corrigé (V4-41, APPLIQUÉE après essai annulé). Les anciennes notifications gardent leur texte.
+- CONSTAT : messages du serveur coupés au premier « : » (« vérifiez-le d'abord… »). Corrigé.
+- Testé : application entière dans un navigateur à 360 et 390 px avec une fausse base (super admin et producteur), 8 notifications. NON testé : téléphone du promoteur.
+- Constat non traité (décision du promoteur) : un compte « acheteur » n'a pas accès à l'écran des ventes groupées.
