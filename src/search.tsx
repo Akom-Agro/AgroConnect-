@@ -53,6 +53,8 @@ function adminBlock(label: string, mark: string, words: string, who: Entry['who'
 
 const ENTRIES: Entry[] = [
   { label: 'Accueil', where: 'Accueil', words: 'debut tableau de bord retour principal', screen: 'home', top: true },
+  { label: 'À faire aujourd’hui', where: 'Accueil › À faire aujourd’hui', words: 'alerte alertes urgent retard recolte tache traitement commande rappel', screen: 'home', steps: [{ on: 'home', mark: 'À faire aujourd’hui' }], top: true, who: producer },
+  { label: 'Appels d’offres pour vous', where: 'Accueil › Appels d’offres pour vous', words: 'opportunite demande acheteur mes cultures repondre', screen: 'home', steps: [{ on: 'home', mark: 'Appels d’offres pour vous' }], who: producer },
 
   // Vendre et acheter
   { label: 'Voir les offres du marché', where: 'Place de marché › Marché', words: 'acheter marche produits sacs cageots prix offres legumes', screen: 'market', top: true, who: c => !worker(c) },

@@ -964,3 +964,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CONSTAT : le menu du bas de l'ouvrier affichait deux fois « Mes » ; il affiche « Tâches » et « Champs ».
 - Testé : navigateur à 360 px avec une fausse base (accueil, Ma ferme, cheptel, ouvrier ; réseau coupé puis rétabli ; comptes vides). NON testé : téléphone.
 - Limite : les autres listes (marché, appels d'offres, notifications…) s'appuient sur le bandeau.
+
+## Lot duly-131 / V4-50 (23/12/2026) — Alertes du quotidien et accueil du producteur
+- DEMANDE promoteur (23/12, 17:47-17:53) : poursuivre selon les cahiers des charges ; « Oui » au secteur proposé (alertes, cahier §18 : 2 types sur 8 existaient ; accueil producteur, maquette §8).
+- Base (APPLIQUÉE, docs/migration_v4_50_alertes_quotidiennes.sql) : appels d'offres sur les cultures / élevages du producteur (1 par acheteur, produit et jour, 5 au plus par jour, sans texte libre de l'acheteur) ; tâche nouvelle / modifiée / annulée pour l'ouvrier, tâche terminée pour l'exploitant ; `daily_alerts()` chaque jour à 06 h (heure de Douala, tâche pg_cron `daily-alerts`) : récolte proche, délai avant récolte, travail à refaire, tâche en retard, fin d'abonnement PRO. Clé anti-doublon dans `alert_log` (aucun droit client). L'utilisateur ne peut plus modifier que `read_at` d'une notification. Délai avant récolte borné à 0-365 jours.
+- Écrans : accueil producteur (agriculture et élevage) « À faire aujourd’hui » et « Appels d’offres pour vous » en haut (src/alerts.tsx) ; chaque alerte ouvre le bon champ, onglet ou carte ; case facultative « Délai avant récolte » dans le journal des travaux (produits phytosanitaires) : sans elle, les alertes de délai ne peuvent pas exister ; onglet ouvert toujours visible ; recherche complétée.
+- Testé : transactions annulées en base ; navigateur à 320, 360 et 980 px avec une fausse base (33 contrôles) ; conseiller de sécurité : seul ajout attendu (`alert_log` sans règle). Essai annulé de `daily_alerts()` sur la vraie base le 23/12 : 0 alerte due.
+- NON testé : téléphone du promoteur ; premier passage réel de 06 h.
+- Limites : cloche de l'application seulement (ni SMS, ni e-mail, ni notification du téléphone) ; le délai avant récolte est saisi par la personne d'après l'étiquette.
