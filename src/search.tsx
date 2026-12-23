@@ -86,7 +86,7 @@ const ENTRIES: Entry[] = [
   fieldTool('Santé du champ', 'Santé', 'sante maladie diagnostic feuille probleme'),
   fieldTool('Cycle, récoltes et pertes', 'Cycle et récoltes', 'recolte pertes cycle kilos observation production'),
   fieldTool('Coûts et stock', 'Coûts et stock', 'depense cout argent stock magasin provision', owner),
-  fieldTool('Équipe du champ : inviter un ouvrier, donner une tâche', 'Équipe', 'ouvrier employe travailleur inviter tache assigner compte', owner),
+  fieldTool('Équipe du champ : inviter un ouvrier, donner une tâche', 'Équipe', 'ouvrier employe travailleur inviter tache assigner compte confier changer annulee remettre', owner),
   { label: 'Mon équipe (ouvriers)', where: 'Mon équipe', words: 'ouvrier employe travailleur inviter code equipe', screen: 'team', who: producer },
   { label: 'Mes tâches', where: 'Mes tâches', words: 'tache travail a faire terminer consigne', screen: 'tasks', top: true, who: worker },
   { label: 'Carte agricole', where: 'Carte', words: 'carte gps position localisation satellite', screen: 'map', who: full },
