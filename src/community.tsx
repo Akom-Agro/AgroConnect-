@@ -26,7 +26,7 @@ export function Cooperative({ db, profile, sector, setToast }: { db: DB; profile
   const buyer = profile.role === 'acheteur';
   return <>
     <div className="pageintro"><div><span className="eyebrow">{buyer ? 'ACHAT EN GROS' : 'ENTRAIDE'}</span><h1>{buyer ? 'Ventes groupées' : 'Coopérative'}</h1><p>{buyer ? 'Plusieurs producteurs réunissent leurs récoltes : vous passez une seule commande.' : 'Regroupez vos volumes pour vendre ensemble, et échangez conseils et questions avec les autres producteurs.'}</p></div></div>
-    <div className="toolstabs">
+    <div className="toolstabs wrap">
       <button className={tab === 'offres' ? 'selected' : ''} onClick={() => setTab('offres')}>{buyer ? 'À acheter' : 'Ventes groupées'}</button>
       <button className={tab === 'cmd' ? 'selected' : ''} onClick={() => setTab('cmd')}>{buyer ? 'Mes commandes' : 'Commandes groupées'}</button>
       {!buyer && <button className={tab === 'echanges' ? 'selected' : ''} onClick={() => setTab('echanges')}>Échanges</button>}
@@ -178,7 +178,7 @@ function CoopOffers({ db, profile, sector, setToast, onOrdered }: { db: DB; prof
         <span className={'badge ' + (green ? 'green' : '')}>{badge}</span>{o.is_demo && <span className="badge"> DÉMO</span>}
         <h3>{label}{buyer && o.status === 'validé' ? '' : ` • objectif ${target.toLocaleString('fr-FR')} kg`}</h3>
         <p>{price ? `${price} • ` : ''}{o.payment_terms || 'Conditions à préciser'}{o.harvest_date ? ` • récolte ${fmt(o.harvest_date)}` : ''}</p>{o.description && <p>{o.description}</p>}
-        {buyer && o.status === 'validé' ? <p><b>{soldOut ? 'Tout est vendu.' : left[o.id] !== undefined ? `${left[o.id].toLocaleString('fr-FR')} kg disponibles` : 'Disponible à l’achat'}</b></p> : <>
+        {o.status === 'annulé' ? <p className="muted">Offre annulée : elle n’est plus en vente.</p> : buyer && o.status === 'validé' ? <p><b>{soldOut ? 'Tout est vendu.' : left[o.id] !== undefined ? `${left[o.id].toLocaleString('fr-FR')} kg disponibles` : 'Disponible à l’achat'}</b></p> : <>
           <div style={{ background: 'var(--line)', borderRadius: 8, height: 10, overflow: 'hidden', margin: '8px 0 4px' }}><div style={{ width: pct + '%', height: '100%', background: 'var(--green2)' }} /></div>
           <small className="muted">{t.kg.toLocaleString('fr-FR')} kg {buyer ? 'réunis' : 'engagés'} sur {target.toLocaleString('fr-FR')} kg ({pct} %) • {t.n} engagement(s){mine[o.id] ? ` • dont vous : ${mine[o.id].toLocaleString('fr-FR')} kg` : ''}</small>
         </>}
