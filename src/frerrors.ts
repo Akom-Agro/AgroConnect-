@@ -38,7 +38,7 @@ export const frFetch: typeof fetch = async (input, init) => {
   try { res = await fetch(input, init); }
   catch (e: any) {
     if (e?.name === 'AbortError') throw e;
-    if (isRead) window.dispatchEvent(new Event(LOAD_ERROR));
+    if (isRead) window.dispatchEvent(new CustomEvent(LOAD_ERROR, { detail: 'network' }));
     const err = new Error('vérifiez votre connexion Internet puis réessayez.'); err.name = 'Connexion impossible';
     throw err;
   }

@@ -949,3 +949,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Application : échappement HTML dans la carte (src/safe.ts), écran admin fermé aux non-administrateurs, messages en français (src/frerrors.ts), bandeau de panne (src/neterror.tsx), anti double envoi (src/antidouble.ts), nom obligatoire à l'inscription, dates avec année, nombres français, étiquettes, textes longs.
 - public/_headers : Content-Security-Policy. TOUTE nouvelle source externe (script, style, API) doit y être ajoutée, sinon le navigateur la bloque.
 - Testé : navigateur avec faux serveur (tous rôles, comptes vides, pannes, textes longs, CSP) ; build OK ; types : 19 anciennes erreurs, aucune nouvelle. NON testé : téléphone, paiements réels, photos réelles, dictée, e-mails, diagnostic IA.
+
+## Lot duly-129 (23/12/2026) — Démarrage sans réseau
+- CONSTAT (captures du promoteur, 16:53 et 16:57) : hors connexion, écran « Connexion impossible » qui demandait de contacter l'administrateur et ne proposait que « Se déconnecter » (impossible de se reconnecter sans réseau). Le message hors connexion du lot 128 s'affiche bien.
+- Corrigé : écran « Pas de connexion » avec « Réessayer » (nouvel essai automatique au retour du réseau) ; « contactez l'administrateur » seulement si le profil n'existe pas ; bouton sur l'écran d'attente après 8 s ; session expirée sans réseau = plus de page visiteur ; « Réessayer » ne recharge que si le site répond (sinon page d'erreur du navigateur) ; plus d'écran d'erreur passager juste après la connexion. Aucun changement en base.
+- Fichiers : src/offline.tsx, src/netcheck.ts, src/neterror.tsx, src/frerrors.ts, src/main.tsx, src/design-choisi.css.
+- Testé : navigateur à 360 px avec une fausse base (15 cas). NON testé : téléphone du promoteur.
+- Limite : sans réseau, le site ne s'ouvre pas s'il n'est pas déjà ouvert (pas de mode hors ligne).
