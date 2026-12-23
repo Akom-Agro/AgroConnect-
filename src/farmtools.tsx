@@ -832,6 +832,7 @@ function TeamTab({ db, field }: { db: DB; field: any }) {
     <h3 style={{ marginTop: 16 }}>Journal des tâches du champ</h3>
     <p className="muted">Qui a fait quoi, et quand. Quand l’ouvrier termine une tâche, vous la validez ici.</p>
     <div className="gpsrow"><label>Du<input type="date" value={fl.from} onChange={e => setFl({ ...fl, from: e.target.value })} /></label><label>Au<input type="date" value={fl.to} onChange={e => setFl({ ...fl, to: e.target.value })} /></label></div>
+    <p className="muted"><small>« Du » et « Au » filtrent la liste par date de création (ou de fin) de la tâche. Ils ne changent pas l’échéance.</small></p>
     <div className="gpsrow"><label>Ouvrier<select value={fl.worker} onChange={e => setFl({ ...fl, worker: e.target.value })}><option value="">Tous</option>{workers.map(w => <option key={w.id} value={w.user_id}>{nameOf(w.user_id)}</option>)}</select></label><label>État<select value={fl.status} onChange={e => setFl({ ...fl, status: e.target.value })}><option value="">Tous</option><option value="pending">À faire</option><option value="in_progress">En cours</option><option value="completed">Terminée à valider</option><option value="validated">Validée</option><option value="cancelled">Annulée</option></select></label></div>
     {(() => {
       const day = (k: any) => String(k.completed_at || k.created_at || '').slice(0, 10);
