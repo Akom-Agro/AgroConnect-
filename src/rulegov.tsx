@@ -94,7 +94,7 @@ function RulePanel({ db, rule, title, isCommittee, reload, setMsg, onClose }:
       version: Number(rule.version) + 1, supersedes_id: rule.id, stage: rule.stage || null, region: rule.region || null,
     });
     setBusy(false);
-    if (error) { setLocal(/duplicate|unique/i.test(error.message) ? 'Une version suivante existe déjà pour cette règle.' : error.message); return; }
+    if (error) { setLocal(error.code === '23505' ? 'Une version suivante existe déjà pour cette règle.' : error.message); return; }
     setLocal('Nouvelle version créée en brouillon (v' + (Number(rule.version) + 1) + ').'); reload();
   }
 
@@ -118,7 +118,7 @@ function RulePanel({ db, rule, title, isCommittee, reload, setMsg, onClose }:
       conflict_declared: rv.conflict, conflict_note: rv.conflict ? rv.conflictNote.trim() : null,
     });
     setBusy(false);
-    if (error) { setLocal(/row-level|policy/i.test(error.message) ? 'Seul un membre du comité peut donner un avis.' : error.message); return; }
+    if (error) { setLocal(error.code === '42501' ? 'Seul un membre du comité peut donner un avis.' : error.message); return; }
     setRv({ ...rv, reason: '', conflict: false, conflictNote: '' }); setLocal('Avis enregistré (il ne pourra plus être modifié).'); loadAll();
   }
 

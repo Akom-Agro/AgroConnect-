@@ -129,7 +129,7 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
       {(isSeller || adm) && o.status === 'expediee' && <button className="primary" disabled={busy} onClick={() => act('livree')}>Marquer livrée</button>}
     </div>
     {isBuyer && ['expediee', 'livree'].includes(o.status) && <div style={{ marginTop: 8 }}>
-      <input value={lit} onChange={e => setLit(e.target.value)} placeholder="Un problème ? Décrivez-le (10 caractères minimum)" maxLength={500} style={box} />
+      <input aria-label="Décrivez le problème" value={lit} onChange={e => setLit(e.target.value)} placeholder="Un problème ? Décrivez-le (10 caractères minimum)" maxLength={500} style={box} />
       <button className="secondary" style={{ marginTop: 6 }} disabled={busy || lit.trim().length < 10} onClick={() => act('litige', lit)}>Signaler un litige</button>
     </div>}
     {adm && <div style={{ marginTop: 8, display: 'grid', gap: 6 }}>

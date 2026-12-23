@@ -291,7 +291,7 @@ function OrderCard({ o, db, role, reload }: { o: any; db: DB; role: 'buyer' | 'p
       {sell && o.status === 'expediee' && <button className="primary" disabled={busy} onClick={() => act('livree')}>Marquer livrée</button>}
     </div>
     {role === 'buyer' && ['expediee', 'livree'].includes(o.status) && <div style={{ marginTop: 8 }}>
-      <input value={lit} onChange={e => setLit(e.target.value)} placeholder="Un problème ? Décrivez-le (10 caractères minimum)" maxLength={500} style={{ width: '100%', padding: 9, border: '1px solid #dfe8e2', borderRadius: 10 }} />
+      <input aria-label="Décrivez le problème" value={lit} onChange={e => setLit(e.target.value)} placeholder="Un problème ? Décrivez-le (10 caractères minimum)" maxLength={500} style={{ width: '100%', padding: 9, border: '1px solid #dfe8e2', borderRadius: 10 }} />
       <button className="secondary" style={{ marginTop: 6 }} disabled={busy || lit.trim().length < 10} onClick={() => act('litige', lit)}>Signaler un litige</button>
     </div>}
     {role === 'admin' && <div style={{ marginTop: 8, display: 'grid', gap: 6 }}>
@@ -541,7 +541,7 @@ export function AdminShop({ db }: { db: DB }) {
       <h3 style={{ margin: '6px 0' }}>{p.company_name}</h3>
       <p className="muted">{PARTNER_TYPES.find(t => t[0] === p.partner_type)?.[1]} · RCCM/NIU : {p.legal_ref || 'non renseigné'} · {p.phone} · {p.address || 'adresse non renseignée'}</p>
       <p className="muted">Paiement : {p.payout_method === 'mobile_money' ? 'Mobile Money' : 'Virement'} {p.payout_account} · conditions acceptées (version {p.terms_version}) le {fdate(p.terms_accepted_at)}</p>
-      <input value={note[p.user_id] || ''} onChange={e => setNote({ ...note, [p.user_id]: e.target.value })} placeholder="Motif (obligatoire pour refuser ou suspendre)" maxLength={500} style={{ width: '100%', padding: 9, border: '1px solid #dfe8e2', borderRadius: 10 }} />
+      <input aria-label="Motif" value={note[p.user_id] || ''} onChange={e => setNote({ ...note, [p.user_id]: e.target.value })} placeholder="Motif (obligatoire pour refuser ou suspendre)" maxLength={500} style={{ width: '100%', padding: 9, border: '1px solid #dfe8e2', borderRadius: 10 }} />
       <div className="row" style={{ gap: 8, justifyContent: 'flex-start', marginTop: 8, flexWrap: 'wrap' }}>
         {p.status !== 'valide' && <button className="primary" onClick={() => window.confirm('Valider ce partenaire ? Vérifiez ses références avant.') && setPartner(p.user_id, 'valide')}>Valider</button>}
         {p.status !== 'refuse' && <button className="secondary" onClick={() => setPartner(p.user_id, 'refuse')}>Refuser</button>}
@@ -553,7 +553,7 @@ export function AdminShop({ db }: { db: DB }) {
       <p className="muted">{p.partner_name} · {catLabel(p.category)} · stock {p.stock_qty}{p.regulatory_ref ? ` · réf. réglementaire : ${p.regulatory_ref}` : ''}{p.active_ingredient ? ` · matière active : ${p.active_ingredient}` : ''}</p>
       {p.description && <p style={{ fontSize: 12 }}>{p.description}</p>}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{(p.photos || []).map((ph: string) => <img key={ph} src={photoUrl(db, ph)} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8 }} />)}</div>
-      <input value={note[p.id] || ''} onChange={e => setNote({ ...note, [p.id]: e.target.value })} placeholder="Motif (obligatoire pour refuser ou suspendre)" maxLength={500} style={{ width: '100%', padding: 9, border: '1px solid #dfe8e2', borderRadius: 10, marginTop: 8 }} />
+      <input aria-label="Motif" value={note[p.id] || ''} onChange={e => setNote({ ...note, [p.id]: e.target.value })} placeholder="Motif (obligatoire pour refuser ou suspendre)" maxLength={500} style={{ width: '100%', padding: 9, border: '1px solid #dfe8e2', borderRadius: 10, marginTop: 8 }} />
       <div className="row" style={{ gap: 8, justifyContent: 'flex-start', marginTop: 8, flexWrap: 'wrap' }}>
         {p.status !== 'publie' && <button className="primary" onClick={() => setProduct(p.id, 'publie')}>Publier</button>}
         {p.status === 'soumis' && <button className="secondary" onClick={() => setProduct(p.id, 'refuse')}>Refuser</button>}
