@@ -58,7 +58,7 @@ export function DepositBlock({ db, o, kind, userId, isAdmin, isSuper, reload }: 
   // Commande annulée sans avance payée : il n'y a plus rien à payer, ne pas afficher « à payer ».
   const unpaid = o.status === 'annulee' && o.deposit_status === 'a_payer';
   return <div style={{ marginTop: 6, fontSize: 13 }}>
-    <div>Avance {Number(o.deposit_rate)} % : <b>{fcfa(o.deposit_amount)}</b> ({unpaid ? 'non payée, commande annulée' : state[o.deposit_status] || o.deposit_status}){!unpaid && ` · solde : ${fcfa(balance)}`}</div>
+    <div>Avance {Number(o.deposit_rate)} % : <b>{fcfa(o.deposit_amount)}</b> ({unpaid ? 'non payée, commande annulée' : state[o.deposit_status] || o.deposit_status}){!unpaid && !['rendue', 'conservee'].includes(o.deposit_status) && ` · solde : ${fcfa(balance)}`}</div>
     {o.cancel_reason && <div className="muted">Motif : {REASON[o.cancel_reason] || o.cancel_reason}</div>}
     {o.deposit_status === 'conservee' && (seller) && <div className="muted">Sur l’avance conservée : commission {fcfa(o.forfeit_commission)} · net producteur {fcfa(o.forfeit_net)}</div>}
     {waiting && !o.preparation_at && <div className="muted">Préparation pas encore commencée.</div>}
