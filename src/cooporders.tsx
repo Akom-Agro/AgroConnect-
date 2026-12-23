@@ -71,7 +71,7 @@ export function CoopOrderBox({ db, offer, userId, role, mineOrCommitted, onOrder
       <button className="primary" disabled={busy}>{busy ? 'Envoi…' : 'Passer la commande'}</button>
       <button type="button" className="secondary" onClick={() => setOpen(false)}>Fermer</button>
     </div>
-    <small className="muted">Payez l’avance sous 24 h dans « Commandes groupées », sinon les kilos sont libérés. L’argent est partagé entre les producteurs engagés après votre réception.</small>
+    <small className="muted">Payez l’avance sous 24 h dans « {role === 'acheteur' ? 'Mes commandes' : 'Commandes groupées'} », sinon les kilos sont libérés. L’argent est partagé entre les producteurs engagés après votre réception.</small>
   </form>;
 }
 
