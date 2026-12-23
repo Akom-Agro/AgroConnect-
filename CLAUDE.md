@@ -1003,3 +1003,14 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Limites : cloche de l'application seulement (ni SMS, ni notification du téléphone) : l'ouvrier doit ouvrir l'application ; aucune tâche n'était prévue ce jour au moment de l'essai.
 - PR 120 (lot 134) fusionnée et en ligne.
 
+
+## Lot duly-136 / V4-54 (23/12/2026) — Sonnerie de l'ouvrier, rappels du téléphone, tâches répétées
+- DEMANDE promoteur (23/12, 19:17) : alertes quotidiennes (arrosage, traitement, rappel après 3 / 5 / 7 / 14 jours), avec sonnerie, qui continuent tant que la tâche n'est pas terminée.
+- CONSTAT : la répétition des tâches (« tous les … jours ») était enregistrée mais jamais exécutée : aucune tâche suivante n'était créée. Aucune tâche n'avait ce réglage le 23/12.
+- Base (APPLIQUÉE, docs/migration_v4_54_taches_repetees_et_alertes.sql) : `spawn_recurring_tasks()` (06 h Douala, avant le rappel du matin) crée la tâche suivante de chaque série, même si la précédente n'est pas faite ; la série s'arrête si la dernière est annulée ou la répétition retirée ; `series_id` et `started_at` posés par le serveur ; répétition = date obligatoire, 1 à 365 jours.
+- Ouvrier (src/taskalarm.tsx) : bandeau rouge sur toutes ses pages ; sonnerie + vibreur toutes les 10 s tant qu'une tâche due n'est pas terminée ; « Commencer » = 1 h de calme ; silence de 20 h à 6 h. Le navigateur exige un premier toucher pour autoriser le son (bouton « Activer la sonnerie »).
+- Application fermée (Web Push : public/sw.js, src/push.ts, fonction `task-push`, cron `task-push` 06:05-18:35 toutes les 30 min) : une notification répétée, PAS une sonnerie continue. Clés VAPID créées par la fonction et gardées en base sans droit côté navigateur ; adresses limitées aux services de notification connus ; abonnement supprimé à la déconnexion.
+- Exploitant (Champ → Équipe) : boutons de date rapide (aujourd'hui, demain, 3, 5, 7, 14 jours), « Répéter ce travail », « Arrêter la répétition ».
+- Testé : transactions annulées en base ; navigateur à 320, 360 et 980 px avec une fausse base (son simulé, horloge simulée) ; affichage de la notification par sw.js dans Chromium ; envoi serveur jusqu'à Google avec une fausse adresse (refusée puis supprimée) ; appels sans identité refusés (401).
+- NON testé : son réel, vibration et notification sur un vrai téléphone ; premier passage réel de 06 h.
+- Limites : un téléphone en économie de batterie peut retarder les notifications ; hors ligne, rien n'arrive ; l'exploitant ne reçoit pas cette sonnerie.
