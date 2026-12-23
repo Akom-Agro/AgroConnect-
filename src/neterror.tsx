@@ -1,0 +1,28 @@
+// Avertissement réseau : quand des informations ne se chargent pas, une liste vide ne doit pas laisser croire
+// qu'il n'y a rien. Aucune donnée envoyée ; le rechargement n'a lieu que si la personne touche le bouton.
+import React, { useEffect, useState } from 'react';
+import { LOAD_ERROR } from './frerrors';
+
+export function NetworkBanner() {
+  const [failed, setFailed] = useState(false);
+  const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false);
+  useEffect(() => {
+    const onFail = () => setFailed(true);
+    const onOffline = () => setOffline(true);
+    const onOnline = () => setOffline(false);
+    window.addEventListener(LOAD_ERROR, onFail);
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('online', onOnline);
+    return () => {
+      window.removeEventListener(LOAD_ERROR, onFail);
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('online', onOnline);
+    };
+  }, []);
+  if (!failed && !offline) return null;
+  return <div className="updatebar netbar" role="alert">
+    <span>{offline ? 'Pas de connexion Internet.' : 'Certaines informations n’ont pas pu être chargées.'}</span>
+    <button type="button" onClick={() => window.location.reload()}>Réessayer</button>
+    <button type="button" className="ghost" onClick={() => { setFailed(false); setOffline(false); }}>Fermer</button>
+  </div>;
+}

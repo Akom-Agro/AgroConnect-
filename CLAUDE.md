@@ -942,3 +942,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Corrigé : une offre annulée affiche seulement « Offre annulée : elle n'est plus en vente. » ; les onglets de la Coopérative passent à la ligne. Aucun changement en base.
 - Testé : composant dans un navigateur à 320, 360, 390 et 980 px avec une fausse base. NON testé : téléphone du promoteur.
 - L'offre be16edd5 (Banane douce, sans prix) reste « validé » : à retirer avec le même bouton.
+
+## Lot duly-128 / V4-49 (23/12/2026) — Audit général
+- DEMANDE promoteur (23/12, 15:23) : tester tout le site (bons et mauvais usages), corriger, et lister ce qu'il doit faire. Rapport : docs/AUDIT_GENERAL_23-12-2026.md.
+- V4-49 (APPLIQUÉE, docs/migration_v4_49_audit_general.sql) : propositions d'appels d'offres, tâches d'ouvrier, ajout d'ouvriers, marque démo, ventes saisies et annonces protégées côté serveur ; 69 contrôles de valeurs et de longueurs (NOT VALID) ; inscription d'un ouvrier avec tâche préassignée réparée. Écritures de l'application revérifiées en transaction annulée (annonce, vente PRO, proposition, tâche : acceptées).
+- Application : échappement HTML dans la carte (src/safe.ts), écran admin fermé aux non-administrateurs, messages en français (src/frerrors.ts), bandeau de panne (src/neterror.tsx), anti double envoi (src/antidouble.ts), nom obligatoire à l'inscription, dates avec année, nombres français, étiquettes, textes longs.
+- public/_headers : Content-Security-Policy. TOUTE nouvelle source externe (script, style, API) doit y être ajoutée, sinon le navigateur la bloque.
+- Testé : navigateur avec faux serveur (tous rôles, comptes vides, pannes, textes longs, CSP) ; build OK ; types : 19 anciennes erreurs, aucune nouvelle. NON testé : téléphone, paiements réels, photos réelles, dictée, e-mails, diagnostic IA.

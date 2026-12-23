@@ -83,7 +83,7 @@ export function AdminImages({db}:{db:any}){
       {msg&&<div className="notice" style={msg.ok?undefined:{background:'#fef2f2',borderColor:'#fecaca',color:'#b91c1c'}}>{msg.text}</div>}
       <h3 style={{margin:'14px 0 6px'}}>Cultures précises (prioritaires sur la famille)</h3>
       <div className="imgrow" style={{flexWrap:'wrap'}}>
-        <select value={pick} onChange={e=>setPick(e.target.value)} style={{flex:'1 1 180px'}}><option value="">Choisir une culture…</option>{crops.map(c=><option key={c} value={c}>{c}</option>)}</select>
+        <select aria-label="Culture ou famille à illustrer" value={pick} onChange={e=>setPick(e.target.value)} style={{flex:'1 1 180px'}}><option value="">Choisir une culture…</option>{crops.map(c=><option key={c} value={c}>{c}</option>)}</select>
         <label className={'secondary imgbtn'+(pick?'':' off')}>{busy==='crop:'+slotNorm(pick)?'Envoi…':'Choisir sa photo'}
           <input type="file" accept="image/jpeg,image/png,image/webp" disabled={!pick||!!busy} onChange={e=>{const f=e.target.files?.[0]; e.target.value=''; if(pick) upload('crop:'+slotNorm(pick),f);}}/>
         </label>

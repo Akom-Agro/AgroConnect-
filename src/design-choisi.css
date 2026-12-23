@@ -212,3 +212,10 @@ button.notif:last-child{border-bottom:0}
 
 /* Onglets de la Coopérative : à la ligne, aucun ne sort de l’écran. */
 .toolstabs.wrap{flex-wrap:wrap;overflow:visible}
+/* Avertissement réseau : en bas, au-dessus de la barre de navigation, pour ne pas masquer le bandeau de mise à jour. */
+.updatebar.netbar{top:auto;bottom:84px;background:#7c2d12}
+.updatebar.netbar button.ghost{background:transparent;border:1px solid rgba(255,255,255,.5)}
+
+/* Textes saisis par les utilisateurs : un mot très long passe à la ligne au lieu de sortir de l'écran. */
+.content,.modal,.toast{overflow-wrap:break-word}
+.content h1,.content h2,.content h3,.content p,.content li,.content small,.content b,.content .muted{overflow-wrap:anywhere}
