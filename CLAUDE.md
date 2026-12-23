@@ -856,3 +856,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CONSTAT : messages du serveur coupés au premier « : » (« vérifiez-le d'abord… »). Corrigé.
 - Testé : application entière dans un navigateur à 360 et 390 px avec une fausse base (super admin et producteur), 8 notifications. NON testé : téléphone du promoteur.
 - Constat non traité (décision du promoteur) : un compte « acheteur » n'a pas accès à l'écran des ventes groupées.
+
+## Lot duly-116 / V4-42 (23/12/2026) — Les acheteurs achètent les ventes groupées
+- DÉCISION promoteur (23/12, 03:46) : les ventes groupées sont destinées aux acheteurs externes (partenaires, entreprises), pas seulement aux producteurs.
+- CAUSES : l'écran n'était pas autorisé aux comptes « acheteur », et la règle RLS ne montrait à un non-organisateur que les offres « ouvert » (une offre validée, la seule achetable, était invisible).
+- Base (APPLIQUÉE, docs/migration_v4_42_acheteurs_ventes_groupees.sql) : lecture des offres « validé » pour les rôles acheteur et producteur. Testé en transaction annulée : acheteur voit et commande (puis annule), ne modifie pas, ne voit pas les parts ; autre producteur voit, ne peut ni modifier ni ajouter de kilos ; ouvrier et anonyme ne voient pas.
+- Écran : onglet « Ventes groupées » pour l'acheteur (« À acheter » / « Mes commandes », sans engagement ni échanges), « À vendre » avec kilos disponibles, « Tout vendu », « En préparation » ; raccourci sur son accueil.
+- Testé : application entière à 360 et 390 px avec un compte acheteur simulé (commande, message de paiement, retour) ; NON testé : téléphone du promoteur, paiement réel.
+- Limites : paiement toujours réservé au super administrateur tant que live_enabled=false ; la vitrine publique (non connectés) montre seulement les offres « ouvert » ; pas de notification aux acheteurs quand une offre est mise en vente.
