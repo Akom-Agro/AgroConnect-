@@ -972,3 +972,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Testé : transactions annulées en base ; navigateur à 320, 360 et 980 px avec une fausse base (33 contrôles) ; conseiller de sécurité : seul ajout attendu (`alert_log` sans règle). Essai annulé de `daily_alerts()` sur la vraie base le 23/12 : 0 alerte due.
 - NON testé : téléphone du promoteur ; premier passage réel de 06 h.
 - Limites : cloche de l'application seulement (ni SMS, ni e-mail, ni notification du téléphone) ; le délai avant récolte est saisi par la personne d'après l'étiquette.
+
+## Lot duly-132 / V4-51 (23/12/2026) — Cartes écrasées sur téléphone ; tâches sans ouvrier
+- CONSTAT (promoteur, 18:23) : après une réponse à un appel d'offres, texte en colonne verticale sur toute la page. REPRODUIT : sur la carte, image, texte et boutons restaient sur une seule ligne (carte de 404 px sur un écran de 360 px).
+- Corrigé (design-choisi.css, téléphone) : les boutons des cartes passent sous le texte ; propositions et listes d'administration ne s'écrasent plus. Même défaut sur « Mes tâches » (ouvrier), Boutique, ventes, champ.
+- Règle : un détecteur de texte écrasé (tous écrans, tous rôles, 360 px, texte agrandi de 30 %) est passé de 65 constats à 0. Ne pas mettre texte + boutons sur une ligne sans retour à la ligne.
+- CONSTAT : une tâche déjà créée ne pouvait être confiée à personne (seulement annulée). Ajout : « Confier à un ouvrier » / « Changer d’ouvrier », « Remettre la tâche » (annulée), mention « compte désactivé » (non choisissable).
+- Base (APPLIQUÉE, docs/migration_v4_51_ouvriers_desactives.sql) : farm_disabled_workers(p_farm) (exploitant ou admin seulement) ; l'ouvrier est prévenu quand une tâche annulée lui est remise. Essai annulé conforme.
+- Testé : navigateur à 320, 360 et 980 px avec une fausse base ; anciens essais alertes et recherche repassés ; types : 19 anciennes erreurs, aucune nouvelle. NON testé : téléphone du promoteur.

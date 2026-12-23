@@ -235,3 +235,22 @@ body:has(.netbar) .content{padding-bottom:180px}
 .today{margin:16px 0}
 .section.notifFocus,.fieldcard.notifFocus{outline:3px solid #F59E0B;outline-offset:2px}
 [data-order]{scroll-margin-top:80px}
+
+/* Lot duly-132 : sur téléphone, les boutons d'une carte passent sous le texte.
+   Avant : image + texte + boutons sur une seule ligne, le texte pouvait devenir une colonne verticale. */
+@media(max-width:760px){
+  .tender:not(form){flex-wrap:wrap}
+  .tender:not(form)>.tendermain{flex:1 1 180px;min-width:0}
+  .tender:not(form)>.tenderright{flex:1 1 100%;min-width:0;align-items:stretch;text-align:left}
+  .tender:not(form)>.tenderright:empty{display:none}
+  .tender:not(form)>.tenderright button,.tender:not(form)>.tenderright textarea{max-width:100%;min-height:46px}
+  .tender:not(form)>.tenderright>div{min-width:0!important}
+  .tendermain .notif{padding:12px;gap:10px}
+  .tendermain .notif>div{min-width:0}
+  .tendermain .notificon{width:28px;height:28px;flex:0 0 28px}
+  .tendermain .quick{display:flex;flex-wrap:wrap;gap:8px}
+  .adminlist>div>b{flex:1 1 140px}
+}
+
+.adminlist>div>label.taskassign{flex:1 1 100%;display:flex;flex-direction:column;gap:4px}
+.adminlist>div>label.taskassign select{width:100%;min-height:44px}
