@@ -995,3 +995,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Limites : une tâche peut encore être annulée puis recréée avec une autre date (l'annulation reste au journal) ; pas de rappel à l'ouvrier le jour même (proposé, en attente d'accord).
 - PR 119 (lot 133) fusionnée et en ligne.
 
+## Lot duly-135 / V4-53 (23/12/2026) — Rappel le matin même de la tâche
+- ACCORD du promoteur (19:15) après la règle du lot 134.
+- Base (APPLIQUÉE, docs/migration_v4_53_rappel_tache_du_jour.sql) : `daily_task_reminders()`, tâche pg_cron `daily-task-reminders` à 06 h (Douala). Tâche prévue ce jour, non terminée : « Tâche à faire aujourd’hui » à l'ouvrier actif ; sinon « Tâche du jour sans ouvrier » à l'exploitant. Une seule fois par tâche. Non appelable par les utilisateurs.
+- Écran : toucher le rappel ouvre « Mes tâches » (ouvrier) ou Champ → Équipe (exploitant).
+- Testé : transaction annulée (ouvrier, demain, sans ouvrier, désactivé, rejeu) ; navigateur à 360 px avec une fausse base. NON testé : premier passage réel de 06 h, téléphone.
+- Limites : cloche de l'application seulement (ni SMS, ni notification du téléphone) : l'ouvrier doit ouvrir l'application ; aucune tâche n'était prévue ce jour au moment de l'essai.
+- PR 120 (lot 134) fusionnée et en ligne.
+

@@ -9,7 +9,7 @@ const ORDER = /^(?:Commande (?:du )?)?(boutique|marché|vente groupée) n° ([0-
 const ADMIN_TITLES = ['Reversement à effectuer', 'Litige à traiter', "Argent à rendre à l'acheteur"];
 const SELLER_TITLES = ['Commande payée : à expédier', 'Réception confirmée', 'Litige signalé', 'Commande remboursée', 'Reversement enregistré'];
 const TENDER_TITLES = ['Nouvelle proposition reçue', 'Proposition acceptée', 'Proposition refusée'];
-const WORKER_TASK_TITLES = ['Nouvelle tâche', 'Tâche modifiée', 'Tâche annulée'];
+const WORKER_TASK_TITLES = ['Nouvelle tâche', 'Tâche modifiée', 'Tâche annulée', "Tâche à faire aujourd'hui"];
 const FIELD_WORK_TITLES = ['Attendez avant de récolter', 'Délai après traitement terminé', 'Travail à refaire'];
 
 export function notifTarget(n: { title: string; body: string | null }, isAdmin: boolean): NotifTarget | null {
@@ -23,7 +23,7 @@ export function notifTarget(n: { title: string; body: string | null }, isAdmin: 
   if (title === "Appel d'offres pour vos cultures") return { screen: 'tenders', ref: last, sector: 'agriculture' };
   if (title === "Appel d'offres pour votre élevage") return { screen: 'tenders', ref: last, sector: 'elevage' };
   if (WORKER_TASK_TITLES.includes(title)) return { screen: 'tasks', ref: last };
-  if (title === 'Tâche terminée à vérifier' || title === 'Tâche en retard') return last ? { screen: 'field', tab: 'equipe', ref: last, sector: 'agriculture' } : { screen: 'farm' };
+  if (title === 'Tâche terminée à vérifier' || title === 'Tâche en retard' || title === 'Tâche du jour sans ouvrier') return last ? { screen: 'field', tab: 'equipe', ref: last, sector: 'agriculture' } : { screen: 'farm' };
   if (title === 'Récolte proche') return { screen: 'field', tab: 'cycle', ref: last, sector: 'agriculture' };
   if (FIELD_WORK_TITLES.includes(title)) return { screen: 'field', tab: 'journal', ref: last, sector: 'agriculture' };
   if (title.startsWith('Abonnement PRO')) return { screen: 'pro' };
