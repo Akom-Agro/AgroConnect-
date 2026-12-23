@@ -8,7 +8,7 @@ type DB = any;
 const BUCKET = 'claim-photos';
 const OPENABLE = ['expediee', 'livree', 'recue', 'litige'];
 export const fwhen = (ms: number | string) => new Date(ms).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-const errText = (e: any): string => String(e?.message || e || 'Erreur').replace(/^.*?:\s*/, '').slice(0, 240);
+const errText = (e: any): string => String(e?.message || e || 'Erreur').replace(/^(?:[A-Za-z]*Error|ERROR)\s*:\s*/, '').slice(0, 240);
 const box: React.CSSProperties = { padding: 9, border: '1px solid #dfe8e2', borderRadius: 10, width: '100%', fontFamily: 'inherit' };
 const STATE: Record<string, string> = { ouverte: 'en attente de décision', acceptee: 'acceptée (acheteur à rembourser)', refusee: 'refusée (paiement libéré au producteur)' };
 

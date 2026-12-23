@@ -1,4 +1,5 @@
 import { DictateButton } from './speak';
+import { peekFocus } from './notiflink';
 import React, { useEffect, useState } from 'react';
 import { compressImage } from './photos';
 import { shopPlans, perPass, type ShopProduct, fertilizerPlan, perPlantPlan, plantsFromSpacing, gramsPerPlant, liquidPlan, weekOf, type FertNeed, type Compound, type LiquidUnit } from './agrocalc';
@@ -376,7 +377,7 @@ function FieldHealth({ db, field, go }: { db: DB; field: any; role: string; go: 
 
 // ---------- Panneau comité technique ----------
 export function CommitteePanel({ db, isAdmin, isCommittee }: { db: DB; isAdmin: boolean; isCommittee: boolean }) {
-  const [tab, setTab] = useState<'revue' | 'candidatures' | 'regles' | 'matieres' | 'engrais' | 'conseils' | 'membres'>('revue');
+  const [tab, setTab] = useState<'revue' | 'candidatures' | 'regles' | 'matieres' | 'engrais' | 'conseils' | 'membres'>(() => (peekFocus('committee')?.tab === 'candidatures' ? 'candidatures' : 'revue'));
   const tabs: [typeof tab, string][] = [['revue', 'Revue'], ['candidatures', 'Candidatures'], ['regles', 'Règles'], ['matieres', 'Matières actives'], ['engrais', 'Engrais'], ['conseils', 'Conseils'], ...(isAdmin ? [['membres', 'Membres'] as [typeof tab, string]] : [])];
   return <>
     <div className="pageintro"><div><span className="eyebrow">GOUVERNANCE</span><h1>Comité technique</h1><p>Seuls les membres du comité valident (onglet « Revue » : fiches culture, maladies, matières actives, cycles). Une règle validée est figée : toute correction crée une nouvelle version.{!isCommittee && ' (Vous êtes administrateur : vous préparez, le comité valide.)'}</p></div></div>

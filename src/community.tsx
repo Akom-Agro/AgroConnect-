@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { peekFocus } from './notiflink';
 import { CoopOrderBox, CoopOrders, useCoopReturn } from './cooporders';
 import { ArtPic } from './art';
 
@@ -18,7 +19,7 @@ export function Community({ db, profile, sector, setToast }: { db: DB; profile: 
 }
 
 export function Cooperative({ db, profile, sector, setToast }: { db: DB; profile: Prof; sector: Sector; setToast: (s: string) => void }) {
-  const [tab, setTab] = useState<'offres' | 'echanges' | 'cmd'>('offres');
+  const [tab, setTab] = useState<'offres' | 'echanges' | 'cmd'>(() => (peekFocus('coop') ? 'cmd' : 'offres'));
   const [flash, setFlash] = useState('');
   useCoopReturn(db, (f) => { setTab('cmd'); setFlash(f); });
   return <>

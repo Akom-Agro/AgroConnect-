@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 type DB = any;
 const fcfa = (n: number | string | null | undefined) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
 const fwhen = (s: string | null) => (s ? new Date(s).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '');
-const errText = (e: any): string => String(e?.message || e || 'Erreur').replace(/^.*?:\s*/, '').slice(0, 240);
+const errText = (e: any): string => String(e?.message || e || 'Erreur').replace(/^(?:[A-Za-z]*Error|ERROR)\s*:\s*/, '').slice(0, 240);
 const box: React.CSSProperties = { padding: 9, border: '1px solid #dfe8e2', borderRadius: 10, width: '100%' };
 const REASON: Record<string, string> = { acheteur: 'annulée par l’acheteur avant préparation', acheteur_apres_preparation: 'abandonnée par l’acheteur après le début de la préparation', solde_non_paye: 'solde non payé dans le délai', vendeur_indisponible: 'le vendeur n’a pas pu livrer', recolte_perdue: 'récolte perdue' };
 

@@ -11,7 +11,7 @@ import { PayoutInfo, payoutAmounts } from './payout';
 type DB = any;
 const fcfa = (n: number | string | null | undefined) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
 const fdate = (s: string | null) => (s ? new Date(s).toLocaleDateString('fr-FR') : '');
-const errText = (e: any): string => String(e?.message || e || 'Erreur').replace(/^.*?:\s*/, '').slice(0, 240);
+const errText = (e: any): string => String(e?.message || e || 'Erreur').replace(/^(?:[A-Za-z]*Error|ERROR)\s*:\s*/, '').slice(0, 240);
 const STATUS: Record<string, string> = { cree: 'En attente de paiement', avance_payee: 'Avance reçue — commande confirmée', paye: 'Payée — à expédier', expediee: 'Expédiée', livree: 'Livrée — à confirmer', recue: 'Reçue', litige: 'En litige', annulee: 'Annulée', remboursee: 'Remboursée' };
 const PAYOUT: Record<string, string> = { non_du: '—', a_verser: 'À reverser aux producteurs', verse: 'Reversé', retenu: 'Retenu (litige)' };
 const box: React.CSSProperties = { padding: 9, border: '1px solid #dfe8e2', borderRadius: 10, width: '100%' };
@@ -103,7 +103,7 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
   const [shares, setShares] = useState<any[]>([]);
   const pay = payoutAmounts(o);
   useEffect(() => { if (isBuyer || adm) return; (async () => { const { data } = await db.from('coop_order_shares').select('*').eq('order_id', o.id); setShares(data || []); })(); }, [db, o.id, isBuyer, adm]);
-  return <div className="tender" style={{ display: 'block' }}>
+  return <div className="tender" data-order={String(o.id).slice(0, 8)} style={{ display: 'block' }}>
     <div className="row"><span className="badge green">{STATUS[o.status] || o.status}</span><small className="muted">{fdate(o.created_at)} · n° {String(o.id).slice(0, 8)}</small></div>
     <h3 style={{ margin: '8px 0 4px' }}>{fcfa(o.gross_amount)}</h3>
     <div style={{ fontSize: 13 }}>• {o.product_name} · {Number(o.qty_kg)} kg à {fcfa(o.price_per_kg)} / kg</div>
@@ -137,7 +137,7 @@ function OrderCard({ o, db, role, userId, reload }: { o: any; db: DB; role: 'buy
       <PayoutInfo db={db} kind="coop" o={o} />
       {(o.status === 'cree' || (o.payout_status === 'a_verser' && hold === null)) && <RefField label={o.status === 'cree' ? 'Référence du paiement reçu' : 'Référence du reversement'} value={ref} onChange={setRef} />}
       <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
-        {o.status === 'cree' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm('Confirmer que le paiement de cette commande a bien été reçu ?') && act('marquer_paye', ref)}>Marquer payée (secours)</button>}
+        {o.status === 'cree' && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm(`Avez-vous VRAIMENT reçu ${fcfa(o.gross_amount)} pour cette commande ?\n\nÀ utiliser seulement si l’argent est arrivé sans confirmation automatique.`) && act('marquer_paye', ref)}>Marquer payée (secours)</button>}
         {o.status === 'litige' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Libérer le paiement aux producteurs ?') && act('liberer')}>Libérer aux producteurs</button>}
         {o.payout_status === 'a_verser' && hold === null && <button className="primary" disabled={busy || ref.trim().length < 4} onClick={() => window.confirm(`Confirmer que chaque producteur a bien reçu sa part (total ${fcfa(pay.net)}) ?`) && act('marquer_verse', ref)}>Marquer reversé</button>}
         {o.payment_status === 'paye' && o.payout_status !== 'verse' && <button className="secondary" disabled={busy} onClick={() => window.confirm('Rembourser l\'acheteur ?\n\nCe bouton remet le stock et ferme la commande. Il ne rend pas encore l\'argent : ensuite, touchez « Rembourser via Notch Pay » sur la commande.') && act('rembourser')}>Rembourser l'acheteur</button>}
