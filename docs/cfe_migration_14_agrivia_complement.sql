@@ -1,5 +1,5 @@
 -- CFE — migration cfe_14 : DULYAGRIVIA — complément d'avance (appels d'offres).
--- Projet corson-finance-engine (pas AgroConnect). Additive. Idempotente. NON APPLIQUÉE (projet CFE non accessible le 23/12/2026).
+-- Projet corson-finance-engine (pas AgroConnect). Additive. Idempotente. APPLIQUÉE le 31/12/2026 après essai en transaction annulée.
 -- AVANT application, relire sur la base en ligne : cfe_traiter_evenement (doit être identique à cfe_13),
 -- la contrainte éventuelle sur evenements_recus.type, puis essai à blanc en transaction annulée.
 -- APRÈS application : sur AgroConnect, exécuter  select public.cfe_activer_complements();
