@@ -131,7 +131,7 @@ export function DictateButton({ onText, current = '', max = 300 }: { onText: (t:
     listen();
   }
   return <span>
-    <button type="button" className="ghost" aria-label={on ? 'Arrêter la dictée' : 'Dicter à la voix'}
+    <button type="button" className="ghost dictate" aria-label={on ? 'Arrêter la dictée' : 'Dicter à la voix'}
       onClick={() => { if (on) { try { rec.current?.stop(); } catch { /* rien */ } setOn(false); } else start(); }}>
       {on ? '⏹ J’écoute… (toucher pour arrêter)' : '🎤 Dicter'}</button>
     {err && <small> {err}</small>}

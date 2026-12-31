@@ -63,6 +63,8 @@ export function Messages({ db, userId, isAdmin, onRead }: { db: SupabaseClient; 
   const [msg, setMsg] = useState('');
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<{ id: string; full_name: string | null; role: string }[] | null>(null);
+  // Signalement en cours : saisi sous le message concerné, pour que la réponse reste visible à l'écran.
+  const [rep, setRep] = useState<{ id: string; reason: string; error: string; sending: boolean } | null>(null);
   const photos = useRef(new Map<string, { url: string; at: number }>());
   const current = useRef<string | null>(openId);
   const bottom = useRef<HTMLDivElement>(null);
@@ -86,7 +88,7 @@ export function Messages({ db, userId, isAdmin, onRead }: { db: SupabaseClient; 
   }, [db, onRead]);
 
   const open = useCallback((id: string) => {
-    setThread(null); setThreadError(''); setMsg(''); setText(''); setFile(null); setFileKey(k => k + 1); count.current = 0;
+    setThread(null); setThreadError(''); setMsg(''); setRep(null); setText(''); setFile(null); setFileKey(k => k + 1); count.current = 0;
     setOpenId(id);
     // Le bouton Retour du téléphone revient à la liste des conversations.
     const st = (history.state || {}) as any;
@@ -161,11 +163,17 @@ export function Messages({ db, userId, isAdmin, onRead }: { db: SupabaseClient; 
     if (done) setMsg(done);
     if (openId) await loadThread(openId);
   }
-  function report(m: Msg) {
-    const reason = window.prompt('Qu’est-ce qui ne va pas dans ce message ? (DulyAgrivia sera prévenue)');
-    if (reason === null) return;
-    if (reason.trim().length < 3) { setMsg('Expliquez en quelques mots ce qui ne va pas.'); return; }
-    void act('chat_report', { p_message: m.id, p_reason: reason.trim().slice(0, 300) }, '✓ Message signalé à DulyAgrivia.');
+  async function sendReport() {
+    if (!rep || rep.sending) return;
+    const reason = rep.reason.trim();
+    if (reason.length < 3) { setRep({ ...rep, error: 'Écrivez au moins 3 lettres pour expliquer.' }); return; }
+    const id = rep.id;
+    setRep({ ...rep, error: '', sending: true });
+    const { error } = await db.rpc('chat_report', { p_message: id, p_reason: reason.slice(0, 300) });
+    if (error) { setRep(r => (r && r.id === id ? { ...r, error: errText(error), sending: false } : r)); return; }
+    setRep(null);
+    setThread(t => (t ? { ...t, messages: t.messages.map(x => (x.id === id ? { ...x, reported: true } : x)) } : t));
+    if (openId) await loadThread(openId);
   }
 
   async function search(e: React.FormEvent) {
@@ -200,8 +208,17 @@ export function Messages({ db, userId, isAdmin, onRead }: { db: SupabaseClient; 
             {!m.mine && <button type="button" onClick={() => void act('chat_moderate', { p_message: m.id, p_hidden: !m.hidden })}>{m.hidden ? 'Rétablir' : 'Retirer'}</button>}
             {m.reported && !m.hidden && <button type="button" onClick={() => void act('chat_moderate', { p_message: m.id, p_hidden: false }, '✓ Signalement classé.')}>Classer sans retirer</button>}
           </div> : !m.mine && <div className="bubbleact">
-            {m.reported ? <small className="muted">Signalé</small> : <button type="button" onClick={() => report(m)}>Signaler</button>}
+            {m.reported ? <small className="chatwarn" role="status">✓ Signalé à DulyAgrivia</small>
+              : rep?.id !== m.id && <button type="button" onClick={() => setRep({ id: m.id, reason: '', error: '', sending: false })}>Signaler</button>}
           </div>}
+          {!thread.moderator && !m.mine && !m.reported && rep?.id === m.id && <form className="reportform" onSubmit={e => { e.preventDefault(); void sendReport(); }}>
+            <label>Qu’est-ce qui ne va pas ?
+              <input autoFocus value={rep.reason} maxLength={300} placeholder="Ex. : insulte, arnaque" onChange={e => setRep({ ...rep, reason: e.target.value, error: '' })} /></label>
+            <div className="reportchoices">{['Insulte', 'Arnaque', 'Paiement hors plateforme'].map(c => <button type="button" key={c} onClick={() => setRep({ ...rep, reason: c, error: '' })}>{c}</button>)}</div>
+            {rep.error && <p className="notice" role="alert">{rep.error}</p>}
+            <button className="primary" disabled={rep.sending}>{rep.sending ? 'Envoi…' : 'Envoyer le signalement'}</button>
+            <button type="button" className="secondary" onClick={() => setRep(null)}>Annuler</button>
+          </form>}
         </div>)}
         <div ref={bottom} />
       </div>

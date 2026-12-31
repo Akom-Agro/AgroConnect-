@@ -380,3 +380,12 @@ body:has(.netbar) .content{padding-bottom:180px}
 .talktabs p{margin:8px 0 0;font-size:13px}
 .adminlist.avislist>div{flex-direction:column;align-items:flex-start}
 .adminlist.avislist b{flex:0 0 auto;overflow-wrap:anywhere;min-width:0;max-width:100%}
+
+/* Signalement d'un message et bouton « Dicter » */
+.reportform{display:flex;flex-direction:column;gap:8px;margin-top:8px;min-width:0}
+.reportform label{display:block;font-size:13px;font-weight:700;color:#374151}
+.reportform input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:16px}
+.reportchoices{display:flex;flex-wrap:wrap;gap:8px}
+.reportchoices button{min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:13px;color:#111827}
+.reportform .primary,.reportform .secondary{min-height:46px}
+button.dictate{align-self:flex-start;min-height:44px;padding:8px 14px;border:1px solid #15803D;border-radius:12px;background:#F0FDF4;color:#14532D;font:inherit;font-weight:600;cursor:pointer}

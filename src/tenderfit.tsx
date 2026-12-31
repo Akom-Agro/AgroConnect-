@@ -4,6 +4,8 @@
 import React, { useState } from 'react';
 
 // Calcul en temps universel : avec l'heure locale du Cameroun (UTC+1), la date reculait d'un jour.
+// « d’Avocat » devant une voyelle, « de Tomate » sinon.
+const de = (w?: string | null) => (/^[aàâeéèêëiîïoôuûy]/i.test(w || '') ? `d’${w}` : `de ${w || ''}`);
 export function addDays(iso: string, days: number): string {
   const d = new Date(iso + 'T00:00:00Z');
   d.setUTCDate(d.getUTCDate() + days);
@@ -90,7 +92,7 @@ export function ReplyForm({ tender, sector, label, fields, herds, forecasts, fmt
     if (!Number.isInteger(p) || p < 1 || p > 10000000) { setError('Indiquez votre prix au kilo en FCFA, sans virgule.'); return; }
     if (max && !date) { setError('Indiquez la date de récolte estimée.'); return; }
     const warn = judge(date, tender) === 'early' ? '\n\nAttention : la récolte sera prête avant la période demandée.' : '';
-    if (!window.confirm(`Envoyer cette proposition à l’acheteur ?\n\n${v.toLocaleString('fr-FR')} kg de ${label}\nPrix : ${p.toLocaleString('fr-FR')} FCFA/kg (total ${(p * Math.floor(v)).toLocaleString('fr-FR')} FCFA)\n${agri ? 'Champ' : 'Troupeau'} : ${chosen.name}${date ? `\nRécolte : ${fmt(date)}` : ''}${warn}`)) return;
+    if (!window.confirm(`Envoyer cette proposition à l’acheteur ?\n\n${v.toLocaleString('fr-FR')} kg ${de(label)}\nPrix : ${p.toLocaleString('fr-FR')} FCFA/kg (total ${(p * Math.floor(v)).toLocaleString('fr-FR')} FCFA)\n${agri ? 'Champ' : 'Troupeau'} : ${chosen.name}${date ? `\nRécolte : ${fmt(date)}` : ''}${warn}`)) return;
     setBusy(true); setError('');
     const failed = await onSend({ target, volume: v, price: p, date: date || null, note: note.trim() || null });
     setBusy(false);
@@ -99,7 +101,7 @@ export function ReplyForm({ tender, sector, label, fields, herds, forecasts, fmt
 
   return <div className="modal"><form className="modalcard" onSubmit={submit}>
     <div className="sectionhead"><h2>Répondre à cet appel</h2><button type="button" onClick={onClose}>✕</button></div>
-    <p className="muted">Demandé : {Number(tender.volume_kg).toLocaleString('fr-FR')} kg de {label}
+    <p className="muted">Demandé : {Number(tender.volume_kg).toLocaleString('fr-FR')} kg {de(label)}
       {max ? ` • du ${fmt(tender.delivery_from || tender.delivery_to)} au ${fmt(tender.delivery_to || tender.delivery_from)}, à ${Math.max(0, Number(tender.tolerance_days) || 0)} jour(s) près` : ' • date libre'}</p>
     {targets.length ? <>
       <label>{agri ? 'Champ disponible' : 'Troupeau disponible'}<select required value={target} onChange={e => pick(e.target.value)}><option value="">Choisir…</option>{targets.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
@@ -118,7 +120,7 @@ export function ReplyForm({ tender, sector, label, fields, herds, forecasts, fmt
       {error && <p className="notice" role="alert">{error}</p>}
       <button className="primary wide" disabled={busy || blocked}>{busy ? 'Envoi…' : 'Envoyer la proposition'}</button>
     </> : <>
-      <p className="notice">Vous n’avez aucun {what} de {label}. Ajoutez-le d’abord dans « {agri ? 'Ma ferme' : 'Mon cheptel'} », puis revenez répondre.</p>
+      <p className="notice">Vous n’avez aucun {what} {de(label)}. Ajoutez-le d’abord dans « {agri ? 'Ma ferme' : 'Mon cheptel'} », puis revenez répondre.</p>
       <button type="button" className="primary wide" onClick={onAddField}>{agri ? 'Aller à Ma ferme' : 'Aller à Mon cheptel'}</button>
     </>}
   </form></div>;
