@@ -1102,3 +1102,10 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CFE cfe_14 (complément d'avance) APPLIQUÉE après essai annulé (débit = crédit) ; sur AgroConnect : cfe_activer_complements() exécuté.
 - Base AgroConnect : 4 tâches de test de novembre passées « cancelled ».
 - Limites : Supabase ne garantit pas qu'un projet gratuit reste actif (seul le plan Pro le garantit) ; le planning GitHub d'un dépôt public s'arrête après 60 jours sans activité sur le dépôt ; non encore observé sur 7 jours.
+
+## Lot duly-147 (31/12/2026) — « Signaler » visible et petits défauts vus aux tests
+- CONSTAT (essais du promoteur) : « Signaler » semblait sans effet. Vérifié en base : aucun signalement enregistré. La fonction serveur marche (essai annulé) ; le message d'erreur (3 lettres minimum) ou de réussite s'affichait tout en bas, hors de l'écran.
+- Corrigé (src/messages.tsx) : saisie sous le message concerné, choix rapides, erreur et « ✓ Signalé » au même endroit. Aucun changement en base.
+- Aussi : bouton « Dicter » mis en forme ; « d’Avocat » au lieu de « de Avocat » ; accueil : « À définir » au lieu de « 0 t » quand aucun volume n'est connu.
+- Testé : navigateur à 320, 360 et 980 px avec une fausse base (essai messagerie du lot 143 mis à jour, 0 échec) ; build OK. NON testé : téléphone du promoteur.
+- Reste : appel d'offres dépassé encore « Ouvert » ; récolte des arbres fruitiers calculée une seule fois après la plantation.
