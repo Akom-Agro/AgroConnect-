@@ -72,7 +72,7 @@ export function AdminCommission({ db }: { db: DB }) {
     setSimOut('');
     const amount = Number(sim.amount);
     if (!(amount >= 0)) { setSimOut('Montant invalide.'); return; }
-    const { data, error } = await db.rpc('compute_commission_rate', { p_scope: sim.scope, p_category: sim.category || null, p_partner: sim.partner || null, p_amount: amount, p_date: sim.date || new Date().toISOString().slice(0, 10) });
+    const { data, error } = await db.rpc('admin_compute_commission_rate', { p_scope: sim.scope, p_category: sim.category || null, p_partner: sim.partner || null, p_amount: amount, p_date: sim.date || new Date().toISOString().slice(0, 10) });
     if (error) { setSimOut(String(error.message).slice(0, 200)); return; }
     const row = Array.isArray(data) ? data[0] : data;
     if (!row) { setSimOut('Aucun résultat.'); return; }

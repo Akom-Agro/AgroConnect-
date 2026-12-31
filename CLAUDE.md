@@ -1115,3 +1115,13 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - CONSTAT : un message déjà retiré pouvait encore être signalé, et ce signalement ne pouvait pas être classé (« 1 signalé » restait dans la liste).
 - Corrigé (src/messages.tsx) : plus de « Signaler » sur un message retiré ; bouton « Classer le signalement » pour l'administrateur (le message reste retiré). Aucun changement en base.
 - Testé : navigateur à 320, 360 et 980 px avec une fausse base (0 échec). NON testé : téléphone du promoteur.
+
+## Lot duly-149 / V4-65 (31/12/2026) — Sécurité des fonctions (EN COURS : attend l'accord du promoteur)
+- RELEVÉ du 31/12 (conseiller sécurité + lecture des fonctions, règles et Edge Functions) : base saine. Toutes les tables ont RLS ; colonnes sensibles de profiles (role, plan, pro_expires_at, country) non modifiables par l'utilisateur ; sim_confirm_payment réservée au super admin et simulation coupée ; Edge Functions sans JWT (notchpay-webhook, cfe-sender, task-push, reveil) vérifient elles-mêmes signature ou jeton (reveil ne renvoie rien).
+- Changement de décision par rapport au 31/10 : is_committee, is_farm_member, is_farm_owner, is_field_member, is_pro, is_super_admin ne sont plus appelables par anon (aucune règle lue par un visiteur ne s'en sert). is_admin reste ouverte à anon (règles help_entries, shop_products lues par les visiteurs).
+- compute_commission_rate : plus lisible par les comptes connectés (un partenaire pouvait lire les taux négociés des autres). Le simulateur admin passe par admin_compute_commission_rate (contrôle is_admin). Les commandes (fonctions SECURITY DEFINER) l'utilisent toujours.
+- Fichiers : docs/migration_v4_65_securite_fonctions.sql (avec bloc de retour arrière) ; src/admincommission.tsx (appel admin_compute_commission_rate).
+- Testé : copie locale des fonctions et droits (Postgres 16) : 11 essais avant/après + retour arrière + double application OK. NON appliqué sur la base AgroConnect.
+- Ordre de mise en ligne : appliquer la migration, puis fusionner la PR (sinon le simulateur de commission affiche une erreur entre les deux).
+- Limite connue : protection contre les mots de passe divulgués = plan Supabase Pro seulement (organisation en plan gratuit). Règle de mot de passe actuelle (minuscule, majuscule, chiffre, symbole) conservée.
+- Acceptés (risque faible) : help_log_question ouverte aux visiteurs avec plafond global 60/h ; coop_available_public, coop_offer_totals_public, shop_valid_partners publiques par conception ; 9 tables sans règle = accès par fonctions seulement.
