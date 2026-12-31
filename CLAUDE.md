@@ -1094,3 +1094,11 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Aide : 4 réponses mises à jour (docs/migration_v4_63_aide_messages.sql).
 - Administration (écran de gestion) reste à part : ce n'est pas un outil d'échange. Coopérative > « Échanges » montre toujours le même fil que « Communauté » (raccourci laissé).
 - Testé : navigateur à 320, 360 et 980 px avec une fausse base (producteur, acheteur, ouvrier, super admin, 172 contrôles) ; essai messagerie (lot 143) repassé. NON testé : téléphone du promoteur.
+
+## Lot duly-146 / V4-64 (31/12/2026) — CFE réactivé, réveil automatique, complément d'avance
+- DEMANDE promoteur (31/12) : réactiver le CFE, l'empêcher de se remettre en pause (il l'a demandé explicitement, via GitHub ou autrement), annuler 4 vieilles tâches d'ouvrier.
+- CFE (projet anpqemhipazuljpsayrn, compte Supabase « Dorelstevia ») : était en pause (inactivité) ; restauré. 16 faits DulyAgrivia intacts. Un fait DORELLE_STEVIA « non_traitable » présent (non traité ici).
+- Réveil : fonction « reveil » (verify_jwt=false, une lecture, aucune donnée, aucune clé) sur AgroConnect ET sur le CFE ; tâche pg_cron `cfe-reveil` toutes les 3 h (AgroConnect → CFE) avec notification « Le CFE ne répond pas » au super admin (1 par jour au plus) ; workflow GitHub `.github/workflows/reveil.yml` toutes les 6 h vers les deux projets (échec = e-mail GitHub). docs/migration_v4_64_reveil_cfe.sql (appliquée).
+- CFE cfe_14 (complément d'avance) APPLIQUÉE après essai annulé (débit = crédit) ; sur AgroConnect : cfe_activer_complements() exécuté.
+- Base AgroConnect : 4 tâches de test de novembre passées « cancelled ».
+- Limites : Supabase ne garantit pas qu'un projet gratuit reste actif (seul le plan Pro le garantit) ; le planning GitHub d'un dépôt public s'arrête après 60 jours sans activité sur le dépôt ; non encore observé sur 7 jours.

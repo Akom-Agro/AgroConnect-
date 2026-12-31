@@ -1,0 +1,37 @@
+name: Reveil des bases
+
+# Les projets Supabase gratuits sont mis en pause après une semaine sans activité.
+# Toutes les 6 heures, quelques petites lectures sur le CFE et sur Agrivia.
+# En cas d'échec, GitHub envoie un e-mail d'alerte. Aucune clé n'est nécessaire.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/reveil.yml'
+
+permissions: {}
+
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nom: CFE
+            url: https://anpqemhipazuljpsayrn.supabase.co/functions/v1/reveil
+          - nom: Agrivia
+            url: https://iexwjycgqmwodmuxfjqd.supabase.co/functions/v1/reveil
+    steps:
+      - name: Reveiller ${{ matrix.nom }}
+        env:
+          ADRESSE: ${{ matrix.url }}
+        run: |
+          for essai in 1 2 3; do
+            curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 10 --retry-all-errors "$ADRESSE"
+            echo
+            sleep 5
+          done
