@@ -206,12 +206,12 @@ export function Messages({ db, userId, isAdmin, onRead }: { db: SupabaseClient; 
           {thread.moderator && m.reason && <small className="chatwarn">Signalé : {m.reason}</small>}
           {thread.moderator ? <div className="bubbleact">
             {!m.mine && <button type="button" onClick={() => void act('chat_moderate', { p_message: m.id, p_hidden: !m.hidden })}>{m.hidden ? 'Rétablir' : 'Retirer'}</button>}
-            {m.reported && !m.hidden && <button type="button" onClick={() => void act('chat_moderate', { p_message: m.id, p_hidden: false }, '✓ Signalement classé.')}>Classer sans retirer</button>}
-          </div> : !m.mine && <div className="bubbleact">
+            {m.reported && <button type="button" onClick={() => void act('chat_moderate', { p_message: m.id, p_hidden: m.hidden }, '✓ Signalement classé.')}>{m.hidden ? 'Classer le signalement' : 'Classer sans retirer'}</button>}
+          </div> : !m.mine && (m.reported || !m.hidden) && <div className="bubbleact">
             {m.reported ? <small className="chatwarn" role="status">✓ Signalé à DulyAgrivia</small>
               : rep?.id !== m.id && <button type="button" onClick={() => setRep({ id: m.id, reason: '', error: '', sending: false })}>Signaler</button>}
           </div>}
-          {!thread.moderator && !m.mine && !m.reported && rep?.id === m.id && <form className="reportform" onSubmit={e => { e.preventDefault(); void sendReport(); }}>
+          {!thread.moderator && !m.mine && !m.reported && !m.hidden && rep?.id === m.id && <form className="reportform" onSubmit={e => { e.preventDefault(); void sendReport(); }}>
             <label>Qu’est-ce qui ne va pas ?
               <input autoFocus value={rep.reason} maxLength={300} placeholder="Ex. : insulte, arnaque" onChange={e => setRep({ ...rep, reason: e.target.value, error: '' })} /></label>
             <div className="reportchoices">{['Insulte', 'Arnaque', 'Paiement hors plateforme'].map(c => <button type="button" key={c} onClick={() => setRep({ ...rep, reason: c, error: '' })}>{c}</button>)}</div>
