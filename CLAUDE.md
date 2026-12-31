@@ -1109,3 +1109,9 @@ React + Vite + TypeScript (`src/main.tsx`, `src/farmtools.tsx`, `src/agrocalc.ts
 - Aussi : bouton « Dicter » mis en forme ; « d’Avocat » au lieu de « de Avocat » ; accueil : « À définir » au lieu de « 0 t » quand aucun volume n'est connu.
 - Testé : navigateur à 320, 360 et 980 px avec une fausse base (essai messagerie du lot 143 mis à jour, 0 échec) ; build OK. NON testé : téléphone du promoteur.
 - Reste : appel d'offres dépassé encore « Ouvert » ; récolte des arbres fruitiers calculée une seule fois après la plantation.
+
+## Lot duly-148 (31/12/2026) — Signalement sur un message déjà retiré
+- VALIDÉ (essais du promoteur + vérifié en base, lot 147, PR 131) : « Signaler » (A5), « Retirer » (A6), « Fermer » puis « Rouvrir » la conversation (A7).
+- CONSTAT : un message déjà retiré pouvait encore être signalé, et ce signalement ne pouvait pas être classé (« 1 signalé » restait dans la liste).
+- Corrigé (src/messages.tsx) : plus de « Signaler » sur un message retiré ; bouton « Classer le signalement » pour l'administrateur (le message reste retiré). Aucun changement en base.
+- Testé : navigateur à 320, 360 et 980 px avec une fausse base (0 échec). NON testé : téléphone du promoteur.
